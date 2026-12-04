@@ -10,7 +10,7 @@ const { table, heading } = Astro.props;
 ---
 <figure class="league">
   <figcaption>{heading ?? table.competition}</figcaption>
-  <div class="league__scroll">
+  <div class="league__scroll" tabindex="0" role="region" aria-label={`${heading ?? table.competition} (scrolls sideways)`}>
     <table>
       <thead>
         <tr>

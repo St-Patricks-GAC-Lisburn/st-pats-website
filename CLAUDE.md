@@ -1,7 +1,10 @@
 # St Pats Lisburn GAC website: notes for Claude
 
-- Content changes (news, teams, training, fixtures, sponsors, fees): follow UPDATING.md.
+Read `AGENTS.md` first: it has the rules and reading order for every AI agent (Claude, Codex and others). In short:
+
+- Content changes (news, teams, training, fixtures, sponsors, fees, committee, shop): follow UPDATING.md.
 - Architecture and commands: README.md. Keep the object-oriented structure: model classes in src/domain, data sources in src/providers, logic in src/services, wiring in src/lib/services.ts, JSON endpoints in src/pages/api.
 - Mobile first: check changes at 390px wide as well as desktop.
 - No player photos on the site. No invented facts (results, names, prices).
-- Before committing: `npm test` and `npm run build` must pass.
+- Work on a branch and open a pull request (main is protected). Before pushing: `npx astro check`, `npm test` and `npm run test:e2e` must pass (see docs/TESTING.md).
+- Keep docs/PROGRESS.md up to date, newest first.

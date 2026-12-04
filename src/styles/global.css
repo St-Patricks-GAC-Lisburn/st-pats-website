@@ -11,6 +11,10 @@
   --yellow: #ffcf51;
   --yellow-deep: #f2b92a;
   --sky: #3d8fd1;
+  /* Crest sky blue darkened for small text: 5.0:1 on white, 4.5:1 on mist (WCAG AA). */
+  --sky-text: #2a73b0;
+  /* Large decorative text (e.g. the news year): 3.3:1 on white, the AA minimum for large text. */
+  --quiet-large: #7a90a6;
   --mist: #eef3f8;
   --line: #d5dfe9;
   --ink: #0b2236;
