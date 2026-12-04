@@ -16,6 +16,13 @@ Branch: `ci-and-tests` (the first pull request on the club repo). Johny (an SDET
 - **External links (first run, 28 links):** 2 warnings: the Marsden Recovery sponsor site didn't respond, and O'Neills (shop page) returns 403 to automated checks. **Johny to check both in a browser.**
 - **Docs for people and agents:** `AGENTS.md` (read by Codex and others), `CONTRIBUTING.md` (the PR flow), `docs/TESTING.md`, a PR template; `CLAUDE.md` and `README.md` point to them.
 
+### Protecting main: partly done, one decision for Johny
+
+- PR #1 on the club repo: all CI checks green on GitHub (Type check and unit tests: 68 passed; End-to-end and accessibility: 160 passed, 6 skipped; Lighthouse passed), plus a Netlify deploy preview (https://deploy-preview-1--stpatsgac.netlify.app). **Left open for Johny to review and merge.**
+- **Ruleset "Protect main" (active now):** no deleting `main`, no force pushes.
+- **Not yet active: "pull request required" and "required checks".** The fixtures sync (and the season archive) commits straight to `main` as the GitHub Actions bot. GitHub won't let the GitHub Actions app bypass a ruleset ("Actor GitHub Actions integration must be part of the ruleset source or owner organization"), so turning those rules on now would silently stop March's fixtures arriving.
+- **Proposed fix (needs Johny's OK, since it creates an access key):** a **deploy key** with write access to this repo only (rulesets accept `DeployKey` as a bypass actor). The private half is stored as the repo secret `SYNC_DEPLOY_KEY`; the sync workflow checks out and pushes with it. Then the ruleset gets: pull request required (0 approvals for now; raise when more people contribute), required checks "Type check and unit tests" and "End-to-end and accessibility", and bypass for the deploy key (always) and repository admins (only via a pull request).
+
 ## Repository moved to the club's GitHub organisation (2026-12-04)
 
 - The project now lives at **https://github.com/St-Patricks-GAC-Lisburn/st-pats-website** (public, organisation on GitHub's free plan; Johny is an owner). Johny chose this (option A) so `main` can be protected and PRs required, which GitHub only allows free on public repos (checked: the private repo returned "Upgrade to GitHub Pro or make this repository public").
@@ -371,6 +378,7 @@ Notes:
 ### Needs Johny
 
 - [ ] Review and merge the first pull request (tests, CI, docs) on the club repo.
+- [ ] Approve creating a deploy key for the fixtures bot, so `main` can require pull requests and green checks (see "Protecting main").
 - [ ] Check two external links in a browser: marsdenrecovery.com (sponsor; didn't respond) and the O'Neills team shop (403 to automated checks).
 - [ ] Later, for handover: consider a club-owned Netlify team and transfer the project into it.
 
