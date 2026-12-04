@@ -1,0 +1,135 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { getNewsService, teamService } from '../../lib/services';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('news');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const news = await getNewsService();
+const story = news.bySlug(entry.id)!;
+const { newer, older } = news.neighbours(entry.id);
+const { Content } = await render(entry);
+const pageUrl = new URL(story.url, Astro.site).toString();
+const share = encodeURIComponent(pageUrl);
+const text = encodeURIComponent(story.title);
+---
+<BaseLayout title={story.title} description={story.data.summary}>
+  <PageHead title={story.title}>
+    <p class="byline">{story.typeLabel}, <time datetime={story.date.toISOString().slice(0, 10)}>{story.displayDate}</time>, by {story.data.author}</p>
+  </PageHead>
+
+  <article class="wrap article">
+    <p class="lead">{story.data.summary}</p>
+    <div class="prose">
+      <Content />
+    </div>
+
+    {story.data.teams.length > 0 && (
+      <p class="teams">
+        Teams in this story: {story.data.teams.map((slug, i) => (<>{i > 0 && ', '}<a href={`/teams/${slug}`}>{teamService.nameFor(slug)}</a></>))}
+      </p>
+    )}
+
+    <div class="share">
+      <p>Share this story</p>
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${share}`} target="_blank" rel="noopener">Facebook</a>
+      <a href={`https://x.com/intent/post?url=${share}&text=${text}`} target="_blank" rel="noopener">X</a>
+      <a href={`https://wa.me/?text=${text}%20${share}`} target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+
+    <nav class="neighbours" aria-label="More stories">
+      {older && <a class="neighbours__older" href={older.url}><span>Older</span>{older.title}</a>}
+      {newer && <a class="neighbours__newer" href={newer.url}><span>Newer</span>{newer.title}</a>}
+    </nav>
+    <p><a class="text-link" href="/news">Back to the news archive</a></p>
+  </article>
+</BaseLayout>
+
+<style>
+  .byline {
+    margin-top: 0.75rem !important;
+    font-size: var(--step-0) !important;
+  }
+
+  .article {
+    padding-block: 2rem 3.5rem;
+  }
+
+  .article .lead {
+    max-width: 60ch;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .teams {
+    margin-top: 2rem;
+  }
+
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding-block: 1rem;
+    margin-block: 1.5rem;
+    border-block: 1px solid var(--line);
+  }
+
+  .share p {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .share a {
+    font-weight: 600;
+  }
+
+  .neighbours {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .neighbours a {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1rem 1.1rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-m);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .neighbours a:hover {
+    border-color: var(--navy);
+  }
+
+  .neighbours span {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .neighbours__newer {
+    text-align: right;
+  }
+
+  @media (min-width: 760px) {
+    .neighbours {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .neighbours__newer {
+      grid-column: 2;
+    }
+  }
+</style>

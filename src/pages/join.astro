@@ -1,0 +1,421 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { membershipService } from '../lib/services';
+
+const m = membershipService;
+const rules = m.familyRules;
+const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
+---
+<BaseLayout title="Join St Pats" description="Join St Pats Lisburn: membership fees, family discount and how to register." showSponsors={false}>
+  <PageHead title="Join St Pats" intro="Players, parents and supporters are all welcome. Here's how to become a member." />
+
+  <div class="wrap join">
+    <section class="block" aria-labelledby="who">
+      <h2 id="who">Who can join</h2>
+      <ul class="who">
+        <li><strong>Our youngest players</strong> start in Fundamentals (U6), boys and girls together.</li>
+        <li><strong>Boys and girls</strong> play in age groups from U8 up to minor and U21.</li>
+        <li><strong>Adults</strong> can play for the senior men or senior ladies, including beginners and returners.</li>
+        <li><strong>Non-playing members</strong>: parents, volunteers and supporters keep the club going.</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="fees">
+      <h2 id="fees">Membership fees {m.season}</h2>
+      {m.pricesArePlaceholders && (
+        <div class="notice"><p><strong>Example fees.</strong> The {m.season} fees are set by the committee early in the new year and will be shown here.</p></div>
+      )}
+      <table class="fees">
+        <tbody>
+          {m.categories.map((c) => (
+            <tr><th scope="row">{c.name}{c.description && <span class="muted"> {c.description}</span>}</th><td>{gbp(c.price)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="family-rule"><strong>Family discount:</strong> families with {rules.minMembers} or more members get {Math.round(rules.discountRate * 100)}% off, and no family pays more than {gbp(rules.cap)}.</p>
+    </section>
+
+    <section class="block" aria-labelledby="how">
+      <h2 id="how">How to register</h2>
+      <ol class="steps">
+        <li><strong>Joining on your own?</strong> Register and pay on <a href={m.foireannUrl} target="_blank" rel="noopener">Foireann</a>, the GAA's membership system.</li>
+        <li><strong>Registering a family?</strong> Use the family form below. It works out your discount, and the club registrar adds everyone to Foireann for you.</li>
+        <li><strong>Come along.</strong> Check your team's page for training times and turn up in boots and gumshields. The coaches will look after the rest.</li>
+      </ol>
+    </section>
+
+    <section class="block family" aria-labelledby="family">
+      <h2 id="family">Family registration</h2>
+      <p>Add everyone in your family who's joining, with their date of birth. The form works out the price with the family discount. When you send it, the club registrar will email you to confirm the price and how to pay, then add everyone to Foireann for you.</p>
+
+      <form name="family-membership" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company" class="family__form">
+        <input type="hidden" name="form-name" value="family-membership" />
+        <input type="hidden" name="subject" value="Family membership enquiry from the website" />
+        <p class="visually-hidden"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+
+        <div class="field">
+          <label for="contact-name">Parent or guardian name</label>
+          <input id="contact-name" name="contact-name" autocomplete="name" required />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="contact-email">Email</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="contact-phone">Mobile</label>
+            <input id="contact-phone" name="contact-phone" type="tel" autocomplete="tel" />
+          </div>
+        </div>
+
+        <fieldset class="members">
+          <legend>Family members joining</legend>
+          <ol id="member-list"></ol>
+          <button type="button" class="btn btn--navy" id="add-member">Add a family member</button>
+        </fieldset>
+
+        <div class="quote" id="quote" aria-live="polite"></div>
+        <textarea name="members" id="members-field" hidden></textarea>
+        <input type="hidden" name="quote" id="quote-field" />
+
+        <div class="privacy">
+          <h3>How we use these details</h3>
+          <p>Your family's names, dates of birth and contact details go only to the club registrar, to register you on Foireann and confirm payment. They aren't shown on the website or shared with anyone else, and the copy held by the website's form service is deleted once you're registered.</p>
+          <label class="check">
+            <input type="checkbox" name="consent" value="yes" required />
+            <span>I'm the parent or guardian of the children listed (or every member is 18 or over), and I agree to the club using these details to register us.</span>
+          </label>
+        </div>
+
+        <div class="form-errors" id="form-errors" role="alert" hidden></div>
+        <button type="submit" class="btn btn--yellow">Send family registration</button>
+      </form>
+
+      <template id="member-template">
+        <li class="member">
+          <div class="field">
+            <label>Full name</label>
+            <input data-role="name" required />
+          </div>
+          <div class="field">
+            <label>Date of birth</label>
+            <input data-role="dob" type="date" required />
+          </div>
+          <div class="field">
+            <label>Membership</label>
+            <select data-role="category">
+              {m.categories.map((c) => <option value={c.id}>{c.name} ({gbp(c.price)})</option>)}
+            </select>
+          </div>
+          <button type="button" class="member__remove" data-role="remove">Remove</button>
+        </li>
+      </template>
+      <script type="application/json" id="membership-config" set:html={JSON.stringify(m.clientConfig())}></script>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { FamilyRegistration, type MembershipConfig } from '../domain/Membership';
+
+  const config: MembershipConfig = JSON.parse(document.getElementById('membership-config')!.textContent!);
+  const list = document.getElementById('member-list')!;
+  const template = document.getElementById('member-template') as HTMLTemplateElement;
+  const quoteBox = document.getElementById('quote')!;
+  const membersField = document.getElementById('members-field') as HTMLInputElement;
+  const quoteField = document.getElementById('quote-field') as HTMLInputElement;
+  const gbp = (n: number) => `£${n.toFixed(2).replace(/\.00$/, '')}`;
+  let counter = 0;
+
+  function members() {
+    return [...list.querySelectorAll<HTMLElement>('.member')].map((li) => ({
+      name: li.querySelector<HTMLInputElement>('[data-role="name"]')!.value,
+      categoryId: li.querySelector<HTMLSelectElement>('[data-role="category"]')!.value,
+      dateOfBirth: li.querySelector<HTMLInputElement>('[data-role="dob"]')!.value,
+    }));
+  }
+
+  function render() {
+    const current = members();
+    const registration = new FamilyRegistration(config, current);
+    const q = registration.quote();
+    const rows = q.lines.map((l) => `<tr><td>${escapeHtml(l.name)}<span>${l.category}</span></td><td>${gbp(l.price)}</td></tr>`).join('');
+    quoteBox.innerHTML = `
+      <table>
+        <tbody>${rows}</tbody>
+        <tfoot>
+          <tr><td>Subtotal</td><td>${gbp(q.subtotal)}</td></tr>
+          ${q.discountApplied ? `<tr><td>Family discount (${Math.round(config.familyRules.discountRate * 100)}%)</td><td>−${gbp(q.discount)}</td></tr>` : ''}
+          ${q.capApplied ? `<tr><td>Family cap of ${gbp(config.familyRules.cap)}</td><td>−${gbp(q.capReduction)}</td></tr>` : ''}
+          <tr class="total"><td>Your family pays</td><td>${gbp(q.total)}</td></tr>
+        </tfoot>
+      </table>
+      ${!q.discountApplied ? `<p>Add ${config.familyRules.minMembers - current.length} more family member${config.familyRules.minMembers - current.length === 1 ? '' : 's'} to get the family discount.</p>` : ''}`;
+    membersField.value = registration.summary();
+    quoteField.value = `Subtotal ${gbp(q.subtotal)}, discount ${gbp(q.discount)}, cap reduction ${gbp(q.capReduction)}, total ${gbp(q.total)}`;
+    list.querySelectorAll<HTMLButtonElement>('[data-role="remove"]').forEach((b) => (b.hidden = current.length <= 1));
+  }
+
+  function addMember(categoryId?: string) {
+    const node = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    counter++;
+    node.querySelectorAll('label').forEach((label) => {
+      const control = label.nextElementSibling as HTMLElement;
+      const id = `${control.dataset.role}-${counter}`;
+      control.id = id;
+      label.htmlFor = id;
+    });
+    if (categoryId) node.querySelector<HTMLSelectElement>('select')!.value = categoryId;
+    node.querySelector<HTMLInputElement>('[data-role="dob"]')!.max = new Date().toISOString().slice(0, 10);
+    node.querySelector('[data-role="remove"]')!.addEventListener('click', () => {
+      node.remove();
+      render();
+    });
+    node.addEventListener('input', render);
+    list.append(node);
+    render();
+    return node;
+  }
+
+  function escapeHtml(s: string) {
+    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  }
+
+  // Check every member has a name and a real date of birth before sending.
+  const form = document.querySelector<HTMLFormElement>('.family__form')!;
+  const errors = document.getElementById('form-errors')!;
+  function showProblems(): boolean {
+    const problems = new FamilyRegistration(config, members()).problems();
+    errors.innerHTML = problems.length ? `<p>Please check:</p><ul>${problems.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : '';
+    errors.hidden = problems.length === 0;
+    return problems.length === 0;
+  }
+  form.addEventListener('submit', (event) => {
+    render();
+    if (!showProblems()) {
+      event.preventDefault();
+      errors.scrollIntoView({ block: 'center' });
+    }
+  });
+  // Once the message is showing, keep it up to date as people fix things.
+  list.addEventListener('input', () => {
+    if (!errors.hidden) showProblems();
+  });
+
+  document.getElementById('add-member')!.addEventListener('click', () => {
+    addMember(config.categories.at(-1)?.id)?.querySelector('input')?.focus();
+  });
+  addMember(config.categories[0]?.id);
+  addMember(config.categories[1]?.id);
+</script>
+
+<style>
+  .join {
+    padding-block: 2rem 3.5rem;
+    max-width: 860px;
+  }
+
+  .block {
+    margin-bottom: 2.75rem;
+  }
+
+  .who {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .fees {
+    width: 100%;
+    max-width: 560px;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+  }
+
+  .fees th,
+  .fees td {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font-weight: 500;
+  }
+
+  .fees th span {
+    display: block;
+    font-size: var(--step--1);
+  }
+
+  .fees td {
+    text-align: right;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .steps {
+    padding-left: 1.4rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .family {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: var(--mist);
+    border-radius: var(--radius-m);
+  }
+
+  .row2 {
+    display: grid;
+    gap: 0 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .row2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .members {
+    border: 0;
+    padding: 0;
+    margin: 0.5rem 0 1.5rem;
+  }
+
+  .members legend {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+
+  #member-list {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  :global(.member) {
+    display: grid;
+    gap: 0 1rem;
+    padding: 1rem 1rem 0.25rem;
+    background: var(--white);
+    border-radius: var(--radius-s);
+  }
+
+  @media (min-width: 640px) {
+    :global(.member) {
+      grid-template-columns: 1.3fr 1fr 1.3fr auto;
+      align-items: end;
+    }
+  }
+
+  :global(.member__remove) {
+    margin-bottom: 1rem;
+    min-height: 44px;
+    padding: 0 0.8rem;
+    border: 0;
+    background: none;
+    color: var(--loss);
+    font-weight: 600;
+    cursor: pointer;
+    justify-self: start;
+  }
+
+  .quote {
+    margin-bottom: 1.5rem;
+  }
+
+  .privacy {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    background: var(--white);
+    border-radius: var(--radius-s);
+  }
+
+  .privacy h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .privacy p {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .privacy .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    min-height: 44px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .privacy .check input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 0.15rem;
+  }
+
+  .form-errors {
+    margin-bottom: 1rem;
+    padding: 0.9rem 1rem;
+    border-left: 4px solid var(--loss);
+    background: var(--white);
+    border-radius: var(--radius-s);
+  }
+
+  .form-errors :global(p),
+  .form-errors :global(ul) {
+    margin: 0;
+  }
+
+  .form-errors :global(ul) {
+    padding-left: 1.2rem;
+  }
+
+  .quote :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+
+  .quote :global(td) {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .quote :global(td span) {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .quote :global(td:last-child) {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quote :global(.total td) {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    border: 0;
+  }
+
+  .quote :global(p) {
+    margin: 0.75rem 0 0;
+    color: var(--ink-soft);
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+const areas = [
+  { value: 'match-day', label: 'Match-day stewarding and the gate' },
+  { value: 'lotto', label: 'The club lotto' },
+  { value: 'coaching', label: 'Coaching, or helping coaches at training' },
+  { value: 'pr', label: 'PR: photos, match reports and posters' },
+  { value: 'grounds', label: 'Grounds, clubhouse and cleaning' },
+  { value: 'events', label: 'Fundraising events' },
+];
+---
+<BaseLayout title="Volunteer" description="Volunteer at St Pats Lisburn: match days, lotto, coaching, PR and grounds." showSponsors={false}>
+  <PageHead title="Volunteer with us" intro="The club runs on volunteers. An hour a week makes a real difference." />
+
+  <div class="wrap volunteer">
+    <form name="volunteer" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
+      <input type="hidden" name="form-name" value="volunteer" />
+      <input type="hidden" name="subject" value="New volunteer offer from the website" />
+      <p class="visually-hidden"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="field">
+        <label for="v-name">Your name</label>
+        <input id="v-name" name="name" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="v-email">Email</label>
+        <input id="v-email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="v-phone">Mobile (optional)</label>
+        <input id="v-phone" name="phone" type="tel" autocomplete="tel" />
+      </div>
+      <fieldset class="areas">
+        <legend>Where could you help? Tick any that suit.</legend>
+        {areas.map((a) => (
+          <label class="check"><input type="checkbox" name="areas" value={a.value} /> {a.label}</label>
+        ))}
+      </fieldset>
+      <div class="field">
+        <label for="v-notes">Anything else we should know? (optional)</label>
+        <textarea id="v-notes" name="notes"></textarea>
+      </div>
+      <button class="btn btn--yellow" type="submit">Sign up to volunteer</button>
+    </form>
+  </div>
+</BaseLayout>
+
+<style>
+  .volunteer {
+    padding-block: 2rem 3.5rem;
+    max-width: 680px;
+  }
+
+  .areas {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1.25rem;
+  }
+
+  .areas legend {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 0.4rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+  }
+
+  .check input {
+    width: 22px;
+    min-height: 22px;
+    height: 22px;
+    accent-color: var(--navy);
+  }
+</style>

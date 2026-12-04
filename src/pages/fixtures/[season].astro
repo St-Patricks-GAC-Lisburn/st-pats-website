@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FixturesSeason from '../../components/FixturesSeason.astro';
+import { seasonArchive } from '../../lib/services';
+
+/** One page per archived season: /fixtures/2025/, /fixtures/2024/ … */
+export function getStaticPaths() {
+  return seasonArchive.pastSeasons().map((season) => ({ params: { season: String(season) } }));
+}
+
+const season = Number(Astro.params.season);
+const service = seasonArchive.forSeason(season)!;
+---
+<BaseLayout title={`Results ${season}`} description={`Results and league tables for every St Pats team in the ${season} season.`}>
+  <PageHead title={`Results ${season}`} intro={`How every St Pats team got on in ${season}.`} />
+  <FixturesSeason service={service} />
+</BaseLayout>

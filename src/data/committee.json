@@ -1,0 +1,37 @@
+{
+  "asOf": "2026-12-04",
+  "source": "Club committee page, naomh-padraig.com/committee",
+  "groups": [
+    {
+      "title": "Club officers",
+      "roles": [
+        { "role": "Chairman", "name": "Tony Ewing" },
+        { "role": "Vice Chairman", "name": "Martin McMullan" },
+        { "role": "Secretary", "name": "Chris O'Neill" },
+        { "role": "Treasurer", "name": "Emmett McGinley" },
+        { "role": "Public Relations Officer", "name": "Johnathan French" },
+        { "role": "Registrar", "status": "vacant" },
+        { "role": "Development Officer", "name": "Sean Toal" },
+        { "role": "Health & Well-Being Officer", "name": "Martin McMullan" },
+        { "role": "Coaching Officer", "name": "Stephen Brannigan" },
+        { "role": "Children's Officer", "status": "tbc" },
+        { "role": "Cultural Officer", "status": "tbc" }
+      ]
+    },
+    {
+      "title": "Ladies' football (LGFA)",
+      "roles": [
+        { "role": "LGFA Chair", "name": "Niamh Begley" },
+        { "role": "LGFA Secretary", "name": "Paul Holmes" }
+      ]
+    },
+    {
+      "title": "Players' representatives",
+      "roles": [
+        { "role": "LGFA Players' Representative", "name": "Aisling Koenck" },
+        { "role": "GAA Players' Representative", "name": "Adam Patterson" }
+      ]
+    }
+  ],
+  "members": ["Peter Burns", "Gerard Dixon"]
+}

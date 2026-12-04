@@ -1,0 +1,32 @@
+{
+  "name": "st-pats-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Naomh Padraig GAC Lisburn club website",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "sync:fixtures": "tsx scripts/sync-fixtures.ts",
+    "screenshots": "tsx scripts/screenshots.ts",
+    "shop:check": "tsx scripts/check-shop.ts",
+    "season:archive": "tsx scripts/archive-season.ts",
+    "season:backfill": "tsx scripts/backfill-season.ts"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "node-html-parser": "^9.0.7",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

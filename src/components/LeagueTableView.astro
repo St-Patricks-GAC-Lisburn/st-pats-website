@@ -1,0 +1,123 @@
+---
+import type { LeagueTable } from '../domain/LeagueTable';
+import { Format } from '../lib/format';
+
+interface Props {
+  table: LeagueTable;
+  heading?: string;
+}
+const { table, heading } = Astro.props;
+---
+<figure class="league">
+  <figcaption>{heading ?? table.competition}</figcaption>
+  <div class="league__scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" class="num"><abbr title="Position">Pos</abbr></th>
+          <th scope="col" class="team">Team</th>
+          <th scope="col" class="num"><abbr title="Played">P</abbr></th>
+          <th scope="col" class="num"><abbr title="Won">W</abbr></th>
+          <th scope="col" class="num"><abbr title="Drawn">D</abbr></th>
+          <th scope="col" class="num"><abbr title="Lost">L</abbr></th>
+          <th scope="col" class="num wide"><abbr title="Scores for">F</abbr></th>
+          <th scope="col" class="num wide"><abbr title="Scores against">A</abbr></th>
+          <th scope="col" class="num"><abbr title="Score difference">+/−</abbr></th>
+          <th scope="col" class="num pts"><abbr title="Points">Pts</abbr></th>
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row) => (
+          <tr class:list={[table.isClubRow(row) && 'is-us']}>
+            <td class="num">{row.position}</td>
+            <th scope="row" class="team">{Format.team(row.team)}</th>
+            <td class="num">{row.played}</td>
+            <td class="num">{row.won}</td>
+            <td class="num">{row.drawn}</td>
+            <td class="num">{row.lost}</td>
+            <td class="num wide">{row.scoresFor}</td>
+            <td class="num wide">{row.scoresAgainst}</td>
+            <td class="num">{row.difference > 0 ? `+${row.difference}` : row.difference}</td>
+            <td class="num pts">{row.points}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</figure>
+
+<style>
+  .league {
+    margin: 0 0 2rem;
+  }
+
+  figcaption {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+
+  .league__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  thead th {
+    background: var(--mist);
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  abbr {
+    text-decoration: none;
+  }
+
+  .num {
+    text-align: center;
+    width: 2.6rem;
+  }
+
+  tbody th.team {
+    font-weight: 500;
+    min-width: 11rem;
+  }
+
+  .pts {
+    font-weight: 700;
+  }
+
+  tr.is-us > * {
+    background: #fff4d1;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  tr.is-us > :first-child {
+    box-shadow: inset 4px 0 0 var(--yellow-deep);
+  }
+
+  @media (max-width: 520px) {
+    .wide { display: none; }
+  }
+</style>

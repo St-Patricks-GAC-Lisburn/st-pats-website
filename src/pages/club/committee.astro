@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { committeeService } from '../../lib/services';
+
+const groups = committeeService.groups();
+const members = committeeService.members();
+const open = committeeService.openPosts();
+---
+<BaseLayout title="Committee" description="The volunteer committee that runs Naomh Pádraig GAC, Lisburn.">
+  <PageHead title="Committee" intro="The club is run by a volunteer committee elected at the AGM." />
+
+  <div class="wrap committee">
+    {groups.map((g) => (
+      <section class="group">
+        <h2>{g.title}</h2>
+        <dl class="roles">
+          {g.roles.map((r) => (
+            <div class={r.isFilled ? 'role' : 'role role--open'}>
+              <dt>{r.role}</dt>
+              <dd>{r.holder}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+
+    {members.length > 0 && (
+      <section class="group">
+        <h2>Committee members</h2>
+        <ul class="members">{members.map((m) => <li>{m}</li>)}</ul>
+      </section>
+    )}
+
+    {open.length > 0 && (
+      <p class="help">Could you help? We're looking for a {new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(open)}. <a href="/volunteer">Volunteer</a> or <a href="/contact">get in touch</a>.</p>
+    )}
+    <p class="muted small">To contact a committee member, use the <a href="/contact">contact form</a> and we'll pass your message on. Last checked {committeeService.asOfLabel}.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .committee {
+    padding-block: 2rem 3.5rem;
+    max-width: 960px;
+  }
+
+  .group {
+    margin-bottom: 2.25rem;
+  }
+
+  .roles {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .roles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .roles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .role {
+    padding: 0.9rem 1.1rem;
+    background: var(--white);
+  }
+
+  .role dt {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .role dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .role--open dd {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .members {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .help {
+    padding: 1rem 1.1rem;
+    background: var(--mist);
+    border-radius: var(--radius-m);
+  }
+
+  .small {
+    font-size: var(--step--1);
+  }
+</style>

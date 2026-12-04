@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import FixturesSeason from '../components/FixturesSeason.astro';
+import { fixtureService } from '../lib/services';
+---
+<BaseLayout title="Fixtures and results" description="Fixtures, results and league tables for every St Pats team.">
+  <PageHead title="Fixtures and results" intro="Every team, updated automatically from the county fixtures website." />
+  <FixturesSeason service={fixtureService} />
+</BaseLayout>

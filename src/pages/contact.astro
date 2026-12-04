@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { clubInfo, teamService } from '../lib/services';
+const a = clubInfo.address;
+const topics = [
+  { value: 'general', label: 'General question' },
+  { value: 'training', label: 'Training times or joining a team' },
+  { value: 'membership', label: 'Membership' },
+  { value: 'sponsorship', label: 'Sponsorship and pitchside advertising' },
+  { value: 'volunteering', label: 'Volunteering' },
+  { value: 'shop', label: 'Shop, tickets or lotto' },
+];
+---
+<BaseLayout title="Contact" description="Get in touch with St Pats Lisburn GAC." showSponsors={false}>
+  <PageHead title="Contact us" intro="Questions about training, membership, sponsorship or anything else. We'll get back to you." />
+
+  <div class="wrap contact">
+    <form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="subject" value="Website message (contact form)" />
+      <p class="visually-hidden"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="topic">What's it about?</label>
+        <select id="topic" name="topic">
+          {topics.map((t) => <option value={t.value}>{t.label}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="team">Team (optional)</label>
+        <select id="team" name="team">
+          <option value="">Not about a specific team</option>
+          {teamService.all().map((t) => <option value={t.slug}>{t.name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" required></textarea>
+      </div>
+      <button class="btn btn--yellow" type="submit">Send message</button>
+    </form>
+
+    <aside class="where">
+      <h2>Find us</h2>
+      <address>{a.line1}<br />{a.town}, {a.county}<br />{a.postcode}</address>
+      <p><a class="btn btn--navy" href={clubInfo.mapUrl} target="_blank" rel="noopener">Get directions</a></p>
+      <h2>Message us</h2>
+      <p>You can also message the club on <a href={clubInfo.social.facebook} target="_blank" rel="noopener">Facebook</a> or <a href={clubInfo.social.instagram} target="_blank" rel="noopener">Instagram</a>.</p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  // Pre-select the topic from links like /contact?topic=sponsorship
+  const topic = new URLSearchParams(location.search).get('topic');
+  const select = document.getElementById('topic') as HTMLSelectElement | null;
+  if (topic && select && [...select.options].some((o) => o.value === topic)) select.value = topic;
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 2rem 3.5rem;
+  }
+
+  form {
+    max-width: 620px;
+  }
+
+  .where {
+    padding: 1.5rem;
+    background: var(--mist);
+    border-radius: var(--radius-m);
+    align-self: start;
+  }
+
+  .where h2 {
+    font-size: var(--step-2);
+  }
+
+  address {
+    font-style: normal;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 900px) {
+    .contact {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+</style>

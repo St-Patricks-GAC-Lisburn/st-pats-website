@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { clubInfo } from '../lib/services';
+
+const old = clubInfo.existingSite;
+const sections = [
+  {
+    id: 'wellbeing',
+    title: 'Wellbeing hub',
+    text: 'Advice and support for players, parents, carers and coaches, including additional needs and first aid.',
+    links: [
+      { label: 'Wellbeing hub', href: `${old}/wellbeing-hub` },
+      { label: 'Under 12s', href: `${old}/under-12s` },
+      { label: 'Adults and teens', href: `${old}/adults-%26-teens` },
+      { label: 'Parents and carers', href: `${old}/parents-%26-carers` },
+      { label: 'Additional needs', href: `${old}/additional-needs` },
+      { label: 'Coaches', href: `${old}/coaches` },
+      { label: 'First aid', href: `${old}/first-aid` },
+    ],
+  },
+  {
+    id: 'safeguarding',
+    title: 'Safeguarding',
+    text: "Keeping children and young people safe is every member's responsibility. Read the club's safeguarding information and how to raise a concern.",
+    links: [{ label: 'Club safeguarding', href: `${old}/club-safeguarding` }],
+  },
+  {
+    id: 'policies',
+    title: 'Club policies',
+    text: 'The rules and policies the club runs by.',
+    links: [{ label: 'Club policies', href: `${old}/club-policies` }],
+  },
+  {
+    id: 'committee',
+    title: 'Committee and AGM',
+    text: 'The club is run by a volunteer committee elected at the AGM.',
+    links: [
+      { label: 'Committee', href: '/club/committee/' },
+    ],
+  },
+  {
+    id: 'coaching',
+    title: 'Coaching materials and cardiac screening',
+    text: 'Resources for coaches, and information on cardiac screening for players.',
+    links: [
+      { label: 'Coaching materials', href: `${old}/coaching-materials` },
+      { label: 'Cardiac screening', href: `${old}/cardiacscreening` },
+    ],
+  },
+];
+---
+<BaseLayout title="The club" description={`About ${clubInfo.fullName}, founded ${clubInfo.founded}.`}>
+  <PageHead title="The club" intro={`${clubInfo.tagline}. Gaelic football in Lisburn since ${clubInfo.founded}.`} />
+
+  <div class="wrap club">
+    <section class="about">
+      <h2>About St Pats</h2>
+      <p>Naomh Pádraig GAC has been the home of Gaelic football in Lisburn since {clubInfo.founded}. Today the club fields teams from Fundamentals through every age group to senior men and ladies, all based at {clubInfo.address.line1}.</p>
+      <p>Our crest carries the Red Hand of Ulster, a castle, a loom and a flame, with the club's name in Irish: Naomh Pádraig, Lios na gCearrbhach, founded 1965.</p>
+    </section>
+
+    <div class="info">
+      {sections.map((s) => (
+        <section id={s.id}>
+          <h2>{s.title}</h2>
+          <p>{s.text}</p>
+          <ul>
+            {s.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .club {
+    padding-block: 2rem 3.5rem;
+  }
+
+  .about {
+    margin-bottom: 2.5rem;
+  }
+
+  .about p {
+    font-size: 1.0625rem;
+  }
+
+  .info {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+
+  .info section {
+    padding-top: 1rem;
+    border-top: 3px solid var(--yellow);
+    scroll-margin-top: 100px;
+  }
+
+  .info h2 {
+    font-size: var(--step-2);
+  }
+
+  .info ul {
+    padding-left: 1.1rem;
+    margin: 0;
+  }
+
+  @media (min-width: 800px) {
+    .info {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

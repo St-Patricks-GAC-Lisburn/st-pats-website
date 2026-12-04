@@ -1,0 +1,22 @@
+[
+  { "id": "9a2d0fa2-d765-4edc-a7a6-8ad2ab13a25b", "name": "ACFL Division 2", "teamSlug": "senior-men", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "10bba67c-098e-494e-9db6-fb4662b766d2", "name": "Intermediate Football Championship", "teamSlug": "senior-men", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "3eec859c-526a-4b10-89f9-0ddba2f45d65", "name": "South West McCormick Cup", "teamSlug": "senior-men", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "b0338496-ab18-4281-ab77-963d47d7281a", "name": "ACFL Division 3 Reserves", "teamSlug": "senior-men", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "c096dc94-7229-4977-aafd-125fb9bd9ea9", "name": "Reserve Football Shield", "teamSlug": "senior-men", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "4513968c-4622-4e10-9cbc-3a5617b3e722", "name": "U21 B Football Championship", "teamSlug": "boys-u18-u21", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "689b532e-5234-4e98-8fde-9f2e730e4507", "name": "U18 Football League Division 3", "teamSlug": "boys-u16-u18", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "f9f03242-ad38-475e-951e-97b3d5227f07", "name": "U18 C Football Championship", "teamSlug": "boys-u16-u18", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "6413609b-2f69-41ea-b4c4-db123b92675a", "name": "U16 Football League Division 2", "teamSlug": "boys-u14-u16", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "3ca7b6eb-6fab-4aa2-876b-6d3fb5fd588f", "name": "U16 Football League Division 2 (Revised)", "teamSlug": "boys-u14-u16", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "63e6b41a-9cd3-4f44-a69a-92e104950ac5", "name": "U16 Football League Division 3", "teamSlug": "boys-u14-u16", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "d84792c7-79df-4f95-b8d5-a079e9a167a4", "name": "U16 B Football Championship", "teamSlug": "boys-u14-u16", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "a5a5d71f-959d-41a9-9265-4dd5029dd2e3", "name": "U16 C Football Championship", "teamSlug": "boys-u14-u16", "provider": "antrim-gaa", "season": 2026 },
+  { "id": "10936180-f769-4cec-8316-ad6154bdb0dc", "name": "Ladies Senior League", "teamSlug": "senior-ladies", "provider": "antrim-lgfa", "season": 2026 },
+  { "id": "f93167dd-3c2e-4a38-960a-d099b724c8b4", "name": "Ladies Junior B Championship", "teamSlug": "senior-ladies", "provider": "antrim-lgfa", "season": 2026 },
+  { "id": "1bffc44c-70da-4da6-80bc-822240007441", "name": "U16 Ladies League", "teamSlug": "girls-u14-u16", "provider": "antrim-lgfa", "season": 2026 },
+  { "id": "f9513bbe-e982-4fcb-9fae-c6227f192a4e", "name": "U16 C Ladies Championship", "teamSlug": "girls-u14-u16", "provider": "antrim-lgfa", "season": 2026 },
+  { "id": "f1c04674-738d-4cc5-8984-c8bda4ba58a0", "name": "U14 B Ladies League", "teamSlug": "girls-u12-u14", "provider": "antrim-lgfa", "season": 2026 },
+  { "id": "fb17419f-1f5a-419a-9e8f-cca0420f0fa7", "name": "U14 B Ladies Championship", "teamSlug": "girls-u12-u14", "provider": "antrim-lgfa", "season": 2026 },
+  { "id": "db98ff19-b987-46de-85d0-50b0b0fcf2f1", "name": "Minor B Ladies Championship", "teamSlug": "girls-u16-u18", "provider": "antrim-lgfa", "season": 2026 }
+]

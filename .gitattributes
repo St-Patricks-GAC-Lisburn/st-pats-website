@@ -1,0 +1,10 @@
+# Keep LF line endings in the repo and working copy on every OS, so Windows
+# checkouts match the Linux GitHub Action and the saved county HTML test pages.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

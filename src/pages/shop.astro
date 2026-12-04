@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { clubInfo, shopService } from '../lib/services';
+
+const sections = await shopService.sections();
+const anythingOnSale = sections.some((s) => s.state === 'on-sale');
+const live = shopService.live;
+---
+<BaseLayout title="Shop" description="Tickets, draws, camps and club gear from the St Pats club shop, plus the club lotto.">
+  <PageHead title="Shop" intro="Every ticket, draw entry and camp place helps pay for coaching, pitches and equipment." />
+
+  <div class="wrap shop">
+    {live && !anythingOnSale && (
+      <p class="shop__empty">Nothing is on sale in the club shop right now. New events, draws and camps are posted on <a href={clubInfo.social.facebook}>Facebook</a> and <a href={clubInfo.social.instagram}>Instagram</a> as soon as they open.</p>
+    )}
+
+    <ul class="cats">
+      {sections.map(({ category: c, products, state }) => (
+        <li class={state === 'coming' ? 'cat--coming' : undefined}>
+          <h2>{c.name}</h2>
+          <p>{c.description}</p>
+          {state === 'coming' && <p class="cat__soon">{c.comingSoon}</p>}
+          {products.length > 0 && (
+            <ul class="products" aria-label={`${c.name} on sale now`}>
+              {products.map((p) => (
+                <li>
+                  <a href={p.url} target="_blank" rel="noopener">
+                    {p.imageUrl && <img src={p.imageUrl} alt="" width="56" height="56" loading="lazy" />}
+                    <span class="products__name">{p.name}</span>
+                    <span class="products__price">{p.priceLabel}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {c.id === 'lotto' ? (
+            <a class="btn btn--navy" href="#lotto">How to play</a>
+          ) : state === 'info' ? (
+            <a class="btn btn--navy" href={c.url} target="_blank" rel="noopener">Shop {c.name.toLowerCase()}</a>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+
+    {anythingOnSale && (
+      <p class="shop__all">Payment is taken securely on the club's online store. <a href={shopService.storeUrl} target="_blank" rel="noopener">Browse the whole club shop</a></p>
+    )}
+
+    <section class="kit">
+      <img src="/images/club-jersey.jpg" alt="St Pats club jersey in blue and yellow" width="177" height="160" loading="lazy" />
+      <div>
+        <h2>Club jerseys and match wear</h2>
+        <p>Official St Pats jerseys, shorts and socks are made by O'Neills and sold through their team shop.</p>
+        <a class="btn btn--navy" href={shopService.kitUrl} target="_blank" rel="noopener">Go to the O'Neills team shop</a>
+      </div>
+    </section>
+
+    <section id="lotto" class="lotto">
+      <h2>Club lotto</h2>
+      <p>The weekly club lotto is one of the club's biggest fundraisers. Online entry is coming soon.</p>
+      <p>To play now, ask any committee member to set up a standing order, or <a href="/contact">contact us</a>.</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .shop {
+    padding-block: 2rem 3.5rem;
+  }
+
+  .cats {
+    list-style: none;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    overflow: hidden;
+  }
+
+  .cats > li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem;
+    background: var(--white);
+  }
+
+  .cats h2 {
+    font-size: var(--step-2);
+    margin-bottom: 0.3rem;
+  }
+
+  .cats p {
+    flex: 1;
+    color: var(--ink-soft);
+  }
+
+  .cats .cat__soon {
+    flex: none;
+    margin: 0;
+    padding: 0.45rem 0.7rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--mist);
+    border-radius: var(--radius-s);
+  }
+
+  .cat--coming h2,
+  .cat--coming > p:not(.cat__soon) {
+    color: var(--ink-soft);
+  }
+
+  .shop__empty,
+  .shop__all {
+    margin: 0 0 1.5rem;
+    color: var(--ink-soft);
+  }
+
+  .shop__all {
+    margin: -1.25rem 0 2.5rem;
+  }
+
+  .products {
+    list-style: none;
+    align-self: stretch;
+    margin: 0 0 1rem;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .products a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .products a:hover .products__name,
+  .products a:focus-visible .products__name {
+    text-decoration: underline;
+  }
+
+  .products img {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: var(--radius-s);
+  }
+
+  .products__name {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .products__price {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 700px) {
+    .cats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .cats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .kit {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+    background: var(--mist);
+    border-radius: var(--radius-m);
+  }
+
+  .kit img {
+    width: 140px;
+    border-radius: var(--radius-s);
+  }
+
+  .kit h2 {
+    font-size: var(--step-2);
+  }
+
+  @media (min-width: 640px) {
+    .kit {
+      grid-template-columns: auto 1fr;
+    }
+  }
+
+  .lotto {
+    padding: 1.5rem;
+    background: var(--navy);
+    color: var(--white);
+    border-radius: var(--radius-m);
+    scroll-margin-top: 100px;
+  }
+
+  .lotto h2 {
+    color: var(--yellow);
+  }
+
+  .lotto a {
+    color: var(--yellow);
+  }
+</style>

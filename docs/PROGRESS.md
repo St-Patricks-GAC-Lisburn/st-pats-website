@@ -1,0 +1,380 @@
+# Progress
+
+Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF.md`.
+
+---
+
+## Repository moved to the club's GitHub organisation (2026-12-04)
+
+- The project now lives at **https://github.com/St-Patricks-GAC-Lisburn/st-pats-website** (public, organisation on GitHub's free plan; Johny is an owner). Johny chose this (option A) so `main` can be protected and PRs required, which GitHub only allows free on public repos (checked: the private repo returned "Upgrade to GitHub Pro or make this repository public").
+- The public repo **starts from a single commit** of the code as of 2026-12-04. Before publishing, the git history was scanned: no `.env`, tokens or build hook URLs were ever committed. The two private sales figures (shop revenue in the brief, a week's order count in these notes) were removed, and a personal email that had been written into these notes was taken out.
+- The original private repo **digiborg91/st-patricks-website** is kept as an archive with the full history (links to its Actions runs below only work for Johny).
+
+## Session 2: 2026-12-04
+
+### Shop: only what's on sale (Johny's questions 1–2): done
+
+Branch: `shop-on-sale-only`
+
+- Renamed "Shop and lotto" → **"Shop"**: page title, intro and the menu label. The home tile "Shop and tickets" is now "Shop".
+- With live GoDaddy data, a category shows only if something in it is on sale; otherwise it's hidden. A `comingSoon` note in `shop.json` shows it greyed out instead. Camps: "Coming 2027: Easter and summer camps. Dates to be confirmed." (Johny's info). The lotto has `alwaysShow`. Order: on sale, then coming soon, then the lotto. If GoDaddy can't be read (no token or an outage), every category shows as a store link, as before.
+- Each tile no longer has its own "See the full shop" button. One line under the grid ("Browse the whole club shop") replaces them. If nothing at all is on sale, a note points to Facebook and Instagram.
+- The home page Shop tile now says what's on sale ("On sale now: club gear."), or a generic line without live data.
+- `ShopProvider.live` (link-out false, Commerce true, Fallback true only while the API works); `ShopService.sections()` returns a `state` for each section, plus `onSaleNow()`.
+- Today GoDaddy has 1 product on sale (G4MO Jersey); the End of Season Party has come off since 2026-11-19, and the local site picked that up on its own. The live Netlify site only updates on a deploy until `NETLIFY_BUILD_HOOK` is set.
+- Tests: 38 passing (4 ShopService cases rewritten for the new rules). `astro check` 0 errors. /shop and / at 390px and 1366px: no sideways scroll. The sponsor marquee shows at 390px in today's screenshots, so the blank row noted in C1 was a screenshot-timing artefact.
+- Johny's "sync with the main home page" question: handled both ways, since the shop and the home tile both follow GoDaddy now.
+
+### Family registration form, option 1 (email + manual payment): done
+
+Branch: `family-form`. Johny chose option 1 for now: the form sends the registration, and he replies with the price and payment details. Online payment (Stripe) is a later step, once the 2027 fees are set.
+
+- Each family member has a **date of birth** (required, can't be in the future), so the registrar can identify them on Foireann.
+- New `FamilyRegistration` domain class (`src/domain/Membership.ts`): `problems()` (missing names, missing or impossible dates such as 30 Feb, future dates), `ageInSeason()` (age on 31 Dec of the season, as GAA grades use), and `summary()`, the plain text sent in the `members` field. One line per member: name, date of birth, age, membership, price; then the subtotal, discount, cap and total, flagged "(example fees …)" while `pricesArePlaceholders` is true.
+- The form checks before sending and shows a "Please check" list that updates as people fix things. The summary goes in a hidden `<textarea name="members">` so the line breaks reach the email.
+- **Privacy note and a required consent tick box** (parent/guardian, or all members 18+), because the form collects children's dates of birth. It says the details go only to the registrar for Foireann, aren't published or shared, and are deleted from the form service once registered. **Johny to confirm the wording**, and to delete submissions after Foireann entry (step added to `UPDATING.md`).
+- Intro text explains what happens next (the registrar emails the price and how to pay, then adds everyone to Foireann).
+- `UPDATING.md`: new "Family registrations" section (reading the email, processing, deleting, where notifications go).
+- Tests: 41 passing (3 new `FamilyRegistration` tests). Checked in Chrome at 390px with Playwright: a missing date of birth blocks sending with the right message, which clears once fixed; the summary text is right; no sideways scroll. Screenshot: `docs/screenshots/join-390.png`.
+
+### GoDaddy dashboard review (read-only, via Claude in Chrome, 2026-12-04)
+
+At Johny's request I looked around the new GoDaddy dashboard in his signed-in browser. Nothing was changed or clicked beyond navigation.
+
+- **New layout:** the club's venture (Naomh Padraig GAC) → **Store** opens GoDaddy's new commerce hub (`spa.commerce.godaddy.com`): Dashboard, Orders, Transactions, Payouts, **Reports**, Catalog, Customers, **Pay Links**, Invoicing, Virtual Terminal, Online Store, Sales Channels, Settings.
+- **The store is busy:** it was taking orders for the G4MO Jersey, several unfulfilled.
+- **Payments:** under Settings → Payment Methods, the GoDaddy Payments application is **unfinished**, so the online store still takes cards through Stripe (as the brief says). Pay Links, Invoicing and ACH need GoDaddy Payments.
+- **Sales Channels:** only the Online Store is in use. On offer: Sell In Person, the Airo AI Builder and eBay. **There's no embeddable "buy button" or headless-checkout channel.**
+- **Pay Links** (not set up): a hosted, branded checkout page on `pay.naomh-padraig.com` (logo, image, text), shareable by link or QR code. It needs GoDaddy Payments; the page states **2.9% + £0.00 per transaction**, no monthly fee. *Interesting for the domain move:* it lives on a subdomain, which can keep pointing at GoDaddy after naomh-padraig.com itself moves to Netlify. To verify.
+- **Reports → Product Sales Report** (interactive, filter/group/export), plus legacy "Product Sales", "Itemized Orders" and others. **This may already give the accountant sales by product by month, so C2 could be a documented export instead of a script.** To check with a date range and grouping.
+- **The UX gap Johny raised:** the public store (`naomh-padraig.com/club-online-shop`) is the old Website Builder site: a plain white page, the old site's menu (Home, Join St Patricks, Latest News, About Us, Club Policies), and nothing of the new design. Shoppers leave our site for a page that looks unrelated.
+- The G4MO Jersey's store image is a product shot of the jersey (no people). It's a candidate for `imageAllowlist` if Johny agrees.
+
+### Shop runs itself from GoDaddy: done (GoDaddy and GitHub steps for Johny)
+
+Branch: `shop-autonomous`. Goal (Johny): products are added in one place only, GoDaddy, and the website follows by itself.
+
+- **GoDaddy categories drive the sections.** The API's `lists` are the store's categories (`name` slug + `label`, confirmed live: `club-holiday` / "Club Holiday"). `ShopCategoriser.place()`:
+  1. A GoDaddy category matching a site category by id or name (`Events`, `Draws`, `Camps`, `Golf Day`, `Club Gear`, or a rule's `lists`) puts the product in that site section.
+  2. Any other GoDaddy category (e.g. `G4MO`) becomes **its own section, automatically**, named as in GoDaddy (`store:<slug>`), listed A–Z after the site categories.
+  3. No category: the name keywords, then "More from the club shop".
+- **"Website photo OK" GoDaddy category** (`photoCategory` in `shop.json`) approves a product's photo for the site. It's never shown as a section. `imageAllowlist` still works too.
+- Removed the expired lists (`juvenile-awards`, `club-dinner-dance`, `club-holiday`) from the events rule; Johny is deleting those categories in GoDaddy.
+- **Hourly check instead of a blind daily rebuild:** `scripts/check-shop.ts` (`npm run shop:check`) builds the shop exactly as the site would (shared `src/lib/shop.ts` factory, also used by `services.ts`) and compares it with the live `/api/shop.json` using the new `ShopSnapshot` service (sections plus each product's name, price, link and photo). It triggers the Netlify build hook only when they differ. Safeguards:
+  - if GoDaddy can't be read, it skips;
+  - if the live site was built without store data, it rebuilds once and warns;
+  - `--force` (the workflow's manual button) always rebuilds.
+  Workflow `.github/workflows/rebuild-site.yml`, renamed **"Shop check and rebuild"**: hourly 07:23–22:23 UTC, so GitHub Actions minutes stay modest (about 16 short runs a day). It needs the secrets `GODADDY_PAT` + `NETLIFY_BUILD_HOOK`; the repo variable `SITE_URL` changes at launch.
+- Ran `npm run shop:check` locally against the real store and the live site: "The live shop matches GoDaddy. No rebuild needed." (both show only the G4MO Jersey).
+- GoDaddy Products list (read-only look): several products have no tell-tale name word ("Sponsor A Hole", "Tee Box Sponsor", "Dry Robe", "WIN A TRIP TO NEW YORK!"), which is why categories matter when they're re-published. GoDaddy also shows "Your online store has moved to new infrastructure" on that page.
+- `UPDATING.md`: the shop section rewritten as the volunteer process (create in GoDaddy → category → "Website photo OK" if no people → visible → on the site within the hour); the launch step now includes `SITE_URL`.
+- Tests: 47 passing (new: category matching, own sections for GoDaddy-only categories, the photo category, ShopSnapshot diffing). `astro check` 0 errors.
+
+### Domains: correction from Johny (2026-12-04)
+
+The brief says stpatricksgac.com is "unused for now". In fact **stpatricksgac.com redirects to naomh-padraig.com**. stpatsgac.com is the test domain for the new site (DNS not changed yet; B3 deferred). So no domain is genuinely spare. For the store's future address, a subdomain such as `shop.naomh-padraig.com` is the cleaner option; to be checked in GoDaddy's docs.
+
+### Netlify CLI access (2026-12-04)
+
+The Netlify CLI on Johny's PC was already logged in (his own Netlify account, "digiborg91's team"). Linked this folder to the **stpatsgac** project (id `7cd62247-1554-4317-a715-73c46403e67b`); `.netlify/` is git-ignored. I can now list deploys, form definitions and env var names (`GODADDY_PAT`, `NODE_VERSION`), and manage build hooks. All three forms are detected, and `family-membership` has the new `members` and `consent` fields.
+
+### Walkovers, postponements and byes: done (the A3 display question)
+
+Branch: `conceded-postponed`.
+
+- `Fixture.state`: `played | conceded | postponed | bye | scheduled`, read from the county markers. **"(C)" sits next to the team that conceded.** Proved on the 2026 U16 ladies' league: our W9 L1 only adds up if both "(C)" games against bottom sides are wins for us. `concededBy` is `us`/`them`, and `outcome` counts a walkover as a win or loss. "(P)" means postponed (listed, never counted). No opponent or "TBC" means a bye (hidden). **"0-0 v 0-0" against a real opponent is a draw**: I first treated it as a placeholder, but the county's own tables count it as a draw (2018 ladies' Senior Division, 2024 ACMFL), so I dropped that rule.
+- `FixtureService.results()` lists past postponed games too; `record()` counts only games with an outcome. `isUpcoming` includes future postponed games and excludes byes.
+- `FixtureRow`: walkovers show the Won/Lost badge, a "Walkover" tag and "<team> conceded the game." (no invented scores); postponed games get "P–P" and a "Postponed" tag.
+- **Data check, now a permanent test (`tests/fixtureStates.test.ts`):** for every club league table in every season (2013–2026), our P/W/D/L from the fixtures must equal the county table. **46 of 49 agree** (the old scores-only rule: 24). The 3 exceptions are gaps in the county's data, listed in `KNOWN_COUNTY_GAPS` with reasons: the 2026 U16 Div 2 table was reset to P0 when the league was revised; the 2018 men's Senior League table has 18 games but the listing 13; the 2025 girls' U14 League table has 12 but the listing 11.
+- Example: Girls U14–U16 2026 record was P11 W10 L1; now **P13 W12 L1**, with the two walkover wins.
+- Removed the dead "AGM 2026" link on the Club page (old site returns 404). Checked all 14 links to the old site: the other 13 return 200. **Launch note:** these links are built from `club.existingSite`; when the GoDaddy site moves to stpatricksgac.com, change `existingSite` (and `shop.storeUrl`) too.
+- Tests: 68 passing.
+
+### Committee page: done
+
+Branch: `committee-and-girls-minor`. Johny: the new committee is set and listed at naomh-padraig.com/committee.
+
+- I read the page in Johny's browser from a zoomed screenshot of the grid. **An automated text summary of the same page had every role shifted by one person** (e.g. Chris O'Neill as Chairman), so names and roles were checked by eye against the page, not taken from the summary.
+- `src/data/committee.json` (as of 2026-12-04): Chairman Tony Ewing, Vice Chairman Martin McMullan, Secretary Chris O'Neill, Treasurer Emmett McGinley, PRO Johnathan French, Registrar *vacant*, Development Officer Sean Toal, Health & Well-Being Officer Martin McMullan, Coaching Officer Stephen Brannigan, Children's Officer *TBC*, Cultural Officer *TBC*; LGFA Chair Niamh Begley, LGFA Secretary Paul Holmes; LGFA Players' Rep Aisling Koenck, GAA Players' Rep Adam Patterson; members Peter Burns, Gerard Dixon. **Names and roles only, no contact details** (tested).
+- `Committee` domain + `CommitteeService` (groups, "Vacant" / "To be confirmed", `openPosts()`). New page **/club/committee/** (grouped cards; a "Could you help?" line listing open posts, linking to Volunteer and Contact; "Last checked December 2026"). The Club page now links there instead of the old site. New `/api/committee.json`.
+- Note: the brief calls Johny "PRO and temporary registrar"; the committee page lists PRO = Johnathan French and Registrar = vacant. Shown as the page has it.
+
+### Girls U16–U18 (minor) team: done
+
+- Johny confirmed the club has girls' minor teams in years with enough players. New team **`girls-u16-u18`** "Girls U16 – U18" (intro says so; coaches and training TBC like the others; order between U14–U16 and Senior Ladies).
+- `CompetitionTeamMatcher`: ladies' minor (U18) → `girls-u16-u18` (tests updated). 2026 **Minor B Ladies Championship** added to `competitions.json`; the live sync now gives 114 matches (+2).
+- Rebuilt 2023, 2024 and 2025 with `season:backfill --force` and compared before and after: **only the 23 ladies' minor matches were added** (2023: Minor League + Minor C Championship, 11; 2024: Minor League, 11; 2025: Minor B Championship, 1) plus 2 league tables; **0 other matches removed or changed** (the ACMFL move survived).
+- The team page shows its 2026 results and previous seasons 2025, 2024, 2023.
+
+### Season history: done (2013–2026 on the site)
+
+Branch: `season-history`. Built from the plan below.
+
+- **Archive:** past seasons in `src/data/seasons/<year>.json` (same shape as `fixtures.json`). `seasonToArchive()` (`SeasonArchive.ts`, tested) makes `npm run sync:fixtures` archive the old season automatically when `competitions.json` moves to a new one, **before** overwriting it, so March can't lose a year. `sync-fixtures.yml` now commits `src/data/seasons/` too (guarded for when the folder doesn't exist). The manual version is `npm run season:archive` (`--force` to replace).
+- **`SeasonArchive` service** (wired in `services.ts` via `import.meta.glob`): seasons newest first, the live one, a team's past seasons, and season URLs that keep `?team=`.
+- **Pages:** the Fixtures page body moved into `components/FixturesSeason.astro`. `/fixtures/` is the live season; **`/fixtures/<year>/`** (one static page per past season, "Results <year>") shows results and tables with no "Fixtures" section. A **Season** selector appears once there's more than one season, and switching keeps the team filter (checked in Chrome at 390px: 2026 Senior Ladies → 2025 Senior Ladies, 15 results, no overflow). Team pages get **"Previous seasons"** pill links to `/fixtures/<year>/?team=<slug>`.
+- **Back-fill:** `npm run season:backfill -- <year> [--dry-run] [--force]` (`scripts/backfill-season.ts`) reads every club competition that season on antrim.gaa.ie and antrimlgfa.ie (one request each, 400 ms apart), keeps those with "Naomh Padraig Lisburn" (it also reports near-miss name spellings: none found in any year), files them with **`CompetitionTeamMatcher`** (age grade → team page, including U13/U15/U17, "Under 14C", "u14b", Minor and Féile; tested against all 19 hand-mapped 2026 competitions), and writes the season file.
+- **Seasons back-filled 2026-12-04:** 2025 (73 matches, 6 tables), 2024 (79, 5), 2023 (87, 1), 2022 (46, 3), 2021 (55, 7), 2020 (34, 5), 2019 (40, 2), 2018 (35, 2), 2017 (47, 3), 2016 (19, 1), 2015 (20, 2), 2014 (12, 0), 2013 (5, 0). About 400 KB in total; 43 pages built. Senior men have every year back to 2013; Senior ladies back to 2017.
+- ~~Left out (no team page): ladies' minor~~ → added with the new Girls U16–U18 team (see above).
+- **For Johny to check:**
+  - 2024 "ACMFL Div2b": moved from Senior men to **Boys U16–U18** (2026-12-04). Johny didn't know it. The evidence: the club's adult teams were in ACFL Div 2 and Res Div 2 that year, and 2024 has a U18 championship but no other U18 league, so "ACMFL" is most likely the Antrim County *Minor* Football League. This is an inference; the back-fill matcher now files ACMFL as minor too;
+  - 2024 also lists "Ulster - 2023 Ulster Junior Football League Playoffs" (the county filed a 2023 competition under 2024);
+  - 2024 boys "Feile C" (a one-day blitz, 11 May 2024, no scores) stays under U12–U14; Johny doesn't know either way.
+  Each is a one-line fix in the season file if wrong.
+- Tests: 58 passing (new: `seasons.test.ts`, `competitionTeamMatcher.test.ts`). `astro check` 0 errors. `UPDATING.md` (new "Past seasons" section; the March step mentions the automatic archive) and `README.md` updated.
+
+### Idea logged: season history with a year selector (Johny, 2026-12-04)
+
+Today `src/data/fixtures.json` holds one season. In March, when the 2027 competitions replace the 2026 ones and the sync runs, the 2026 results and tables disappear from the site (they'd only survive in git history). Johny wants every season kept, with a year selector on Fixtures (and he may supply older senior men data). Plan, not built yet:
+1. **Archive per season:** `src/data/seasons/2026.json` (a frozen copy), with `fixtures.json` staying the live season. An `npm run season:archive` script, or the sync doing it automatically when the season in `competitions.json` changes, so March can't lose data.
+2. **`FixtureService` loads every season**; pages `/fixtures/2026/` etc. are generated per season (real links that can be shared and found, not just a script-driven dropdown). A year selector on /fixtures links between them, and team pages get "Previous seasons".
+3. **Older seasons from the county sites:** antrim.gaa.ie and antrimlgfa.ie both have a season selector going back to about 2013. The same search as in A3 (every club competition per season, looking for "Naomh Padraig Lisburn") can fetch real past results and tables, with no typing and no invented data.
+4. **Johny's own records** (e.g. senior men before the county site, or friendlies) go in as `source: "manual"` from his data only.
+
+### Research: where the GoDaddy store lives after the domain switch (2026-12-04)
+
+Read-only research (GoDaddy Help Centre, read in Johny's browser; nothing changed in the account).
+
+- **Confirmed (GoDaddy help 24748 and 40611):** a Websites + Marketing site connects to a GoDaddy domain in the same account via Website Builder → **Settings** → domain → **Manage** → **Change my domain** → pick the domain → **Save & Publish** (minutes, up to 72 h). There are three supported ways: buy a new domain, use a GoDaddy domain already owned, or use a non-GoDaddy domain.
+- **Not confirmed:** connecting the site to a **subdomain** (`shop.naomh-padraig.com`). GoDaddy's own pages don't mention it; a third-party summary claims "a sub-domain can't be used". Treat it as **unsupported** unless GoDaddy support confirms.
+- **Recommended plan (supported by the docs):** at launch, move the GoDaddy Website Builder site (and its store) to **stpatricksgac.com**, which the club owns and which currently only redirects to naomh-padraig.com. Then point naomh-padraig.com (and later stpatsgac.com) at Netlify, and change `shop.storeUrl` in `club.json` to `https://stpatricksgac.com/club-online-shop`. All buy links update themselves; checkout, Stripe, orders and GoDaddy reports carry on. Trim that GoDaddy site's menu to the shop and restyle it in club colours.
+- **To check before doing it:** ask GoDaddy support (chat) (1) whether a subdomain is possible after all, since `shop.` would read better; (2) that changing the site's domain doesn't affect the Stripe connection, existing orders or reports. Then test one real purchase on the new address before switching naomh-padraig.com.
+- **Order of launch steps:** the W+M plan renews **28 Feb 2027** (needed for this plan); store moved and tested on its new address → only then naomh-padraig.com DNS → Netlify.
+
+## Next session: start here
+
+### Johny's shop questions (2026-11-19, end of day)
+
+1. **Rename "Shop and lotto" to "Shop".** Page title and intro in `src/pages/shop.astro`, the nav label "Shop & lotto" in `SiteHeader.astro`, and the home tile ("Shop and tickets"). The lotto box stays on the page. *Plan: do it.*
+2. **Only show what's actually on sale.** Product rows already come live from GoDaddy, but the six category tiles are fixed in `shop.json`, so Golf day and Camps still show "Shop …" buttons with nothing for sale. *Plan:* when the live API is working, hide a category with no products, unless `shop.json` gives it a "coming" note, in which case show it greyed out with that note. Johny's info: camps return at **Easter and in July 2027** (dates to be confirmed), so Camps could read "Coming 2027: Easter and summer camps, dates to be confirmed". If the API is down (link-out fallback), keep showing all tiles as now. Also make the static home tile text ("Events, draws, camps, golf day and club gear") follow what's on sale, or make it generic. *To confirm with Johny:* by "the main home page", did he mean the GoDaddy store page or our home page tile?
+3. **Does the daily refresh sync?** Yes, one way: each morning Netlify rebuilds and re-reads the GoDaddy catalog. Products made visible in GoDaddy appear; hidden, draft or deleted ones disappear. It never changes anything in GoDaddy. It only starts once the `NETLIFY_BUILD_HOOK` GitHub secret is added (C1 checklist). The "Run workflow" button refreshes straight away.
+4. **What happens when naomh-padraig.com moves to the new site? This needs a decision before 28 Feb 2027.** Every "buy" link points at the GoDaddy Website Builder store at `naomh-padraig.com/club-online-shop/...`. When naomh-padraig.com's DNS moves to Netlify (around March 2027), those GoDaddy pages **stop being reachable on that address**, so checkout would break unless the store moves somewhere else first. The Websites + Marketing plan also renews on **28 Feb 2027 (£388.66)**, just before the switch. Options to research and cost tomorrow (nothing decided, nothing changed):
+   - **A. Keep the GoDaddy store on its own address**, e.g. `shop.naomh-padraig.com` connected to the GoDaddy site, and keep the plan. The new site's links then just change `shop.storeUrl` in `club.json` (product URLs are built from it). Still need to check in GoDaddy's docs that a W+M site can live on a subdomain, and what happens to the existing store pages and links.
+   - **B. Checkout through the Commerce API.** The API has order-creation scopes (`commerce.order:create`), so the site might create orders in GoDaddy and keep reports and the accountant's exports there. It needs research: payments (Stripe through GoDaddy?), PCI, and whether GoDaddy supports headless checkout.
+   - **C. Our own Stripe shop.** The brief puts this decision in Feb 2028; it would need a new order, report and export flow.
+
+   Whatever is chosen has to be in place before naomh-padraig.com's DNS changes. Add to the launch checklist.
+
+## Session 1: 2026-11-19
+
+### C1. GoDaddy Commerce API shop: done (two steps for Johny)
+
+Branch: `c1-commerce-shop`
+
+**Research (read-only, nothing in the GoDaddy account or store changed).** The public docs give the endpoint, auth and scopes, but not the field names. With Johny's read-only token:
+- `GET /v1/commerce/stores/{id}` → 200: store ACTIVE, GBP. Rate limits are large (catalog: 200,000 per window).
+- **GraphQL introspection is disabled** ("INTROSPECTION_DISABLED"). I found the field names from the API's own "Did you mean …?" validation errors. A field only counted as real once a query using it succeeded. **Confirmed fields:**
+  - `SKUGroup`: `id name label status type description htmlDescription priceRange{min max} lists{edges{node{name}}} mediaObjects{edges{node{url type position}}} channels references skus`
+  - `SKU.prices{edges{node{value{value currencyCode}}}}`
+- **Prices are in pence** (`priceRange.min = 3420` → £34.20). `name` is the URL slug and `label` the display name.
+- **Product page URL:** `https://naomh-padraig.com/club-online-shop/ols/products/<name>`. Checked live: the active products return 200 with the right title and price; a DRAFT product returns 404.
+- The store has **41 products: 2 ACTIVE, 39 DRAFT** (off-season). Only 4 are in GoDaddy "lists", so lists can't drive the categories.
+
+**Built:**
+- `GoDaddyCommerceClient` (provider): catalog GraphQL with `Authorization` + `x-store-id`, cursor pagination, one wait-and-retry on 429 using `RateLimit-Reset`, and error messages that never include the token.
+- `GoDaddyCommerceShopProvider`: lists only ACTIVE products and links each to its store page. Prices come from `priceRange`; descriptions are converted to plain text.
+- `FallbackShopProvider`: fetches once per build. If the API fails it logs `[shop] … failed, using link-out` and uses `LinkOutShopProvider`, so **the build never fails**.
+- `ShopCategoriser` (service): GoDaddy list names first, then whole-word keywords from `shop.json` → `rules`; anything else goes to "More from the club shop". `ShopService.sections()` groups the products. `Product` (domain) handles the price label ("£34.20", "From £10.00") and the summary.
+- `services.ts` uses the Commerce API when `GODADDY_PAT` is set (`.env` or Netlify env); otherwise link-out. The store id now lives in `club.json` (`shop.storeId`, not secret); `GODADDY_STORE_ID` overrides it.
+- `/shop`: each category tile lists its live products (name, price, link to buy on GoDaddy), with "See the full shop" below; empty categories keep "Shop …". New `/api/shop.json`.
+- **Safeguarding: product images are off by default.** Some store images are WhatsApp photos (e.g. summer camp), which may show players. Only products listed in `shop.json` → `imageAllowlist` (empty) show their image.
+- `.github/workflows/rebuild-site.yml`: a daily Netlify rebuild (and a manual button), so store changes appear without a code push. It does nothing until the `NETLIFY_BUILD_HOOK` secret exists.
+- `npm run screenshots` (`scripts/screenshots.ts`, Playwright on the installed Chrome): full-page shots at 390 and 1366 into `docs/screenshots/`, and it fails if a page scrolls sideways. Added `@playwright/test` as a dev dependency (C5 needs it too).
+- Docs: `UPDATING.md` "Shop and lotto" rewritten (how products appear, categories, the image allowlist, the yearly token renewal). `README.md` updated.
+
+**Checked:**
+- 35 tests passing (11 new in `tests/shop.test.ts`); `astro check` 0 errors.
+- Build with the real token: `source: godaddy-commerce`. "U10 & U12 Girls End of Season Party £10.00" → Events and tickets; "G4MO Jersey £34.20" → Club gear.
+- Build with a bad token: succeeds, logs `HTTP 401`, falls back to link-out.
+- Scanned all 125 built files for the token: not found.
+- `/shop` at 390px and 1366px: no sideways scroll. Screenshots in `docs/screenshots/shop-390.png` and `shop-1366.png`.
+
+**Found for C5:** on the 390px home and shop screenshots, the sponsor marquee row is blank (fine at 1366px). It may be a screenshot timing artefact or a real mobile bug; to check in C5.
+
+### B4. Form email notifications: code done, Johny to set up in Netlify
+
+Branch: `b4-form-notifications`
+
+- From Netlify's docs ("Form submission notifications", fetched 2026-11-19): emails come from `formresponses@netlify.com`; a hidden `subject` field sets the subject line; a field named `email` sets the Reply-to.
+- Added subject lines: "Website message (contact form)", "New volunteer offer from the website", "Family membership enquiry from the website".
+- Renamed the family membership form's `contact-email` field to `email`, so its emails can be replied to directly too. The contact and volunteer forms already used `email`. Submissions made before this change show the old field name in Netlify.
+- `UPDATING.md`: new "Form emails" section on where submissions go and how to change who receives them.
+- The notification itself is a Netlify setting, so Johny sets it up (see the checklist).
+
+### B5. Fixture sync GitHub Action: done
+
+Branch: `b5-sync-workflow`
+
+- **Fixed: a commit and rebuild every 4 hours.** A new `FixturesFileBuilder` service (`src/services/FixturesFileBuilder.ts`) keeps the previous `generatedAt` when fixtures and tables are unchanged. The file is then byte-identical, the workflow sees no diff and doesn't commit, so Netlify doesn't rebuild.
+- **Fixed (found while reading the script): one failed competition wiped that team's data.** If a single county page errored, the sync wrote the file without that competition, and the Action committed it. Now a competition that errors, *or* suddenly returns no matches when it had some last time, keeps its previous data, and a warning names it. If *every* competition fails, the file isn't written and the job fails, as before.
+- Sync output now says "No data changes; file left as it was" or "Wrote".
+- **Workflow:**
+  - `concurrency` group, so two syncs never overlap;
+  - `git pull --rebase` before `git push`, so a content push during a sync doesn't make the bot's push fail;
+  - `actions/checkout` and `actions/setup-node` moved from v4 to **v7**, the current majors (checked on GitHub). The v4 run warned "Node.js 20 is deprecated". I read the v5–v7 breaking changes and none affect this workflow (it sets `cache: npm` explicitly).
+- **Permissions:** the workflow asks for `contents: write` and `issues: write`. The repo default for the Actions token is "read", which is fine because the workflow's own `permissions:` block applies, so no settings change is needed.
+- **Triggered by hand twice** (`gh workflow run`):
+  - [run 44606810110](https://github.com/digiborg91/st-patricks-website/actions/runs/44606810110), on v4: success; all 19 competitions fetched; "No data changes"; no commit; alert step skipped.
+  - [run 44607078755](https://github.com/digiborg91/st-patricks-website/actions/runs/44607078755), on v7: success, no warnings.
+- **Not yet exercised:** the commit/push and the "open an issue" steps. They only run when the county data changes, which won't happen until fixtures appear (March 2027). The first real change will test the write permissions. If that run fails, the log will show it, and GitHub emails Johny about failed runs by default.
+- Tests: `tests/fixturesFileBuilder.test.ts` (4 new; 24 in total, all passing). I also simulated a missing county page offline: the Ladies Senior League kept its 12 matches and a warning was printed.
+- Side note: plain `npx tsc --noEmit` stops on a deprecation error for `baseUrl` in `tsconfig.json` (TypeScript 6). `astro check` and the build are unaffected. Worth a small cleanup later.
+
+### B6. noindex while on the test domain: done (done before B3's DNS change)
+
+Branch: `b6-noindex`
+
+- **One setting:** `src/data/site.json` → `"allowSearchIndexing": false`.
+- A new `SearchIndexing` domain class (`src/domain/SearchIndexing.ts`) reads it, and the service container (`src/lib/services.ts`) exposes it as `searchIndexing`. It drives:
+  - `<meta name="robots" content="noindex, nofollow">` on every page via `BaseLayout.astro`, including the 404 page;
+  - an `X-Robots-Tag: noindex, nofollow` header on **every** response (pages, JSON API, images). A small build hook in `astro.config.mjs` writes it to `dist/_headers`.
+- **This differs from the brief:** the brief asks for the header in `netlify.toml`, but that file can't read a setting, so launch would need two edits that could get out of step. `netlify.toml` now has a comment pointing to the setting instead.
+- I checked both values: `false` builds with the meta tag on every page and `dist/_headers`; `true` builds with neither.
+- Tests: `tests/searchIndexing.test.ts` (2 new; 20 in total, all passing). `astro check` 0 errors.
+- `UPDATING.md`: new "Search engines (turn on at launch)" section: flip the setting and change `site` in `astro.config.mjs` to the final domain.
+- **Note for C5 (robots.txt):** while noindex is on, robots.txt must *not* `Disallow` pages. Crawlers that are blocked never see the noindex, and Google can still list blocked URLs.
+
+### B3. stpatsgac.com → Netlify: records prepared, **deferred to the end** (Johny's call, 2026-11-19)
+
+Johny wants the website finished before any DNS change. Until then the test site is https://stpatsgac.netlify.app. Do B3 last, after section C. The records below are re-checked against Netlify's docs and the live DNS at that point, because either may change.
+
+
+Branch: `b3-dns`. **Only stpatsgac.com changes. naomh-padraig.com's DNS isn't touched.**
+
+Source: Netlify docs, "Configure external DNS for a custom domain" (fetched 2026-11-19). If the provider supports ALIAS/ANAME/flattening, they recommend an ALIAS record for the apex pointing at `apex-loadbalancer.netlify.com`. Otherwise they recommend an `A` record pointing at `75.2.60.5`. For `www` they recommend a `CNAME` to `<project>.netlify.app`. GoDaddy DNS has no ALIAS record type, so the apex uses the A record.
+
+Current public records (dns.google, 2026-11-19), from the unused free GoDaddy site:
+
+| Type | Name | Value | Action |
+| --- | --- | --- | --- |
+| A | @ | 13.248.243.5 | **delete** |
+| A | @ | 76.223.105.230 | **delete** |
+| CNAME | www | @ (stpatsgac.com) | **edit** value → `stpatsgac.netlify.app` |
+| NS | @ | ns47/ns48.domaincontrol.com | keep (DNS stays at GoDaddy) |
+
+New records:
+
+| Type | Name | Value | TTL |
+| --- | --- | --- | --- |
+| A | @ | 75.2.60.5 | 1 hour |
+| CNAME | www | stpatsgac.netlify.app | 1 hour |
+
+There are no MX, TXT or CAA records on stpatsgac.com, so no email or other service is affected. Netlify issues the Let's Encrypt certificate automatically once DNS resolves to it (status under Domain management → HTTPS).
+
+### B2. Netlify: site live at https://stpatsgac.netlify.app/
+
+Branch: `b2-netlify`
+
+- Johny created the Netlify project from the GitHub repo. It builds `main` using `netlify.toml`.
+- Checked the deployed site: all 30 pages return 200 (Netlify 301-redirects `/page` to `/page/`, which is normal); unknown URLs return 404; `/api/fixtures.json` serves all 112 fixtures.
+- All three forms (`contact`, `volunteer`, `family-membership`) have `data-netlify="true"`, a hidden `form-name` and a `company` honeypot.
+- Changed the form `action` from `/thanks` to `/thanks/`, so a submitted form lands on the thank-you page directly instead of going through Netlify's trailing-slash redirect.
+- The first deploy still had `data-netlify` in the served HTML, so form detection wasn't on yet. Johny enabled it and redeployed without cache. Netlify now rewrites all three forms (the markers are stripped), so **form detection is working**.
+
+### B1. Push to GitHub: done
+
+Branch: `b1-github`
+
+- Checked https://github.com/digiborg91/st-patricks-website first: **private and empty**, so nothing was overwritten.
+- Added it as `origin` and pushed `main`, which GitHub now shows as the default branch, plus `a1-verify-windows`, `a2-live-sync` and `a3-antrim-lgfa` for review. Work branches are pushed from now on.
+- The repo is private, which suits it: `docs/CLAUDE_CODE_BRIEF.md` contains shop revenue figures and store ids. Keep it private, or remove those figures before ever making it public.
+
+### Goal for the off-season (from Johny, 2026-11-19)
+
+The 2026 season has finished. The aim is to have the site built and ready for the 2027 fixtures in March. I checked that the site already handles the gap: Home, Fixtures and team pages say "The 2026 season is over. 2027 fixtures are released by the county in March" and show the 2026 results and tables. Remaining March task (in `UPDATING.md`): add the 2027 competition ids and remove the 2026 ones.
+
+### A3. Ladies' and girls' competitions on antrimlgfa.ie: done (one decision open)
+
+Branch: `a3-antrim-lgfa`
+
+- antrimlgfa.ie shows inter-county competitions by default. With `comptype=club&season=2026` it lists 24 club competitions. I fetched each one and searched it.
+- The club is listed as **"Naomh Padraig Lisburn"**, the same as on antrim.gaa.ie, in **7** competitions. "Naomh Pádraig Dromainn Tí" (Ulster Minor Club Championship) is a different club and is excluded.
+- **The parser works unchanged.** The layout is the same (`.fixrow`, `.fixlink[data-uniqueid]`, `table.leaguetable` with the same 10 columns), so no separate parser class was needed. LGFA pages put every division of a league on one page (the Senior League has 8 tables, the U16 league 4), and the existing "keep only the club's group" logic picks the right one, including when it isn't the first table. On LGFA the `results` and `upcomingfixtures` pages list the same matches.
+- Added 6 competitions to `src/data/competitions.json` (`provider: "antrim-lgfa"`):
+
+  | LGFA name | Our name | teamSlug | Matches | Table |
+  | --- | --- | --- | --- | --- |
+  | Senior League | Ladies Senior League | senior-ladies | 12 | yes (3rd, 27 pts) |
+  | Junior B Championship | Ladies Junior B Championship | senior-ladies | 2 | no |
+  | u16 league 2026 | U16 Ladies League | girls-u14-u16 | 11 | yes (1st, 27 pts) |
+  | u16 C Championship | U16 C Ladies Championship | girls-u14-u16 | 3 | no |
+  | u14b league 2026 | U14 B Ladies League | girls-u12-u14 | 13 | yes (10th, 12 pts) |
+  | u14 B championship | U14 B Ladies Championship | girls-u12-u14 | 2 | no |
+
+  The age mapping follows the boys' entries (a U16 competition goes to the U14–U16 page).
+- **Not added: "Minor B championship"** (U18 ladies, 2 matches in Oct 2026). There's no girls U16–U18 team in `teams.json`, so it has no page to go on. This is Johny's decision (see below). Its saved page is already in `tests/fixtures-html/db98ff19-….html`.
+- Saved trimmed extracts of the 7 LGFA pages in `tests/fixtures-html/`. Each keeps every league table, the club's match rows and 3 other clubs' rows, so the tests prove the club filter works (5–31 KB each instead of up to 855 KB).
+- New tests (18 in total, all passing):
+  - `parser.test.ts`: LGFA Senior League gives 12 club matches and the right table out of 8; U16 league finds the club's table when it's the 4th group.
+  - `competitions.test.ts`: every `teamSlug` exists in `teams.json`, providers are known, and no competition is listed twice.
+- `fixtures.json` now holds **112 matches and 10 tables** (was 69 and 7). The live sync and the offline sync give identical output.
+- `UPDATING.md`: on antrimlgfa.ie, choose **Club** first; the age → teamSlug mapping for girls' competitions.
+- `npm run build` OK, `astro check` 0 errors. The Senior Ladies, Girls U14–U16 and Girls U12–U14 pages now show results and league tables.
+
+### Found during A3: display decision for Johny
+
+Results only list matches with a readable score. **Byes** (`--- v ---`, no opponent), **conceded games** (`(C)` in the score slot) and **postponed games** (`(P)`) aren't shown anywhere once their date has passed. That's 14 rows in the GAA data and 2 in the new LGFA data, for example the U16 ladies' walkover against Laochra Loch Lao on 4 Aug. A conceded game counts as a win or loss for us, so it probably should appear, for example "Won (conceded)". This is a domain change (Fixture/GaaScore), so I haven't made it without asking.
+
+### Branch rename
+
+On Johny's go-ahead, renamed the local `master` branch to `main` to match the brief. All merges now go to `main`.
+
+### A2. Live sync against antrim.gaa.ie: done
+
+Branch: `a2-live-sync`
+
+- Ran `npm run sync:fixtures` live (2026-11-19): all 13 competitions fetched with no failures, giving 69 matches and 7 tables.
+- `FixtureChangeDetector` reported **no changes**.
+- Compared the live output field by field with the committed `src/data/fixtures.json`: **identical apart from `generatedAt`**, so the league tables match as well. I didn't commit the timestamp-only change.
+
+### A1. Verify on this machine (Windows 10, Node 24.21.0, npm 11.19.0): done
+
+Branch: `a1-verify-windows`
+
+| Check | Result |
+| --- | --- |
+| `npm install` | OK: 296 packages, 0 vulnerabilities |
+| `npm test` | 13/13 tests pass (3 files) |
+| `npx astro check` | 0 errors, 0 warnings, 0 hints (66 files) |
+| `npm run build` | OK: 30 pages (15 team pages) |
+| `npm run dev` | Every page returns 200 (Home, Fixtures, a team page, Join, Shop, News, Club, Sponsors, Contact, Volunteer, Thanks, `/api/index.json`, `/api/fixtures.json`, `/api/teams/senior-men.json`); unknown URL returns 404 |
+| `npm run sync:fixtures -- --offline tests/fixtures-html` | Same 13 competitions, 69 matches and 7 tables; "No fixture changes since last sync" |
+
+Nothing broke on Windows. Script paths already use `path.join` and `import.meta.dirname`. Changes made:
+- Added `.gitattributes` (`* text=auto eol=lf`, images binary). This keeps LF line endings on every OS, so Windows checkouts match the Linux GitHub Action and the saved county HTML test pages. Renormalising changed no files, because the repo was already all LF.
+- Added `fixture-changes.txt` to `.gitignore`. Every sync writes this file, so it showed up as untracked.
+
+Notes:
+- npm 11.19 printed `install-scripts ... esbuild@0.28.2 (postinstall) not yet covered by allowScripts`. This is harmless: esbuild's platform binary comes from its optional dependency, and the build, dev server and tsx all work.
+- Port 4321 was already in use by another program on this PC (it answers `{"error":"not found"}`), so `npm run dev` moved to http://localhost:4322. If `UPDATING.md` says 4321 and you see a blank error page, check the port Astro prints.
+
+### Found for later items
+
+- **B5 (sync workflow) bug:** `generatedAt` in `src/data/fixtures.json` changes on every sync, even when no fixture changed. The workflow commits whenever `git diff --quiet src/data/fixtures.json` sees a difference, so it would commit and trigger a Netlify rebuild every 4 hours (about 180 a month). That's noisy history and uses Netlify build minutes. **Fixed in B5.**
+
+### Contradicts the brief
+
+- The brief says to merge to **`main`**, but the local repo's only branch was **`master`**. A1 was merged into `master`, which has since been renamed to `main` (see "Branch rename" above).
+
+### Needs Johny
+
+- [ ] Shop: in GoDaddy (Store → Categories) delete Club Holiday, Club Dinner Dance and Juvenile Awards; create Events, Draws, Camps, Golf Day, Club Gear, G4MO and Website photo OK; put G4MO Jersey in G4MO (and Website photo OK if he's happy its photo shows).
+- [x] Shop: Netlify build hook "shop check" (branch main) created via the Netlify CLI, and GitHub secrets `NETLIFY_BUILD_HOOK` + `GODADDY_PAT` set with `gh` (values piped, never printed), on Johny's go-ahead, 2026-12-04. Test run [47345473875](https://github.com/digiborg91/st-patricks-website/actions/runs/47345473875) succeeded → Netlify deploy "Shop check: manual run" ready.
+- [x] NETLIFY_BUILD_HOOK for the daily shop refresh (superseded by the hourly check above).
+
+- [ ] Family form: in Netlify (Forms → Form notifications) send `family-membership` submissions to communications.lisburnstpatricks.antrim@gaa.ie, and click the confirmation link Netlify emails to that inbox.
+- [ ] Family form: confirm the privacy note wording on the Join page.
+- [ ] Idea logged: member login. Recommendation: start with a Brevo newsletter signup (no login, no data stored by us); revisit logins with a concrete use case alongside the club-platform comparison.
+
+- [x] C1: read-only GoDaddy token created and in `.env` (2026-11-19).
+- [x] C1: `GODADDY_PAT` added in Netlify and redeployed (2026-11-19). Verified: live `/api/shop.json` source `godaddy-commerce`; /shop lists both on-sale products; both product links return 200 on the GoDaddy store.
+- [ ] C1: create a Netlify build hook and save its URL as the GitHub secret `NETLIFY_BUILD_HOOK`, for the daily shop refresh.
+- [ ] C1: say which products (if any) may show their GoDaddy image (`imageAllowlist` in `shop.json`). Default is none.
+- [ ] Calendar reminder: GoDaddy token expires about 2027-11-19; renew per UPDATING.md.
+
+- [ ] B3 (last): change the stpatsgac.com DNS records in GoDaddy once the site is finished.
+
+- [x] Rename `master` to `main` before pushing to GitHub: approved and done.
+- [x] Ladies' minor: Girls U16 – U18 team page added (2026-12-04).
+- [ ] B4: add the email notifications in Netlify (Forms → Submission notifications), then send one test message through each form.
+- [x] Conceded and postponed games shown (2026-12-04): walkovers count as wins or losses; postponed games listed.

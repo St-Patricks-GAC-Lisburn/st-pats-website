@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import { getNewsService } from '../../lib/services';
+import { Story, type StoryType } from '../../domain/Story';
+
+const news = await getNewsService();
+const years = news.byYear();
+const types = [...new Set(news.all().map((s) => s.data.type))] as StoryType[];
+---
+<BaseLayout title="News" description="Match reports, club news and notices from St Pats Lisburn, kept as a permanent archive.">
+  <PageHead title="News" intro="Match reports, club news and notices. Every story stays here, year after year." />
+
+  <div class="wrap archive">
+    <div class="pills" role="group" aria-label="Filter stories">
+      <button class="pill" type="button" data-filter="" aria-pressed="true">All stories</button>
+      {types.map((t) => <button class="pill" type="button" data-filter={t} aria-pressed="false">{Story.typeLabel(t)}</button>)}
+    </div>
+
+    {years.map((y) => (
+      <section class="year" aria-labelledby={`y${y.year}`}>
+        <h2 id={`y${y.year}`}>{y.year}</h2>
+        <div class="year__grid">
+          {y.stories.map((s) => <StoryCard story={s} headingLevel="h3" />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<script>
+  const pills = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  pills.forEach((pill) =>
+    pill.addEventListener('click', () => {
+      const type = pill.dataset.filter ?? '';
+      pills.forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
+      document.querySelectorAll<HTMLElement>('.year').forEach((year) => {
+        let shown = 0;
+        year.querySelectorAll<HTMLElement>('.story').forEach((story) => {
+          const match = !type || story.dataset.type === type;
+          story.hidden = !match;
+          if (match) shown++;
+        });
+        year.hidden = shown === 0;
+      });
+    }),
+  );
+</script>
+
+<style>
+  .archive {
+    padding-block: 1.75rem 3.5rem;
+  }
+
+  .year {
+    margin-top: 2rem;
+  }
+
+  .year h2 {
+    font-size: var(--step-4);
+    color: var(--line);
+    margin-bottom: 0.25rem;
+  }
+
+  .year__grid {
+    display: grid;
+    gap: 0.5rem 2rem;
+  }
+
+  @media (min-width: 860px) {
+    .year__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

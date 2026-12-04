@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+---
+<BaseLayout title="Page not found" showSponsors={false}>
+  <PageHead title="Wide of the posts" intro="We couldn't find that page. It may have moved when the club website was rebuilt." />
+  <div class="wrap" style="padding-block: 2rem 3.5rem">
+    <p>Try <a href="/teams">teams</a>, <a href="/fixtures">fixtures and results</a>, <a href="/news">news</a> or the <a href="/">home page</a>.</p>
+  </div>
+</BaseLayout>

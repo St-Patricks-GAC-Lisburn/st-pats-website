@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import TeamGroups from '../../components/TeamGroups.astro';
+import { teamService } from '../../lib/services';
+const count = teamService.all().length;
+---
+<BaseLayout title="Teams" description="Every St Pats team, from Fundamentals to senior men and ladies.">
+  <PageHead title="Teams" intro={`${count} teams, from our youngest Fundamentals players to the senior men and ladies.`} />
+  <section class="section">
+    <div class="wrap">
+      <TeamGroups />
+      <p class="muted not-sure">Not sure which team your child belongs in? <a href="/contact">Ask us</a> and we'll point you to the right coach.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-sure {
+    margin-top: 2rem;
+  }
+</style>

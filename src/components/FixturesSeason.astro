@@ -1,0 +1,189 @@
+---
+/**
+ * One season's fixtures, results and league tables with the team filter and, when the
+ * site has more than one season, a season selector. Used by /fixtures/ (the live
+ * season) and /fixtures/<year>/ (archived seasons).
+ */
+import FixtureRow from './FixtureRow.astro';
+import LeagueTableView from './LeagueTableView.astro';
+import { clubInfo, seasonArchive as archive, teamService } from '../lib/services';
+import type { FixtureService } from '../services/FixtureService';
+
+interface Props { service: FixtureService }
+const { service } = Astro.props;
+const season = service.season;
+const isCurrent = archive.isCurrent(season);
+const seasons = archive.seasons();
+const upcoming = isCurrent ? service.upcoming() : [];
+const results = service.results();
+const tables = service.allTables();
+const teamsWithGames = teamService.all().filter((t) => service.forTeam(t.slug).length > 0);
+const updated = service.lastUpdated;
+const hasManual = service.all().some((f) => f.record.source === 'manual');
+---
+  <div class="wrap fixtures">
+    <div class="toolbar">
+      <nav class="jump" aria-label="Sections">
+        {isCurrent && <a href="#upcoming">Fixtures</a>}
+        <a href="#results">Results</a>
+        <a href="#tables">Tables</a>
+      </nav>
+      {seasons.length > 1 && (
+        <div class="field filter filter--season">
+          <label for="season-select">Season</label>
+          <select id="season-select">
+            {seasons.map((year) => <option value={archive.url(year)} selected={year === season}>{year}</option>)}
+          </select>
+        </div>
+      )}
+      <div class="field filter">
+        <label for="team-filter">Show</label>
+        <select id="team-filter">
+          <option value="">All teams</option>
+          {teamsWithGames.map((t) => <option value={t.slug}>{t.name}</option>)}
+        </select>
+      </div>
+    </div>
+
+    {isCurrent && (
+    <section id="upcoming" class="block">
+      <h2>Fixtures</h2>
+      {upcoming.length ? (
+        <ul class="fx-list" data-filterable>{upcoming.map((f) => <FixtureRow fixture={f} showTeam />)}</ul>
+      ) : (
+        <p class="muted">No fixtures scheduled right now. {clubInfo.fixturesReleaseNote}</p>
+      )}
+      <p class="empty muted" hidden>No upcoming fixtures for this team.</p>
+    </section>
+    )}
+
+    <section id="results" class="block">
+      <h2>Results {season}</h2>
+      <ul class="fx-list" data-filterable>{results.map((f) => <FixtureRow fixture={f} showTeam />)}</ul>
+      <p class="empty muted" hidden>No results for this team yet.</p>
+    </section>
+
+    <section id="tables" class="block">
+      <h2>League tables {season}</h2>
+      <div data-filterable>
+        {tables.map((t) => (
+          <div data-team={t.record.teamSlug}>
+            <LeagueTableView table={t} heading={`${teamService.nameFor(t.record.teamSlug)}${t.clubTeamName?.match(/ II$/) ? ' (second team)' : ''}: ${t.competition}`} />
+          </div>
+        ))}
+      </div>
+      <p class="empty muted" hidden>No league table for this team.</p>
+    </section>
+
+    {isCurrent
+      ? updated && <p class="muted small">Last updated from the county fixtures websites on {updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+      : <p class="muted small">Final results and league tables for the {season} season, from the county fixtures websites{hasManual ? ' and the club’s own records' : ''}. <a href="/fixtures/">See this season</a>.</p>}
+  </div>
+
+
+<script>
+  const select = document.getElementById('team-filter') as HTMLSelectElement | null;
+  const seasonSelect = document.getElementById('season-select') as HTMLSelectElement | null;
+
+  // Switching season keeps the chosen team.
+  seasonSelect?.addEventListener('change', () => {
+    const team = select?.value;
+    location.href = seasonSelect.value + (team ? `?team=${encodeURIComponent(team)}` : '');
+  });
+
+  function applyFilter(team: string) {
+    document.querySelectorAll<HTMLElement>('[data-filterable]').forEach((list) => {
+      let shown = 0;
+      list.querySelectorAll<HTMLElement>(':scope > [data-team]').forEach((item) => {
+        const match = !team || item.dataset.team === team;
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      const empty = list.parentElement?.querySelector<HTMLElement>('.empty');
+      if (empty) empty.hidden = shown > 0;
+    });
+  }
+
+  // Remember the choice in the address, so a filtered link can be shared (e.g. ?team=senior-men).
+  const initial = new URLSearchParams(location.search).get('team') ?? '';
+  if (select) {
+    select.value = initial;
+    applyFilter(initial);
+    select.addEventListener('change', () => {
+      applyFilter(select.value);
+      const url = new URL(location.href);
+      if (select.value) url.searchParams.set('team', select.value);
+      else url.searchParams.delete('team');
+      history.replaceState(null, '', url);
+    });
+  }
+</script>
+
+<style>
+  .fixtures {
+    padding-block: 1.5rem 3.5rem;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 72px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 0.75rem 0;
+    margin-bottom: 1rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .jump {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .jump a {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .filter {
+    margin: 0;
+    flex: 1 1 220px;
+    max-width: 320px;
+  }
+
+  .filter--season {
+    flex: 0 1 140px;
+  }
+
+  .filter label {
+    font-size: var(--step--1);
+  }
+
+  .block {
+    margin-bottom: 2.5rem;
+    scroll-margin-top: 170px;
+  }
+
+  .fx-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .small {
+    font-size: var(--step--1);
+  }
+
+  @media (min-width: 1080px) {
+    .toolbar {
+      top: 76px;
+    }
+  }
+</style>

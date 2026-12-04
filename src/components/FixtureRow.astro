@@ -1,0 +1,218 @@
+---
+import type { Fixture } from '../domain/Fixture';
+import { Format } from '../lib/format';
+import { teamService } from '../lib/services';
+
+interface Props {
+  fixture: Fixture;
+  /** Show which of our teams is playing (on all-team lists). */
+  showTeam?: boolean;
+}
+
+const { fixture: f, showTeam = false } = Astro.props;
+const r = f.record;
+const teamName = teamService.nameFor(f.teamSlug) + (f.clubTeamSuffix ? ` ${f.clubTeamSuffix}` : '');
+const outcomeLabel = { win: 'Won', loss: 'Lost', draw: 'Drew' } as const;
+const homeIsUs = f.isHome;
+const played = f.state === 'played';
+const walkover = f.state === 'conceded';
+---
+<li class:list={['fx', f.hasResult ? 'fx--result' : 'fx--upcoming', f.outcome && `fx--${f.outcome}`, f.isCancelled && 'fx--cancelled']} data-team={f.teamSlug}>
+  <div class="fx__when">
+    <span class="fx__date">{Format.date(r.date)}</span>
+    {!f.hasResult && <span class="fx__time">{f.isCancelled ? 'Off' : f.isPostponed ? 'P–P' : Format.time(r.time)}</span>}
+    {f.outcome && <span class="fx__badge">{outcomeLabel[f.outcome]}</span>}
+  </div>
+
+  <div class="fx__body">
+    <p class="fx__meta">
+      {showTeam && <strong>{teamName}</strong>}
+      <span>{r.competitionName}{r.round && /^\d+$/.test(r.round) ? `, round ${r.round}` : ''}</span>
+      {f.isChanged && !f.isCancelled && <span class="fx__flag">Changed</span>}
+      {f.isCancelled && <span class="fx__flag fx__flag--off">Cancelled</span>}
+      {f.isPostponed && <span class="fx__flag fx__flag--off">Postponed</span>}
+      {walkover && <span class="fx__flag">Walkover</span>}
+    </p>
+    <div class:list={['fx__teams', !played && 'fx__teams--noscore']}>
+      <span class:list={['fx__team', 'fx__team--home', homeIsUs && 'is-us']}>{Format.team(r.homeTeam)}</span>
+      {played && <b class="fx__s fx__s--home">{f.homeScore!.toString()}</b>}
+      <i class="fx__v">v</i>
+      {played && <b class="fx__s fx__s--away">{f.awayScore!.toString()}</b>}
+      <span class:list={['fx__team', 'fx__team--away', !homeIsUs && 'is-us']}>{Format.team(r.awayTeam)}</span>
+    </div>
+    {walkover && <p class="fx__venue">{f.concededBy === 'us' ? 'St Pats conceded the game.' : `${Format.team(f.opponent)} conceded the game.`}</p>}
+    {r.venue && <p class="fx__venue">{r.venue}{r.notes ? `. ${r.notes}` : ''}</p>}
+  </div>
+</li>
+
+<style>
+  .fx {
+    display: grid;
+    grid-template-columns: 4.6rem 1fr;
+    gap: 0.9rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fx__when {
+    display: grid;
+    align-content: start;
+    gap: 0.15rem;
+    font-family: var(--font-display);
+    line-height: 1.1;
+  }
+
+  .fx__date {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .fx__time {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .fx__badge {
+    justify-self: start;
+    margin-top: 0.25rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--white);
+    background: var(--draw);
+  }
+
+  .fx--win .fx__badge { background: var(--win); }
+  .fx--loss .fx__badge { background: var(--loss); }
+
+  .fx__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    margin: 0 0 0.3rem;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .fx__meta strong {
+    color: var(--navy);
+  }
+
+  .fx__flag {
+    padding: 0 0.45rem;
+    border-radius: 4px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .fx__flag--off {
+    background: var(--loss);
+    color: var(--white);
+  }
+
+  /* Phones: scoreboard layout, one line per team with its score */
+  .fx__teams {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'home hs' 'away as';
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .fx__team--home { grid-area: home; }
+  .fx__team--away { grid-area: away; }
+  .fx__s--home { grid-area: hs; }
+  .fx__s--away { grid-area: as; }
+  .fx__v { display: none; }
+
+  .fx__teams--noscore .fx__team--away::before {
+    content: 'v ';
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+
+  .fx__team {
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .fx__team.is-us {
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .fx__s {
+    justify-self: end;
+    min-width: 3.4rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 4px;
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fx__v {
+    font-style: normal;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+  }
+
+  /* Wider screens: home, score, v, score, away on one line */
+  @media (min-width: 680px) {
+    .fx__teams {
+      grid-template-columns: 1fr auto auto auto 1fr;
+      grid-template-areas: 'home hs v as away';
+      gap: 0.6rem;
+    }
+
+    .fx__teams--noscore {
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas: 'home v away';
+    }
+
+    .fx__v {
+      display: block;
+      grid-area: v;
+    }
+
+    .fx__team--away {
+      text-align: right;
+    }
+
+    .fx__teams--noscore .fx__team--away::before {
+      content: none;
+    }
+
+    .fx__s {
+      font-size: 1.5rem;
+    }
+
+    .fx {
+      grid-template-columns: 6rem 1fr;
+    }
+  }
+
+  .fx__venue {
+    margin: 0.35rem 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .fx--cancelled .fx__teams {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 420px) {
+    .fx { grid-template-columns: 3.9rem 1fr; gap: 0.7rem; }
+  }
+</style>

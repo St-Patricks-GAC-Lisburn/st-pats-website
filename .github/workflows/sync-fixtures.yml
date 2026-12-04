@@ -1,0 +1,55 @@
+# Pulls fixtures, results and tables from the county site every few hours.
+# If anything changed, it commits src/data/fixtures.json (and, when a new season starts, the
+# previous season archived to src/data/seasons/); Netlify then rebuilds the site.
+# Fixture changes (moved, new or removed games) are opened as a GitHub issue to alert the PRO.
+name: Sync fixtures
+
+on:
+  schedule:
+    - cron: '17 */4 * * *'   # every 4 hours
+  workflow_dispatch: {}       # "Run workflow" button for an on-demand sync
+
+permissions:
+  contents: write   # commit src/data/fixtures.json and src/data/seasons/
+  issues: write     # open the fixture-changes issue
+
+# Never run two syncs at once (e.g. a manual run during a scheduled one).
+concurrency:
+  group: sync-fixtures
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sync:fixtures
+      - name: Commit if fixtures changed
+        id: commit
+        run: |
+          if git diff --quiet src/data/fixtures.json && [ -z "$(git status --porcelain src/data/seasons)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "fixtures-bot"
+            git config user.email "fixtures-bot@users.noreply.github.com"
+            git add src/data/fixtures.json
+            if [ -d src/data/seasons ]; then git add src/data/seasons; fi
+            git commit -m "Update fixtures from county site"
+            # main may have moved while the sync ran (e.g. a content edit); replay on top.
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Alert the PRO about fixture changes
+        if: steps.commit.outputs.changed == 'true' && hashFiles('fixture-changes.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s fixture-changes.txt ]; then
+            gh issue create --title "Fixture changes $(date +'%d %b %H:%M')" --body-file fixture-changes.txt
+          fi

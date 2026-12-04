@@ -1,0 +1,78 @@
+/**
+ * Service container: the one place that wires data files to services.
+ * Pages and API endpoints ask for services here instead of reading files directly.
+ */
+import { getCollection } from 'astro:content';
+import club from '../data/club.json';
+import teams from '../data/teams.json';
+import sponsors from '../data/sponsors.json';
+import fixtures from '../data/fixtures.json';
+import overrides from '../data/fixture-overrides.json';
+import membership from '../data/membership.json';
+import site from '../data/site.json';
+import committee from '../data/committee.json';
+import type { TeamRecord } from '../domain/Team';
+import type { MembershipConfig } from '../domain/Membership';
+import type { StoryData } from '../domain/Story';
+import { TeamService } from '../services/TeamService';
+import { FixtureService, type FixturesFile } from '../services/FixtureService';
+import { SeasonArchive } from '../services/SeasonArchive';
+import type { FixtureOverrides } from '../services/FixtureOverrideApplier';
+import { SponsorService } from '../services/SponsorService';
+import { CommitteeService } from '../services/CommitteeService';
+import type { CommitteeRecord } from '../domain/Committee';
+import { NewsService } from '../services/NewsService';
+import { MembershipService } from '../services/MembershipService';
+import { SearchIndexing } from '../domain/SearchIndexing';
+import { createShopService } from './shop';
+
+export type Club = typeof club;
+
+export const clubInfo: Club = club;
+
+/** Search engine indexing: off on the test domain (src/data/site.json). */
+export const searchIndexing = new SearchIndexing(site);
+
+export const teamService = new TeamService(teams as TeamRecord[]);
+
+export const fixtureService = new FixtureService(
+  fixtures as FixturesFile,
+  overrides as FixtureOverrides,
+  club.countyListingName,
+);
+
+/** Past seasons, frozen in src/data/seasons/<year>.json (written by the sync when a new season starts). */
+const pastSeasonFiles = Object.values(
+  import.meta.glob<FixturesFile>('../data/seasons/*.json', { eager: true, import: 'default' }),
+);
+
+/** The live season plus every archived one, for the season selector and "previous seasons" links. */
+export const seasonArchive = new SeasonArchive(
+  fixtureService,
+  pastSeasonFiles.map((f) => new FixtureService(f, { changes: [], added: [] }, club.countyListingName)),
+);
+
+export const sponsorService = new SponsorService(sponsors);
+
+export const committeeService = new CommitteeService(committee as CommitteeRecord);
+
+export const membershipService = new MembershipService(membership as MembershipConfig);
+
+/** Shop: live GoDaddy products when GODADDY_PAT is set (.env locally, Netlify env in production). */
+export const shopService = createShopService({
+  token: import.meta.env.GODADDY_PAT ?? process.env.GODADDY_PAT,
+  storeId: import.meta.env.GODADDY_STORE_ID ?? process.env.GODADDY_STORE_ID,
+  maxAgeMs: import.meta.env.DEV ? 30_000 : undefined,
+});
+
+let newsService: NewsService | undefined;
+
+/** News comes from the content collection, so it is loaded once, on first use. */
+export async function getNewsService(): Promise<NewsService> {
+  if (!newsService) {
+    const entries = await getCollection('news');
+    const data: StoryData[] = entries.map((e) => ({ slug: e.id, ...e.data }));
+    newsService = new NewsService(data);
+  }
+  return newsService;
+}

@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FixtureRow from '../../components/FixtureRow.astro';
+import LeagueTableView from '../../components/LeagueTableView.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import { clubInfo, fixtureService, getNewsService, seasonArchive, teamService } from '../../lib/services';
+import type { Team } from '../../domain/Team';
+
+export function getStaticPaths() {
+  return teamService.all().map((team) => ({ params: { slug: team.slug }, props: { team } }));
+}
+
+interface Props {
+  team: Team;
+}
+
+const { team } = Astro.props;
+const news = await getNewsService();
+const upcoming = fixtureService.upcoming(undefined, team.slug);
+const results = fixtureService.results(undefined, team.slug);
+const tables = fixtureService.tablesForTeam(team.slug);
+const records = fixtureService.recordsBySide(team.slug);
+const pastSeasons = seasonArchive.pastSeasonsForTeam(team.slug);
+const stories = news.forTeam(team.slug, 3);
+const r = team.record;
+---
+<BaseLayout title={team.name} description={`${team.name}: training, fixtures, results and news from St Pats Lisburn.`}>
+  <PageHead title={team.name} intro={r.intro}>
+    <p class="crumbs"><a href="/teams">All teams</a> / {team.groupLabel}</p>
+  </PageHead>
+
+  <div class="wrap team">
+    <aside class="team__side">
+      <section class="panel">
+        <h2>Training</h2>
+        {team.hasTrainingTimes ? (
+          <ul class="sessions">
+            {r.training.map((s) => <li><strong>{s.day}</strong> {s.time}<br /><span class="muted">{s.venue}</span></li>)}
+          </ul>
+        ) : (
+          <p>Training times for {fixtureService.season + 1} will be posted here before the season starts. <a href="/contact">Contact us</a> in the meantime.</p>
+        )}
+      </section>
+
+      <section class="panel">
+        <h2>Coaches</h2>
+        {r.coaches.length ? <ul class="plain">{r.coaches.map((c) => <li>{c}</li>)}</ul> : <p>To be confirmed for the new season.</p>}
+        <p class="muted small">To reach a coach, use the <a href="/contact">contact form</a> and we'll pass your message on.</p>
+      </section>
+
+      <section class="panel panel--join">
+        <h2>Want to play?</h2>
+        <p>New players are always welcome, whatever their experience.</p>
+        <a class="btn btn--navy" href="/join">Join St Pats</a>
+      </section>
+    </aside>
+
+    <div class="team__main">
+      {r.blitzInfo && (
+        <section class="block">
+          <h2>Games</h2>
+          <p>{r.blitzInfo}</p>
+        </section>
+      )}
+
+      <section class="block">
+        <h2>Fixtures</h2>
+        {upcoming.length ? (
+          <ul class="fx-list">{upcoming.map((f) => <FixtureRow fixture={f} />)}</ul>
+        ) : (
+          <p class="muted">No fixtures scheduled right now. {clubInfo.fixturesReleaseNote}</p>
+        )}
+      </section>
+
+      {results.length > 0 && (
+        <section class="block">
+          <h2>Results {fixtureService.season}</h2>
+          <ul class="records">
+            {records.map(({ label, record }) => (
+              <li><strong>{label}</strong> played {record.played}, won {record.won}, drew {record.drawn}, lost {record.lost}</li>
+            ))}
+          </ul>
+          <ul class="fx-list">{results.map((f) => <FixtureRow fixture={f} />)}</ul>
+        </section>
+      )}
+
+      {tables.length > 0 && (
+        <section class="block">
+          <h2>League tables</h2>
+          {tables.map((t) => <LeagueTableView table={t} />)}
+        </section>
+      )}
+
+      {pastSeasons.length > 0 && (
+        <section class="block">
+          <h2>Previous seasons</h2>
+          <ul class="seasons">
+            {pastSeasons.map((year) => <li><a href={seasonArchive.url(year, team.slug)}>{year}</a></li>)}
+          </ul>
+        </section>
+      )}
+
+      {stories.length > 0 && (
+        <section class="block">
+          <h2>News</h2>
+          {stories.map((s) => <StoryCard story={s} />)}
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    margin-top: 0.8rem !important;
+    font-size: var(--step--1) !important;
+  }
+
+  .crumbs a {
+    color: var(--yellow);
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-block: 2rem 3.5rem;
+  }
+
+  .panel {
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 1rem;
+    background: var(--mist);
+    border-radius: var(--radius-m);
+  }
+
+  .panel h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .panel p:last-child {
+    margin-bottom: 0;
+  }
+
+  .panel--join {
+    background: var(--yellow);
+  }
+
+  .sessions,
+  .plain {
+    list-style: none;
+    margin: 0 0 0.8rem;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .small {
+    font-size: var(--step--1);
+  }
+
+  .block {
+    margin-bottom: 2.5rem;
+  }
+
+  .block > h2 {
+    font-size: var(--step-2);
+  }
+
+  .records {
+    list-style: none;
+    margin: -0.25rem 0 1rem;
+    padding: 0;
+    color: var(--ink-soft);
+  }
+
+  .records strong {
+    color: var(--navy);
+    margin-right: 0.35rem;
+  }
+
+  .fx-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 960px) {
+    .team {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      align-items: start;
+      gap: 3rem;
+    }
+
+    .team__side {
+      position: sticky;
+      top: 96px;
+      order: 2;
+    }
+
+    .team__main {
+      order: 1;
+      min-width: 0;
+    }
+  }
+
+  .seasons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .seasons a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>

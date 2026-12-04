@@ -1,0 +1,13 @@
+{
+  "season": "2027",
+  "pricesArePlaceholders": true,
+  "foireannUrl": "https://www.foireann.ie/",
+  "familyRules": { "minMembers": 2, "discountRate": 0.2, "cap": 350 },
+  "categories": [
+    { "id": "adult-player", "name": "Adult player", "price": 150, "description": "Senior men and ladies" },
+    { "id": "youth-player", "name": "Youth player (U12 – U21)", "price": 100 },
+    { "id": "juvenile-player", "name": "Juvenile player (U6 – U12)", "price": 80 },
+    { "id": "student", "name": "Student / unemployed", "price": 80 },
+    { "id": "non-playing", "name": "Non-playing member / parent", "price": 30 }
+  ]
+}

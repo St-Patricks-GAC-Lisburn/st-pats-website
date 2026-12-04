@@ -1,0 +1,93 @@
+{
+  "categories": [
+    {
+      "id": "events",
+      "name": "Events and tickets",
+      "description": "Dinner dance, awards nights, end-of-season parties, club day and more."
+    },
+    {
+      "id": "draws",
+      "name": "Draws and raffles",
+      "description": "Club draws, raffles and sweepstakes that fund coaching and facilities."
+    },
+    {
+      "id": "camps",
+      "name": "Camps",
+      "description": "Summer camps and coaching camps for boys and girls.",
+      "comingSoon": "Coming 2027: Easter and summer camps. Dates to be confirmed."
+    },
+    {
+      "id": "golf-day",
+      "name": "Golf day",
+      "description": "Golf day entries and hole, tee-box and event sponsorships."
+    },
+    {
+      "id": "gear",
+      "name": "Club gear",
+      "description": "Club gear, training wear and accessories."
+    },
+    {
+      "id": "lotto",
+      "name": "Club lotto",
+      "description": "Weekly club lotto. Online entry is coming soon; for now, ask a committee member to join by standing order.",
+      "alwaysShow": true
+    }
+  ],
+  "rules": [
+    {
+      "categoryId": "camps",
+      "keywords": [
+        "camp"
+      ]
+    },
+    {
+      "categoryId": "golf-day",
+      "keywords": [
+        "golf"
+      ]
+    },
+    {
+      "categoryId": "draws",
+      "keywords": [
+        "draw",
+        "raffle",
+        "sweepstake",
+        "last man standing"
+      ]
+    },
+    {
+      "categoryId": "gear",
+      "keywords": [
+        "jersey",
+        "shirt",
+        "top",
+        "hoodie",
+        "jacket",
+        "shorts",
+        "socks",
+        "kit",
+        "bag",
+        "hat",
+        "beanie",
+        "gear"
+      ]
+    },
+    {
+      "categoryId": "events",
+      "keywords": [
+        "party",
+        "dinner",
+        "dance",
+        "awards",
+        "presentation",
+        "club day",
+        "night",
+        "ticket",
+        "holiday",
+        "quiz"
+      ]
+    }
+  ],
+  "imageAllowlist": [],
+  "photoCategory": "Website photo OK"
+}

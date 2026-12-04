@@ -1,0 +1,100 @@
+---
+/**
+ * Sponsor logos scrolling right to left in a continuous loop.
+ * Pauses on hover or keyboard focus; stops for visitors who prefer reduced motion.
+ */
+import { sponsorService } from '../lib/services';
+const sponsors = sponsorService.all();
+// Speed scales with the number of logos so it never races.
+const duration = `${Math.max(30, sponsors.length * 5)}s`;
+---
+<section class="sponsors" aria-labelledby="sponsors-title">
+  <div class="wrap sponsors__head">
+    <h2 id="sponsors-title">Thank you to our sponsors</h2>
+    <a class="text-link" href="/sponsors#advertise">Advertise pitchside</a>
+  </div>
+  <div class="marquee" style={`--marquee-duration: ${duration}`}>
+    <ul class="marquee__track">
+      {[...sponsors, ...sponsors].map((s, i) => (
+        <li aria-hidden={i >= sponsors.length ? 'true' : undefined}>
+          <a href={s.url} target="_blank" rel="noopener" tabindex={i >= sponsors.length ? -1 : undefined}>
+            <img src={s.logo} alt={s.name} loading="lazy" height="72" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sponsors {
+    padding-block: 2.5rem;
+    background: var(--white);
+    border-top: 1px solid var(--line);
+  }
+
+  .sponsors__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .sponsors__head h2 {
+    font-size: var(--step-2);
+    margin: 0;
+  }
+
+  .marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee__track {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    width: max-content;
+    margin: 0;
+    padding: 0.5rem 0;
+    list-style: none;
+    animation: marquee var(--marquee-duration) linear infinite;
+  }
+
+  .marquee:hover .marquee__track,
+  .marquee:focus-within .marquee__track {
+    animation-play-state: paused;
+  }
+
+  .marquee__track a {
+    display: block;
+    padding: 0.4rem;
+    border-radius: var(--radius-s);
+  }
+
+  .marquee__track img {
+    height: clamp(52px, 9vw, 72px);
+    width: auto;
+    max-width: none;
+    filter: grayscale(0.15);
+    transition: filter 0.2s;
+  }
+
+  .marquee__track a:hover img,
+  .marquee__track a:focus-visible img {
+    filter: none;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-50% - clamp(1.5rem, 4vw, 3rem) / 2)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .marquee__track { animation: none; }
+  }
+</style>

@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The "noindex" header (X-Robots-Tag) isn't set here. The build writes it to
+# dist/_headers from "allowSearchIndexing" in src/data/site.json, so the page
+# meta tag and the header are switched on and off by that one setting.

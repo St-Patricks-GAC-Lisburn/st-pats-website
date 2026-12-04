@@ -1,0 +1,66 @@
+---
+import type { Story } from '../domain/Story';
+interface Props {
+  story: Story;
+  headingLevel?: 'h2' | 'h3';
+}
+const { story, headingLevel: H = 'h3' } = Astro.props;
+---
+<article class="story" data-type={story.data.type} data-teams={story.data.teams.join(' ')}>
+  <p class="story__meta">
+    <span class="story__type">{story.typeLabel}</span>
+    <time datetime={story.date.toISOString().slice(0, 10)}>{story.displayDate}</time>
+  </p>
+  <H class="story__title"><a href={story.url}>{story.title}</a></H>
+  <p class="story__summary">{story.data.summary}</p>
+</article>
+
+<style>
+  .story {
+    position: relative;
+    padding: 1.1rem 0 1.2rem;
+    border-top: 3px solid var(--navy);
+  }
+
+  .story__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0 0 0.4rem;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .story__type {
+    font-weight: 600;
+    color: var(--sky);
+  }
+
+  .story__title {
+    font-size: 1.65rem;
+    margin: 0 0 0.4rem;
+  }
+
+  .story__title a {
+    color: var(--navy);
+    text-decoration: none;
+  }
+
+  /* Whole card is clickable, but only the headline is a link for screen readers. */
+  .story__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .story:hover .story__title a {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow-deep);
+    text-decoration-thickness: 3px;
+  }
+
+  .story__summary {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+</style>

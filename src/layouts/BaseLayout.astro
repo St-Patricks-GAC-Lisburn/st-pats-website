@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SponsorMarquee from '../components/SponsorMarquee.astro';
+import { clubInfo, searchIndexing } from '../lib/services';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Hide the sponsor strip on pages where it would be noise (forms, thank-you pages). */
+  showSponsors?: boolean;
+}
+
+const { title, description = `${clubInfo.heroLine}. Fixtures, teams, news and membership for ${clubInfo.fullName}.`, showSponsors = true } = Astro.props;
+const fullTitle = title ? `${title} | St Pats Lisburn GAC` : `${clubInfo.name} | St Pats Lisburn`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#063450" />
+    {searchIndexing.metaRobots && <meta name="robots" content={searchIndexing.metaRobots} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/images/crest.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/images/crest.png', Astro.site)} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    {showSponsors && <SponsorMarquee />}
+    <SiteFooter />
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    background: var(--yellow);
+    color: var(--navy);
+    font-weight: 600;
+    border-radius: var(--radius-s);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  body.nav-open {
+    overflow: hidden;
+  }
+</style>

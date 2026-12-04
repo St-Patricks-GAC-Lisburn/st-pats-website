@@ -1,0 +1,169 @@
+[
+  {
+    "slug": "fundamentals-u6",
+    "name": "Fundamentals",
+    "group": "fundamentals",
+    "ageBand": "U6 boys and girls",
+    "intro": "Our youngest players learn to catch, kick, solo and, above all, enjoy the game. Boys and girls train together.",
+    "coaches": [],
+    "training": [],
+    "order": 1,
+    "blitzInfo": "Plays blitzes and Go Games rather than a league. Dates are posted here and shared with parents in the team WhatsApp group."
+  },
+  {
+    "slug": "boys-u6-u8",
+    "name": "Boys U6 – U8",
+    "group": "boys",
+    "ageBand": "U6 – U8",
+    "intro": "Boys football at U6 – U8: skills, fun and teamwork, building towards competitive football.",
+    "coaches": [],
+    "training": [],
+    "order": 2,
+    "blitzInfo": "Plays blitzes and Go Games rather than a league. Dates are posted here and shared with parents in the team WhatsApp group."
+  },
+  {
+    "slug": "boys-u8-u10",
+    "name": "Boys U8 – U10",
+    "group": "boys",
+    "ageBand": "U8 – U10",
+    "intro": "Boys football at U8 – U10: skills, fun and teamwork, building towards competitive football.",
+    "coaches": [],
+    "training": [],
+    "order": 3,
+    "blitzInfo": "Plays blitzes and Go Games rather than a league. Dates are posted here and shared with parents in the team WhatsApp group."
+  },
+  {
+    "slug": "boys-u10-u12",
+    "name": "Boys U10 – U12",
+    "group": "boys",
+    "ageBand": "U10 – U12",
+    "intro": "Boys football at U10 – U12: skills, fun and teamwork, building towards competitive football.",
+    "coaches": [],
+    "training": [],
+    "order": 4,
+    "blitzInfo": "Plays blitzes and Go Games rather than a league. Dates are posted here and shared with parents in the team WhatsApp group."
+  },
+  {
+    "slug": "boys-u12-u14",
+    "name": "Boys U12 – U14",
+    "group": "boys",
+    "ageBand": "U12 – U14",
+    "intro": "Boys football at U12 – U14, where players step up to competitive football.",
+    "coaches": [],
+    "training": [],
+    "order": 5
+  },
+  {
+    "slug": "boys-u14-u16",
+    "name": "Boys U14 – U16",
+    "group": "boys",
+    "ageBand": "U14 – U16",
+    "intro": "Boys football at U14 – U16, playing in the Antrim U16 leagues and championships.",
+    "coaches": [],
+    "training": [],
+    "order": 6
+  },
+  {
+    "slug": "boys-u16-u18",
+    "name": "Minor (U16 – U18)",
+    "group": "boys",
+    "ageBand": "U16 – U18 (Minor)",
+    "intro": "Our minor footballers, playing in the Antrim U18 league and championship.",
+    "coaches": [],
+    "training": [],
+    "order": 7
+  },
+  {
+    "slug": "boys-u18-u21",
+    "name": "Boys U18 – U21",
+    "group": "boys",
+    "ageBand": "U18 – U21",
+    "intro": "Our U21 footballers, bridging minor and adult football.",
+    "coaches": [],
+    "training": [],
+    "order": 8
+  },
+  {
+    "slug": "senior-men",
+    "name": "Senior Men",
+    "group": "boys",
+    "ageBand": "Senior",
+    "intro": "Our senior footballers, playing in ACFL Division 2 and the Intermediate Championship, with a reserve team in the reserve league.",
+    "coaches": [],
+    "training": [],
+    "order": 9
+  },
+  {
+    "slug": "girls-u6-u8",
+    "name": "Girls U6 – U8",
+    "group": "girls",
+    "ageBand": "U6 – U8",
+    "intro": "Girls football at U6 – U8: skills, fun and friendships in a welcoming team.",
+    "coaches": [],
+    "training": [],
+    "order": 10,
+    "blitzInfo": "Plays blitzes and Go Games rather than a league. Dates are posted here and shared with parents in the team WhatsApp group."
+  },
+  {
+    "slug": "girls-u8-u10",
+    "name": "Girls U8 – U10",
+    "group": "girls",
+    "ageBand": "U8 – U10",
+    "intro": "Girls football at U8 – U10: skills, fun and friendships in a welcoming team.",
+    "coaches": [],
+    "training": [],
+    "order": 11,
+    "blitzInfo": "Plays blitzes and Go Games rather than a league. Dates are posted here and shared with parents in the team WhatsApp group."
+  },
+  {
+    "slug": "girls-u10-u12",
+    "name": "Girls U10 – U12",
+    "group": "girls",
+    "ageBand": "U10 – U12",
+    "intro": "Girls football at U10 – U12: skills, fun and friendships in a welcoming team.",
+    "coaches": [],
+    "training": [],
+    "order": 12,
+    "blitzInfo": "Plays blitzes and Go Games rather than a league. Dates are posted here and shared with parents in the team WhatsApp group."
+  },
+  {
+    "slug": "girls-u12-u14",
+    "name": "Girls U12 – U14",
+    "group": "girls",
+    "ageBand": "U12 – U14",
+    "intro": "Girls football at U12 – U14, playing ladies' football competitions in Antrim.",
+    "coaches": [],
+    "training": [],
+    "order": 13
+  },
+  {
+    "slug": "girls-u14-u16",
+    "name": "Girls U14 – U16",
+    "group": "girls",
+    "ageBand": "U14 – U16",
+    "intro": "Girls football at U14 – U16, playing ladies' football competitions in Antrim.",
+    "coaches": [],
+    "training": [],
+    "order": 14
+  },
+  {
+    "slug": "girls-u16-u18",
+    "name": "Girls U16 – U18",
+    "group": "girls",
+    "ageBand": "U16 – U18 (minor)",
+    "intro": "Girls minor football, playing ladies' football competitions in Antrim. The club enters a minor team in the years there are enough players.",
+    "coaches": [],
+    "training": [],
+    "order": 15
+  },
+  {
+    "slug": "senior-ladies",
+    "name": "Senior Ladies",
+    "group": "girls",
+    "ageBand": "Senior",
+    "intro": "Our senior ladies' footballers. New players, returners and beginners are always welcome.",
+    "coaches": [],
+    "training": [],
+    "order": 16
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "name": "Naomh Pádraig GAC",
+  "shortName": "St Pats",
+  "fullName": "St Patrick's GAC Lisburn",
+  "countyListingName": "Naomh Padraig Lisburn",
+  "founded": 1965,
+  "tagline": "One Club, One Community",
+  "heroLine": "The home of Gaelic football in Lisburn since 1965",
+  "address": {
+    "line1": "Kirkwoods Road",
+    "town": "Lisburn",
+    "county": "Co Antrim",
+    "postcode": "BT28 3RR"
+  },
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kirkwoods+Road+Lisburn+BT28+3RR",
+  "social": {
+    "facebook": "https://www.facebook.com/stpatricksgac",
+    "instagram": "https://www.instagram.com/naomhpadraig/",
+    "x": "https://x.com/StPatricksGAC",
+    "youtube": "https://www.youtube.com/@StPatricksGAA"
+  },
+  "shop": {
+    "storeUrl": "https://naomh-padraig.com/club-online-shop",
+    "storeId": "b55c08d8-c39a-4031-a57a-a1a10d6ff5e6",
+    "kitUrl": "https://www.oneills.com/uk_en/shop-by-team/gaa/ireland/st-patrick-s-lisburn.html"
+  },
+  "existingSite": "https://naomh-padraig.com",
+  "fixturesReleaseNote": "2027 fixtures are released by the county in March."
+}
