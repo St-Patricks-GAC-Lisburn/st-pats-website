@@ -18,7 +18,8 @@ describe('wellbeing page data', () => {
     for (const l of wellbeingLinks(w)) expect(l.url, l.title).toMatch(/^https?:\/\/[^\s]+$/);
   });
 
-  it('has the cardiac screening form file', () => {
+  it('has the cardiac screening form and safeguarding statement files', () => {
     expect(existsSync(path.join('public', w.cardiac.form.file))).toBe(true);
+    expect(existsSync(path.join('public', w.safeguarding.statementFile))).toBe(true);
   });
 });
