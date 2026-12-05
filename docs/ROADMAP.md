@@ -5,7 +5,6 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 ## Before launch on naomh-padraig.com (target March 2027)
 - [ ] **Shop address after the switch** (decide before the GoDaddy renewal on 28 Feb 2027): move the GoDaddy site and store to stpatricksgac.com, change `shop.storeUrl` and `existingSite` in `src/data/club.json`, test a real purchase. See PROGRESS, "where the GoDaddy store lives".
 - [ ] **stpatsgac.com → Netlify** (DNS records prepared, step B3).
-- [ ] **Full protection of `main`** once the fixtures bot has its deploy key.
 - [ ] **2027 fixtures** (county releases about 10 March): add the competitions (`docs/UPDATING.md`); 2026 archives itself.
 - [ ] **Launch:** turn off `noindex`, set `site` and the `SITE_URL` variable to naomh-padraig.com, point naomh-padraig.com at Netlify.
 - [ ] Real 2027 membership fees from the committee (`src/data/membership.json`).
