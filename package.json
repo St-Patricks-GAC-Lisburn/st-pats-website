@@ -26,7 +26,9 @@
     "test:join": "vitest run membership && playwright test -g \"family membership\"",
     "test:committee": "vitest run committee",
     "test:news": "vitest run news",
-    "test:seo": "vitest run sitemap shareImage && playwright test tests/e2e/seo.spec.ts"
+    "test:seo": "vitest run sitemap shareImage && playwright test tests/e2e/seo.spec.ts",
+    "graphics": "tsx scripts/graphics.ts",
+    "test:graphics": "vitest run graphics"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",

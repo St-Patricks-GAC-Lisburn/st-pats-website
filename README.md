@@ -37,6 +37,7 @@ npm run dev            # http://localhost:4321
 | `npm run shop:check` | Compare GoDaddy with the live /shop; rebuild Netlify if they differ |
 | `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px (dev server running) |
 | `npm run links:external` | Check links to other websites (warning only) |
+| `npm run graphics -- week` | Social media graphics: games this week, match-day posters (also `results`, `changes`, `volunteers`, `logos`) |
 
 ## Architecture
 
@@ -79,7 +80,7 @@ src/
   content/news Markdown news stories
   pages/       Pages; pages/api/ the JSON endpoints
   components/  Header, footer, fixture row, league table …
-scripts/       Fixture sync, season back-fill and archive, shop check, link check, screenshots
+scripts/       Fixture sync, season back-fill and archive, shop check, link check, screenshots, social graphics
 tests/         Unit and data tests; tests/e2e/ Playwright tests and their frozen test data
 ```
 
@@ -103,7 +104,7 @@ Data for other tools (social graphics, agents). Full list at `/api/index.json`.
 4. Fixture changes open a GitHub issue.
 
 ### Shop
-With `GODADDY_PAT` set, the build reads products from GoDaddy and shows those on sale, each with its own page (`/shop/<name>/`: details and options, "Buy" goes to GoDaddy for payment); without it, or if GoDaddy fails, `/shop` falls back to category links. The token is build-time only. Setup: [docs/UPDATING.md](docs/UPDATING.md), "Shop and lotto".
+With `GODADDY_PAT` set, the build reads products from GoDaddy and shows those on sale, each with its own page (`/shop/<name>/`: details and photo; buying and choosing sizes happen on GoDaddy); without it, or if GoDaddy fails, `/shop` falls back to category links. The token is build-time only. Setup: [docs/UPDATING.md](docs/UPDATING.md), "Shop and lotto".
 
 ### Forms
 Contact, volunteer and family membership use Netlify Forms; submissions are emailed to the club's communications address and listed in Netlify.
@@ -119,7 +120,7 @@ Contact, volunteer and family membership use Netlify Forms; submissions are emai
 | API | JSON endpoints: status, type, shape | Playwright | `npm run test:api` |
 | Performance | Home, Fixtures, a team page | Lighthouse CI | CI, warning only |
 
-Run a slice locally: `npm run test:shop`, `test:fixtures`, `test:join`, `test:news`, `test:committee`, `test:pages`; everything: `npm run test:all`. CI runs unit and end-to-end on every pull request; both must pass to merge. Details: [docs/TESTING.md](docs/TESTING.md).
+Run a slice locally: `npm run test:shop`, `test:fixtures`, `test:join`, `test:news`, `test:committee`, `test:graphics`, `test:pages`; everything: `npm run test:all`. CI runs unit and end-to-end on every pull request; both must pass to merge. Details: [docs/TESTING.md](docs/TESTING.md).
 
 ## Deploying
 

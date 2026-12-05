@@ -13,13 +13,15 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 
 ## Next
 - Accountant's report: check GoDaddy's Product Sales Report (Reports) gives sales by product by month; document it, or script it (C2).
-- Social graphics generator: weekly fixtures, results, fixture changes, volunteers wanted (C3/C4).
+- Collect opponents' crests for match-day posters (`npm run graphics -- logos` lists them).
+- Post the graphics automatically (e.g. to Facebook/Instagram) instead of downloading and posting by hand.
 - Installable app (PWA): home-screen icon, offline fixtures. Preferred over reviving the old Expo app.
 - News: more types and team tagging like a sports news site; `draft: true` hides a story.
 
 ## Later
 - **Website membership / sign-up.** Playing membership is paid on Foireann at the start of the year, so a website account would be a separate "supporter" or "club member" account (news, lotto, events), not a replacement for Foireann. Needs a login provider, a database and a privacy policy.
 - **Online payments for family membership** (Stripe), once fees are final.
+- **Our own shop (decision due Feb 2028; the shop stays on GoDaddy until then).** Outline: Stripe Checkout for payments (cards never touch our site) → a Stripe webhook to a Netlify Function records each order → Supabase holds orders, products, stock and member logins (row-level security: customers see their own orders, admins see all) → admin pages for all purchases, by month and product, with CSV export for the accountant → Resend for order emails. Free tiers fit a club shop (Supabase pauses free projects after a week of no activity); Stripe charges per sale. Several weeks to build; the club then owns refunds, stock and customer data. A lighter step first: Stripe Payment Links and Stripe's own reports.
 - **Fundraisers** such as Last Man Standing: entries through the shop now; a full feature (picks, leaderboard) needs login. Check NI rules on lotteries and prizes first.
 - **Live scoring** from the pitch-side, with a real-time database.
 - **Online lotto** (a club platform such as Clubforce or ClubZap may cover this, plus membership and payments).

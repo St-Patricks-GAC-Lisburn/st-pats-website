@@ -11,6 +11,11 @@ export class SponsorService {
     return [...this.sponsors];
   }
 
+  /** The sponsor whose logo goes on the social media graphics, if any. */
+  onGraphics(): Sponsor | undefined {
+    return this.sponsors.find((s) => s.record.onGraphics);
+  }
+
   get count(): number {
     return this.sponsors.length;
   }
