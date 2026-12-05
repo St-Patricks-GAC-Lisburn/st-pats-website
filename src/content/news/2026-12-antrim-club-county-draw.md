@@ -24,5 +24,3 @@ The Antrim GAA Club & County Draw raises money for both the county and its clubs
 The total prize fund is £110,000, with five prizes of £1,000 in each monthly draw and super draws in October and January. Every club is guaranteed a £200 winner in a special club draw. All draws finish by February 2027.
 
 More about the draw on [antrim.gaa.ie](https://antrim.gaa.ie/news/antrim-gaa-launches-club-county-draw).
-
-*Please gamble responsibly. If you need help, contact [Gambling Care](https://www.gamblingcare.ie).*
