@@ -14,6 +14,13 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 3: 2026-12-05
 
+### Tests restructured: unit/data folders, Page Object Model (2026-12-05)
+
+Branch: `test-page-objects`. Johny (SDET) asked how the tests link together and to use abstraction / the Page Object Model.
+
+- Vitest files moved to `tests/unit/` (logic) and `tests/data/` (content and contract; saved county pages in `tests/data/county-pages/`).
+- Playwright: specs in `tests/e2e/specs/` (journeys split into navigation, fixtures, membership, shop); page objects in `tests/e2e/pages/` (`BasePage` with shared behaviour, one class per page), components (`SiteHeader`, `FixtureRow`, `NetlifyForm`), `SiteApi` for the API and SEO specs, and `fixtures.ts` (`test.extend`) giving specs their page objects plus `desktopOnly()`. `pages.ts` renamed `routes.ts`. No selectors left in specs. Same tests and results as before (97 unit, 213 e2e passed, 9 skipped). TESTING.md has the layout and the rules for adding tests.
+
 ### Home hero: correct pitch lines, half the height (2026-12-05)
 
 Branch: `pitch-lines`.

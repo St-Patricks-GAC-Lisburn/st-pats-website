@@ -3,7 +3,7 @@
  * competition in src/data/competitions.json and writes src/data/fixtures.json.
  *
  *   npm run sync:fixtures                         live, from antrim.gaa.ie
- *   npm run sync:fixtures -- --offline tests/fixtures-html   from saved pages (no network)
+ *   npm run sync:fixtures -- --offline tests/data/county-pages   from saved pages (no network)
  *
  * Fixture changes found since the last sync are printed, and written to
  * fixture-changes.txt so the scheduled GitHub job can alert the PRO.
