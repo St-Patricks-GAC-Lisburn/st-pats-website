@@ -51,38 +51,67 @@ function stripes(style: Record<string, unknown>): Node {
   ]);
 }
 
-/** Navy page lit from the centre, with corner stripes, a crest watermark, the title and a yellow footer with the site address. */
-function frame(size: GraphicSize, ctx: TemplateContext, kicker: string, title: string, body: Node | Node[], footer?: string): Node {
+/** Navy page lit from the centre: halftone dots, stripes, a crest watermark and side text behind the content, and a yellow footer with the site address. */
+function backdrop(size: GraphicSize, ctx: TemplateContext, content: Node[], footer?: string): Node {
   const { width, height } = SIZES[size];
   const story = size === 'story';
-  const titleSize = title.length > 18 ? 104 : title.length > 12 ? 128 : 150;
+  const dots = (style: Record<string, unknown>) => el('div', {
+    position: 'absolute', width: 420, height: 420, opacity: 0.5,
+    backgroundImage: 'radial-gradient(circle, rgba(255,207,81,0.55) 0px, rgba(255,207,81,0.55) 3px, rgba(255,207,81,0) 4px)', backgroundSize: '24px 24px', ...style,
+  });
   return el('div', {
     position: 'relative', overflow: 'hidden', width, height, display: 'flex', flexDirection: 'column', color: COLOURS.white, fontFamily: 'Inter',
     backgroundColor: COLOURS.navyDeep, backgroundImage: 'linear-gradient(160deg, #0d5a8c 0%, #063450 40%, #021623 100%)',
   }, [
-    // Lighting, speed lines, watermark and stripes first, so the content sits on top.
+    // Decoration first; the content is positioned too, so it paints on top.
     el('div', { position: 'absolute', top: 0, left: 0, width, height, backgroundImage: `radial-gradient(circle at 50% ${story ? 46 : 52}%, rgba(61,143,209,0.55) 0%, rgba(61,143,209,0) 55%)` }),
     el('div', { position: 'absolute', top: 0, left: 0, width, height, backgroundImage: 'repeating-linear-gradient(118deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 3px, rgba(255,255,255,0) 3px, rgba(255,255,255,0) 34px)' }),
+    dots({ top: -60, right: -60, transform: 'rotate(45deg)' }),
+    dots({ bottom: 40, left: -140, transform: 'rotate(45deg)' }),
     el('img', { position: 'absolute', right: -300, top: Math.round(height * 0.3), width: 940, height: 899, opacity: 0.06, transform: 'rotate(-14deg)' }, undefined, { src: ctx.kit.crest, width: 940, height: 899 }),
     stripes({ top: -430, right: -40, transform: 'rotate(38deg)' }),
     stripes({ bottom: -520, left: -230, transform: 'rotate(38deg)' }),
-    el('div', { position: 'relative', display: 'flex', flexDirection: 'column', flex: 1, padding: story ? '120px 72px 48px' : '60px 72px 40px' }, [
-      el('div', { display: 'flex', alignItems: 'center' }, [
-        el('img', { width: 92, height: 88 }, undefined, { src: ctx.kit.crest, width: 92, height: 88 }),
-        el('div', { display: 'flex', flexDirection: 'column', marginLeft: 22 }, [
-          el('div', { ...heavy(40), letterSpacing: 1 }, 'St Pats Lisburn GAC'),
-          el('div', { fontSize: 22, color: COLOURS.mist, letterSpacing: 4, textTransform: 'uppercase', marginTop: 4 }, 'Naomh Pádraig'),
-        ]),
-      ]),
-      tag(kicker, 40, COLOURS.yellow, COLOURS.navy, { marginTop: story ? 72 : 44, marginLeft: 6 }),
-      el('div', { ...heavy(titleSize, { lineHeight: 0.92 }), marginTop: 18, textShadow: SHADOW }, title),
-      el('div', { display: 'flex', flexDirection: 'column', flex: 1, marginTop: 28 }, body),
-    ]),
+    el('div', {
+      position: 'absolute', left: width - 34 - height / 2, top: height / 2 - 16, width: height, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      transform: 'rotate(90deg)', fontSize: 20, fontWeight: 700, letterSpacing: 10, textTransform: 'uppercase', color: 'rgba(201,216,230,0.35)',
+    }, 'Naomh Pádraig · St Pats Lisburn GAC · Naomh Pádraig'),
+    el('div', { position: 'relative', display: 'flex', flexDirection: 'column', flex: 1, padding: story ? '120px 72px 48px' : '60px 72px 40px' }, content),
     el('div', { position: 'relative', display: 'flex', height: 10, backgroundColor: COLOURS.sky }),
     el('div', { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', height: 100, backgroundImage: 'linear-gradient(90deg, #ffd96e 0%, #ffcf51 50%, #ffb81c 100%)' }, [
       el('div', { ...heavy(46), color: COLOURS.navy, letterSpacing: 3 }, footer ?? ctx.site),
     ]),
   ]);
+}
+
+function header(ctx: TemplateContext): Node {
+  return el('div', { display: 'flex', alignItems: 'center' }, [
+    el('img', { width: 92, height: 88 }, undefined, { src: ctx.kit.crest, width: 92, height: 88 }),
+    el('div', { display: 'flex', flexDirection: 'column', marginLeft: 22 }, [
+      el('div', { ...heavy(40), letterSpacing: 1 }, 'St Pats Lisburn GAC'),
+      el('div', { fontSize: 22, color: COLOURS.mist, letterSpacing: 4, textTransform: 'uppercase', marginTop: 4 }, 'Naomh Pádraig'),
+    ]),
+  ]);
+}
+
+/** The standard page: header, a slanted kicker, a big title, then the body. */
+function frame(size: GraphicSize, ctx: TemplateContext, kicker: string, title: string, body: Node | Node[], footer?: string): Node {
+  const story = size === 'story';
+  const titleSize = title.length > 18 ? 104 : title.length > 12 ? 128 : 150;
+  return backdrop(size, ctx, [
+    header(ctx),
+    tag(kicker, 40, COLOURS.yellow, COLOURS.navy, { marginTop: story ? 72 : 44, marginLeft: 6 }),
+    el('div', { ...heavy(titleSize, { lineHeight: 0.92 }), marginTop: 18, textShadow: SHADOW }, title),
+    el('div', { display: 'flex', flexDirection: 'column', flex: 1, marginTop: 28 }, body),
+  ], footer);
+}
+
+/** Giant stacked two-word headline ("MATCH" / "DAY") with an outlined echo behind it. */
+function hero(top: string, bottom: string, fontSize: number): Node {
+  const word = (text: string, color: string) => el('div', { position: 'relative', display: 'flex', height: Math.round(fontSize * 0.86) }, [
+    el('div', { ...heavy(fontSize, { lineHeight: 0.86 }), position: 'absolute', left: 12, top: 12, color: 'rgba(0,0,0,0)', WebkitTextStroke: '3px rgba(61,143,209,0.9)' }, text),
+    el('div', { ...heavy(fontSize, { lineHeight: 0.86 }), color, textShadow: '0 8px 0 rgba(0,0,0,0.35)' }, text),
+  ]);
+  return el('div', { display: 'flex', flexDirection: 'column' }, [word(top, COLOURS.white), word(bottom, COLOURS.yellow)]);
 }
 
 /** Our crest, or the opponent's logo, or the opponent's initials, on a glowing disc. */
@@ -134,34 +163,56 @@ export class FixturesWeekTemplate implements GraphicTemplate<WeekPage> {
   }
 }
 
-/** One poster per game: both crests, date, throw-in time and venue. */
+/** One poster per game: giant "Match day", both crests on a split bar, and date | throw-in | venue. */
 export class MatchDayTemplate implements GraphicTemplate<GraphicGame> {
   readonly name = 'match-day';
 
   layout(g: GraphicGame, size: GraphicSize, ctx: TemplateContext): Node {
     const story = size === 'story';
-    const px = story ? 380 : 290;
-    const body = el('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }, [
-      el('div', { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }, [
-        badge(ctx, null, px),
-        el('div', { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 110, height: 110, margin: '0 30px', backgroundColor: COLOURS.yellow, transform: SKEW, boxShadow: DROP }, [
-          el('div', { ...heavy(84), color: COLOURS.navy }, 'v'),
-        ]),
-        badge(ctx, g.opponent, px),
-      ]),
-      el('div', { ...heavy(g.opponent.length > 28 ? 50 : 62), marginTop: 44, textAlign: 'center', textShadow: SHADOW }, g.opponent),
-      el('div', { fontSize: 24, fontWeight: 700, color: COLOURS.mist, marginTop: 12, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 4 }, g.competition),
-      el('div', { display: 'flex', marginTop: story ? 120 : 52, transform: SKEW, boxShadow: DROP }, [
-        el('div', { display: 'flex', alignItems: 'center', padding: '0 34px', height: 130, backgroundColor: COLOURS.navyDeep, border: `4px solid ${COLOURS.sky}` }, [
-          el('div', { ...heavy(58) }, longDate(g.date)),
-        ]),
-        el('div', { display: 'flex', alignItems: 'center', padding: '0 34px', height: 130, backgroundColor: COLOURS.yellow }, [
-          el('div', { ...heavy(96), color: COLOURS.navy }, g.time ? Format.time(g.time) : 'TBC'),
-        ]),
-      ]),
-      el('div', { fontSize: 28, fontWeight: 700, color: COLOURS.white, marginTop: 34, textTransform: 'uppercase', letterSpacing: 4 }, venueLine(g)),
+    const px = story ? 280 : 230;
+    const barH = story ? 230 : 190;
+    const panel = (side: 'left' | 'right', crest: Node) => el('div', {
+      display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', height: barH, transform: SKEW, boxShadow: DROP,
+      backgroundImage: side === 'left' ? `linear-gradient(90deg, ${COLOURS.navyLight} 0%, ${COLOURS.sky} 100%)` : `linear-gradient(90deg, ${COLOURS.sky} 0%, #e8f0f7 100%)`,
+    }, [crest]);
+    const name = (text: string, align: 'left' | 'right') =>
+      el('div', { ...heavy(text.length > 24 ? 36 : 46, { lineHeight: 1 }), flex: 1, textAlign: align, padding: '0 10px', textShadow: '0 4px 0 rgba(0,0,0,0.35)' }, text);
+    const info = (label: string, value: string, highlight = false) => el('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, padding: '0 10px' }, [
+      el('div', { fontSize: 20, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: COLOURS.mist }, label),
+      el('div', { ...heavy(highlight ? (story ? 104 : 92) : (story ? 52 : 46)), marginTop: 6, textAlign: 'center', color: highlight ? COLOURS.yellow : COLOURS.white, textShadow: highlight ? SHADOW : 'none' }, value),
     ]);
-    return frame(size, ctx, 'Match day', g.team, body);
+    const divider = () => el('div', { width: 6, alignSelf: 'stretch', backgroundColor: COLOURS.yellow, transform: SKEW });
+    return backdrop(size, ctx, [
+      header(ctx),
+      el('div', { display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-evenly' }, [
+      el('div', { display: 'flex', alignItems: 'center' }, [
+        hero('Match', 'Day', story ? 270 : 230),
+        el('div', { display: 'flex', flexDirection: 'column', flex: 1, marginLeft: 36 }, [
+          tag(g.team, g.team.length > 12 ? 44 : 54),
+          el('div', { fontSize: 22, fontWeight: 700, color: COLOURS.mist, marginTop: 18, textTransform: 'uppercase', letterSpacing: 3, lineHeight: 1.3 }, g.competition),
+        ]),
+      ]),
+      el('div', { display: 'flex', flexDirection: 'column' }, [
+      el('div', { position: 'relative', display: 'flex', alignItems: 'center', margin: '0 -40px' }, [
+        panel('left', badge(ctx, null, px)),
+        el('div', { width: 30 }),
+        panel('right', badge(ctx, g.opponent, px)),
+        el('div', {
+          position: 'absolute', left: 498 - 65, top: barH / 2 - 65, width: 130, height: 130, borderRadius: 65, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          backgroundColor: COLOURS.yellow, border: `8px solid ${COLOURS.navyDeep}`, boxShadow: '0 0 40px rgba(255,207,81,0.8)',
+        }, [el('div', { ...heavy(64), color: COLOURS.navy }, 'VS')]),
+      ]),
+      el('div', { display: 'flex', alignItems: 'flex-start', marginTop: px / 2 - barH / 2 + 26 }, [name('St Pats', 'left'), el('div', { width: 130 }), name(g.opponent, 'right')]),
+      ]),
+      el('div', { display: 'flex', alignItems: 'center' }, [
+        info('Date', shortDate(g.date)),
+        divider(),
+        info('Throw-in', g.time ? Format.time(g.time) : 'TBC', true),
+        divider(),
+        info(g.home ? 'Home' : 'Away', g.venue || 'Venue TBC'),
+      ]),
+      ]),
+    ]);
   }
 }
 
