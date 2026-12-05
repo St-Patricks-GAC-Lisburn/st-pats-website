@@ -6,6 +6,7 @@ import { getCollection } from 'astro:content';
 import club from '../data/club.json';
 import teams from '../data/teams.json';
 import sponsors from '../data/sponsors.json';
+import opponents from '../data/opponents.json';
 import liveFixtures from '../data/fixtures.json';
 import e2eFixtures from '../../tests/e2e/data/fixtures.json';
 import e2eShop from '../../tests/e2e/data/shop.json';
@@ -24,6 +25,7 @@ import { TeamService } from '../services/TeamService';
 import { FixtureService, type FixturesFile } from '../services/FixtureService';
 import { SeasonArchive } from '../services/SeasonArchive';
 import type { FixtureOverrides } from '../services/FixtureOverrideApplier';
+import { OpponentLogoLibrary } from '../services/graphics/OpponentLogoLibrary';
 import { SponsorService } from '../services/SponsorService';
 import { CommitteeService } from '../services/CommitteeService';
 import { DocumentService } from '../services/DocumentService';
@@ -74,6 +76,9 @@ export const seasonArchive = new SeasonArchive(
 );
 
 export const sponsorService = new SponsorService(sponsors);
+
+/** Opponents' crests (src/data/opponents.json), shown next to their names in fixture lists. */
+export const opponentLogos = new OpponentLogoLibrary(opponents.clubs);
 
 /** Areas people can volunteer in (the Volunteer form and the "Volunteers wanted" graphic). */
 export const volunteerAreas: { value: string; label: string }[] = volunteering.areas;

@@ -2,6 +2,7 @@
 import type { Fixture } from '../domain/Fixture';
 import { Format } from '../lib/format';
 import { teamService } from '../lib/services';
+import TeamCrest from './TeamCrest.astro';
 
 interface Props {
   fixture: Fixture;
@@ -34,14 +35,14 @@ const walkover = f.state === 'conceded';
       {walkover && <span class="fx__flag">Walkover</span>}
     </p>
     <div class:list={['fx__teams', !played && 'fx__teams--noscore']}>
-      <span class:list={['fx__team', 'fx__team--home', homeIsUs && 'is-us']}>{Format.team(r.homeTeam)}</span>
+      <span class:list={['fx__team', 'fx__team--home', homeIsUs && 'is-us']}><TeamCrest name={r.homeTeam} us={homeIsUs} /><span class="fx__name">{Format.team(r.homeTeam)}</span></span>
       {played && <b class="fx__s fx__s--home">{f.homeScore!.toString()}</b>}
       <i class="fx__v">v</i>
       {played && <b class="fx__s fx__s--away">{f.awayScore!.toString()}</b>}
-      <span class:list={['fx__team', 'fx__team--away', !homeIsUs && 'is-us']}>{Format.team(r.awayTeam)}</span>
+      <span class:list={['fx__team', 'fx__team--away', !homeIsUs && 'is-us']}><TeamCrest name={r.awayTeam} us={!homeIsUs} /><span class="fx__name">{Format.team(r.awayTeam)}</span></span>
     </div>
     {walkover && <p class="fx__venue">{f.concededBy === 'us' ? 'St Pats conceded the game.' : `${Format.team(f.opponent)} conceded the game.`}</p>}
-    {r.venue && <p class="fx__venue">{r.venue}{r.notes ? `. ${r.notes}` : ''}</p>}
+    {f.state !== 'bye' && <p class="fx__venue">{[homeIsUs ? 'Home' : 'Away', r.venue].filter(Boolean).join(' · ')}{r.notes ? `. ${r.notes}` : ''}</p>}
   </div>
 </li>
 
@@ -136,6 +137,10 @@ const walkover = f.state === 'conceded';
   }
 
   .fx__team {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
     font-weight: 400;
     line-height: 1.25;
   }
@@ -185,6 +190,7 @@ const walkover = f.state === 'conceded';
     }
 
     .fx__team--away {
+      flex-direction: row-reverse;
       text-align: right;
     }
 

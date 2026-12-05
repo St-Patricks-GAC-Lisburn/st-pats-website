@@ -140,3 +140,14 @@ test.describe('shop (fixed test products)', () => {
     await expect(page.locator('main a[href="/shop"]')).toContainText('On sale now:');
   });
 });
+
+test.describe('fixture rows', () => {
+  test('upcoming games show both crests and home or away with the venue', async ({ page }) => {
+    await page.goto('/');
+    const row = page.locator('.fx--upcoming').first();
+    await expect(row).toBeVisible();
+    await expect(row.locator('.fx__team.is-us .crest img')).toHaveAttribute('src', '/images/crest-104.png');
+    await expect(row.locator('.fx__team:not(.is-us) .crest')).toHaveCount(1);
+    await expect(row.locator('.fx__venue')).toHaveText(/^(Home|Away)( · .+)?$/);
+  });
+});

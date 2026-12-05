@@ -1,0 +1,62 @@
+---
+/**
+ * A small crest next to a team name in fixture lists: ours, the opponent's (both clubs'
+ * for an amalgamation), or the opponent's initials when we have no crest yet. Decorative:
+ * the team name is always written next to it.
+ */
+import { opponentLogos } from '../lib/services';
+import { OpponentLogoLibrary } from '../services/graphics/OpponentLogoLibrary';
+
+interface Props {
+  name: string;
+  us?: boolean;
+}
+
+const { name, us = false } = Astro.props;
+const bye = !us && (!name.trim() || /^tbc$/i.test(name.trim()));
+const logos = us ? ['/images/crest-104.png'] : opponentLogos.logosFor(name).slice(0, 2).map(OpponentLogoLibrary.webLogo);
+---
+{!bye && (
+  <span class:list={['crest', logos.length === 2 && 'crest--pair', !logos.length && 'crest--initials']} aria-hidden="true">
+    {logos.length
+      ? logos.map((src) => <img src={src} alt="" width="36" height="36" loading="lazy" decoding="async" />)
+      : OpponentLogoLibrary.initials(name)}
+  </span>
+)}
+
+<style>
+  .crest {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .crest img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .crest--pair {
+    width: 3.6rem;
+    gap: 0.15rem;
+  }
+
+  .crest--pair img {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  .crest--initials {
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+</style>
