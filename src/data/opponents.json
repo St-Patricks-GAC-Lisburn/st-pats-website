@@ -3,11 +3,11 @@
   "clubs": [
     {
       "name": "Aeracha Uladh",
-      "logo": null
+      "logo": "/opponents/aeracha-uladh.png"
     },
     {
       "name": "All Saints GAC, Ballymena",
-      "logo": null
+      "logo": "/opponents/all-saints-gac-ballymena.png"
     },
     {
       "name": "Black Mountain Gaels",
@@ -15,27 +15,27 @@
     },
     {
       "name": "Ciceam Ard Eoin",
-      "logo": null
+      "logo": "/opponents/ciceam-ard-eoin.png"
     },
     {
       "name": "Clann na hÉireann Carraigin",
-      "logo": null
+      "logo": "/opponents/clann-na-heireann-carraigin.png"
     },
     {
       "name": "CLG MacDaibhéid",
-      "logo": null
+      "logo": "/opponents/clg-macdaibheid.png"
     },
     {
       "name": "Con Magee Gaels",
-      "logo": null
+      "logo": "/opponents/con-magee-gaels.png"
     },
     {
       "name": "Con Magee's Glenravel",
-      "logo": null
+      "logo": "/opponents/con-magees-glenravel.png"
     },
     {
       "name": "Éire Óg",
-      "logo": null
+      "logo": "/opponents/eire-og.png"
     },
     {
       "name": "Eire Og / St Agnes",
@@ -43,19 +43,19 @@
     },
     {
       "name": "Glenariffe Oisin CLG",
-      "logo": null
+      "logo": "/opponents/glenariffe-oisin-clg.png"
     },
     {
       "name": "Gort na Móna CLG",
-      "logo": null
+      "logo": "/opponents/gort-na-mona-clg.png"
     },
     {
       "name": "Lamh Dhearg",
-      "logo": null
+      "logo": "/opponents/lamh-dhearg.png"
     },
     {
       "name": "Laochra Loch Lao",
-      "logo": null
+      "logo": "/opponents/laochra-loch-lao.png"
     },
     {
       "name": "Moneyglass Gaels",
@@ -63,83 +63,83 @@
     },
     {
       "name": "Na Piarsaigh",
-      "logo": null
+      "logo": "/opponents/na-piarsaigh.png"
     },
     {
       "name": "Naomh Bríd",
-      "logo": null
+      "logo": "/opponents/naomh-brid.png"
     },
     {
       "name": "Naomh Brid Cloiche An Mhuillinn",
-      "logo": null
+      "logo": "/opponents/naomh-brid-cloiche-an-mhuillinn.png"
     },
     {
       "name": "Naomh Comhghall CLG",
-      "logo": null
+      "logo": "/opponents/naomh-comhghall-clg.png"
     },
     {
       "name": "Naomh Éanna CLG",
-      "logo": null
+      "logo": "/opponents/naomh-eanna-clg.png"
     },
     {
       "name": "Naomh Eargnait, Muine Glás",
-      "logo": null
+      "logo": "/opponents/naomh-eargnait-muine-glas.png"
     },
     {
       "name": "Naomh Eoin",
-      "logo": null
+      "logo": "/opponents/naomh-eoin.png"
     },
     {
       "name": "Naomh Gall",
-      "logo": null
+      "logo": "/opponents/naomh-gall.png"
     },
     {
       "name": "Naomh Muire Achadh Eochaille",
-      "logo": null
+      "logo": "/opponents/naomh-muire-achadh-eochaille.png"
     },
     {
       "name": "Naomh Pól CLG / St Pauls GAC",
-      "logo": null
+      "logo": "/opponents/naomh-pol-clg.png"
     },
     {
       "name": "Naomh Séamas",
-      "logo": null
+      "logo": "/opponents/naomh-seamas.png"
     },
     {
       "name": "Naomh Seosamh / St Joseph's",
-      "logo": null
+      "logo": "/opponents/naomh-seosamh.png"
     },
     {
       "name": "Naomh Treasa CLG / St Teresa's GAC",
-      "logo": null
+      "logo": "/opponents/naomh-treasa-clg.png"
     },
     {
       "name": "Naomh Úna CLG / St Agnes' GAC",
-      "logo": null
+      "logo": "/opponents/naomh-una-clg.png"
     },
     {
       "name": "O`Donovan Rossa",
-      "logo": null
+      "logo": "/opponents/odonovan-rossa.png"
     },
     {
       "name": "Pádraig Sáirseil CLG",
-      "logo": null
+      "logo": "/opponents/padraig-sairseil-clg.png"
     },
     {
       "name": "St Mary's Rasharkin",
-      "logo": null
+      "logo": "/opponents/st-marys-rasharkin.png"
     },
     {
       "name": "St. Mary's Aghagallon",
-      "logo": null
+      "logo": "/opponents/st-marys-aghagallon.png"
     },
     {
       "name": "Tír na nÓg Randalstown",
-      "logo": null
+      "logo": "/opponents/tir-na-nog-randalstown.png"
     },
     {
       "name": "Wolfe Tones GAC",
-      "logo": null
+      "logo": "/opponents/wolfe-tones-gac.png"
     }
   ]
 }

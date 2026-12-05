@@ -52,7 +52,14 @@ function frame(size: GraphicSize, ctx: TemplateContext, kicker: string, title: s
 function badge(ctx: TemplateContext, opponent: string | null, px: number): Node {
   if (opponent === null) return el('img', { width: px, height: px * 0.956 }, undefined, { src: ctx.kit.crest, width: px, height: Math.round(px * 0.956) });
   const logo = ctx.logos.logoFor(opponent);
-  if (logo) return el('img', { width: px, height: px, objectFit: 'contain' }, undefined, { src: ctx.kit.imageData(logo), width: px, height: px });
+  // On a white disc: many crests are dark or have white backgrounds, and vanish on navy.
+  if (logo) {
+    const inner = Math.round(px * 0.74);
+    return el('div', {
+      width: px, height: px, borderRadius: px / 2, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      backgroundColor: COLOURS.white, border: `8px solid ${COLOURS.mist}`,
+    }, [el('img', { width: inner, height: inner, objectFit: 'contain' }, undefined, { src: ctx.kit.imageData(logo), width: inner, height: inner })]);
+  }
   return el('div', {
     width: px, height: px, borderRadius: px / 2, display: 'flex', alignItems: 'center', justifyContent: 'center',
     backgroundColor: COLOURS.navyLight, border: `8px solid ${COLOURS.mist}`, color: COLOURS.white,
