@@ -1,0 +1,145 @@
+{
+  "note": "Other clubs played in 2025-26. Add each crest to public/opponents/ (PNG, square, transparent background if possible) and set logo, e.g. \"/opponents/naomh-seamas.png\". Get crests from the club itself or its official site or social media; check each one by eye. Never use AI-generated crests.",
+  "clubs": [
+    {
+      "name": "Aeracha Uladh",
+      "logo": null
+    },
+    {
+      "name": "All Saints GAC, Ballymena",
+      "logo": null
+    },
+    {
+      "name": "Black Mountain Gaels",
+      "logo": null
+    },
+    {
+      "name": "Ciceam Ard Eoin",
+      "logo": null
+    },
+    {
+      "name": "Clann na hÉireann Carraigin",
+      "logo": null
+    },
+    {
+      "name": "CLG MacDaibhéid",
+      "logo": null
+    },
+    {
+      "name": "Con Magee Gaels",
+      "logo": null
+    },
+    {
+      "name": "Con Magee's Glenravel",
+      "logo": null
+    },
+    {
+      "name": "Éire Óg",
+      "logo": null
+    },
+    {
+      "name": "Eire Og / St Agnes",
+      "logo": null
+    },
+    {
+      "name": "Glenariffe Oisin CLG",
+      "logo": null
+    },
+    {
+      "name": "Gort na Móna CLG",
+      "logo": null
+    },
+    {
+      "name": "Lamh Dhearg",
+      "logo": null
+    },
+    {
+      "name": "Laochra Loch Lao",
+      "logo": null
+    },
+    {
+      "name": "Moneyglass Gaels",
+      "logo": null
+    },
+    {
+      "name": "Na Piarsaigh",
+      "logo": null
+    },
+    {
+      "name": "Naomh Bríd",
+      "logo": null
+    },
+    {
+      "name": "Naomh Brid Cloiche An Mhuillinn",
+      "logo": null
+    },
+    {
+      "name": "Naomh Comhghall CLG",
+      "logo": null
+    },
+    {
+      "name": "Naomh Éanna CLG",
+      "logo": null
+    },
+    {
+      "name": "Naomh Eargnait, Muine Glás",
+      "logo": null
+    },
+    {
+      "name": "Naomh Eoin",
+      "logo": null
+    },
+    {
+      "name": "Naomh Gall",
+      "logo": null
+    },
+    {
+      "name": "Naomh Muire Achadh Eochaille",
+      "logo": null
+    },
+    {
+      "name": "Naomh Pól CLG / St Pauls GAC",
+      "logo": null
+    },
+    {
+      "name": "Naomh Séamas",
+      "logo": null
+    },
+    {
+      "name": "Naomh Seosamh / St Joseph's",
+      "logo": null
+    },
+    {
+      "name": "Naomh Treasa CLG / St Teresa's GAC",
+      "logo": null
+    },
+    {
+      "name": "Naomh Úna CLG / St Agnes' GAC",
+      "logo": null
+    },
+    {
+      "name": "O`Donovan Rossa",
+      "logo": null
+    },
+    {
+      "name": "Pádraig Sáirseil CLG",
+      "logo": null
+    },
+    {
+      "name": "St Mary's Rasharkin",
+      "logo": null
+    },
+    {
+      "name": "St. Mary's Aghagallon",
+      "logo": null
+    },
+    {
+      "name": "Tír na nÓg Randalstown",
+      "logo": null
+    },
+    {
+      "name": "Wolfe Tones GAC",
+      "logo": null
+    }
+  ]
+}

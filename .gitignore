@@ -8,3 +8,6 @@ fixture-changes.txt
 playwright-report/
 test-results/
 .lighthouseci/
+fixture-changes.json
+/graphics/
+.tmp/

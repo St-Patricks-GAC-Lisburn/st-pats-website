@@ -110,6 +110,8 @@ async function main() {
     const changes = new FixtureChangeDetector().detect(previous.fixtures, output.fixtures);
     const report = changes.map((c) => `- ${c.description}`).join('\n');
     await writeFile(path.join(root, 'fixture-changes.txt'), report);
+    // The same changes with old and new details, for the fixture-change graphic (npm run graphics -- changes).
+    await writeFile(path.join(root, 'fixture-changes.json'), JSON.stringify(changes, null, 2) + '\n');
     console.log(changes.length ? `\nFixture changes since last sync:\n${report}` : '\nNo fixture changes since last sync.');
   }
 

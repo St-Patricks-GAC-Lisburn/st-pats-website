@@ -182,6 +182,33 @@ The store id is in `src/data/club.json` (`shop.storeId`); it isn't secret. `/api
 
 **Club lotto:** the lotto text is in `src/data/shop.json` and on the shop page. Online entry is "coming soon".
 
+## Sales reports (treasurer / accountant)
+
+Sales stay in GoDaddy and Stripe; nothing about money is on the website.
+
+- **Sales by product:** GoDaddy → Store → **Reports** → **Interactive Product Sales Report**. Set the date range (one month at a time for a monthly breakdown), then **Export CSV**. It has no "by month" grouping.
+- **Money actually received:** Stripe dashboard → **Payments** → **Export** (every card payment from the shop).
+- In December 2026 the GoDaddy report showed less for 2026 than expected (it may only cover orders since GoDaddy moved the store to "new infrastructure"). Check it against Stripe before relying on it.
+
+## Social media graphics
+
+Club-branded images for Instagram and Facebook, made from the site's fixtures data. Run on your own computer; the PNGs appear in the `graphics/` folder (never committed). Every graphic comes in two sizes: `-feed` (1080×1350, posts) and `-story` (1080×1920, stories).
+
+| Command | Makes |
+| --- | --- |
+| `npm run graphics -- week` | "Games this week" (all teams; busy weeks split into "1 of 2", "2 of 2" for a carousel) and a **match-day poster for every game** |
+| `npm run graphics -- results` | A result graphic for each game in the last 7 days (walkovers included) |
+| `npm run graphics -- changes` | Moved, new or cancelled games from the last fixtures sync |
+| `npm run graphics -- volunteers` | "Volunteers wanted" (areas from `src/data/volunteering.json`, the same list as the Volunteer form) |
+| `npm run graphics -- logos` | Which opponents still need a crest |
+
+Add `--date 2026-06-15` to make the graphics for another week. No player photos, ever.
+
+**Opponents' crests:** match-day posters show our crest against the opponent's. Crests live in `public/opponents/` and are listed in `src/data/opponents.json` (the clubs played in 2025–26 are already listed with `"logo": null`).
+1. Get the crest from the club itself or its official website or social media (a square PNG, transparent background if possible). Check it by eye: right club, current crest. Never use AI-made or redrawn crests.
+2. Save it as e.g. `public/opponents/naomh-seamas.png` and set `"logo": "/opponents/naomh-seamas.png"` for that club.
+Until a club has a crest, its poster shows the club's initials in a badge, so nothing is ever blocked. The `week` command lists any opponents without one.
+
 ## Club details
 
 Address, social links and shop links live in `src/data/club.json`.
