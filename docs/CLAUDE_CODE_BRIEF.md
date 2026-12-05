@@ -46,7 +46,7 @@ Astro 7 + TypeScript, static output, mobile-first, object-oriented. Already buil
   - The only continuous motion is the sponsor marquee, which scrolls right to left, pauses on hover and stops for reduced motion.
 - **Mobile first.** Most visitors come from Facebook and Instagram on phones. Check every page at 390px: no horizontal overflow, 44px+ tap targets.
 - **Code:** object-oriented, with services and API endpoints. New logic goes in `domain/` or `services/` classes with tests, not in page templates. Data reaches pages only through `src/lib/services.ts`.
-- **Safeguarding:** **no photos of players on the website.** Team congratulations with photos stay on Instagram and Facebook. Coach names only; never personal phone numbers or emails (the contact form passes messages on).
+- **Safeguarding:** **no photos of players on the website.** *(Changed 5 December 2026 by the PRO: player photos are allowed when already on the club's Facebook with parents' permission, with the PRO's approval each time. See AGENTS.md.)* Team congratulations with photos stay on Instagram and Facebook. Coach names only; never personal phone numbers or emails (the contact form passes messages on).
 - **No invented facts.** Never make up results, names, prices, dates or quotes. If something is unknown, show a clear "to be confirmed" state.
   - Membership fees in `src/data/membership.json` are **example placeholders** (`pricesArePlaceholders: true`). Real 2027 fees come from the committee next year.
   - Training times and coaches are not known yet.

@@ -15,6 +15,8 @@ const news = defineCollection({
     teams: z.array(z.string()).default([]),
     /** Where the story first appeared, e.g. the club's Facebook post. Shown as a link under the story. */
     source: z.string().url().optional(),
+    /** Link to the story's photos on Facebook; shows a "See the photos on Facebook" button. */
+    photos: z.string().url().optional(),
     /** true hides the story from the site (lists, its page, the API) without deleting it. */
     draft: z.boolean().default(false),
   }),

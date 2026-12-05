@@ -29,7 +29,7 @@ The story goes here. Use **bold**, lists and [links](/teams/boys-u12-u14) as nor
 - `type` is one of: `match-report`, `club-news`, `fundraising`, `awards`, `history`, `notice`.
 - `teams` uses the team slugs listed in `src/data/teams.json` (leave as `[]` for club-wide stories).
 - Never delete or overwrite an old story. The archive is meant to be permanent.
-- No photos of players on the website. Congratulations posts with photos stay on Instagram and Facebook.
+- **Photos of players:** only with the PRO's approval, and only photos already on the club's Facebook (parents give permission there). Until photos are added to a story, add `photos:` with the Facebook post's link and the story shows a "See the photos on Facebook" button.
 - **From a Facebook post:** copy the post's text into a story (only what the post says, nothing added), date it the day it was posted, and add `source:` with the post's link (or `https://www.facebook.com/stpatricksgac` if you can't get the post's own link). The story then shows "Originally posted on the club's Facebook page". Sport and club posts only; death notices and personal posts stay on Facebook. Bringing posts across builds a searchable club history over time.
 
 ## Change training times or coaches

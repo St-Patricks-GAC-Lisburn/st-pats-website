@@ -5,7 +5,8 @@ author: St Pats PRO
 summary: The club celebrated its juvenile players at the Balmoral Hotel, with awards for every team, the U15 Girls' Féile win and the U16 Girls' league and championship double.
 type: awards
 teams: [girls-u12-u14, boys-u12-u14, girls-u14-u16, boys-u14-u16, girls-u16-u18]
-source: https://www.facebook.com/stpatricksgac
+source: https://www.facebook.com/stpatricksgac/posts/1816417503822975
+photos: https://www.facebook.com/stpatricksgac/posts/1816417503822975
 ---
 
 A fantastic afternoon celebrating our juvenile players at the Balmoral Hotel on Sunday 15 November.

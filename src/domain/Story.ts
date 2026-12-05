@@ -10,6 +10,8 @@ export interface StoryData {
   teams: string[];
   /** Where the story first appeared, e.g. the club's Facebook post. */
   source?: string;
+  /** Link to the story's photos on Facebook. */
+  photos?: string;
   /** Hidden from the site when true (kept in the repo). */
   draft?: boolean;
 }

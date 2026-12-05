@@ -6,7 +6,7 @@ How the site looks, and where to change it. Agents: change tokens and components
 - **Mobile first.** Most visitors come from Facebook and Instagram on phones. Check every change at 390px; no sideways scrolling; tap targets at least 44px.
 - **One bold element:** the hero (faint Gaelic pitch markings, a yellow sash, the crest) and scoreboard-style scores. Everything else stays quiet.
 - **Avoid:** all-caps eyebrow labels, arrows on buttons, identical shadowed cards, scattered entrance animations. The only continuous motion is the sponsor strip (right to left, pauses on hover, stops for reduced motion).
-- **No player photos.** Product photos only when approved (the "Website photo OK" category in GoDaddy).
+- **Player photos only with the PRO's approval** (already on the club's Facebook with parents' permission). Product photos only when approved (the "Website photo OK" category in GoDaddy).
 - **Accessible:** WCAG 2.1 AA. The e2e suite runs axe on every page; contrast ratios are noted next to the tokens.
 
 ## Tokens (`src/styles/global.css`, `:root`)

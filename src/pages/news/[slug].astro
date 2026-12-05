@@ -25,6 +25,9 @@ const text = encodeURIComponent(story.title);
 
   <article class="wrap article">
     <p class="lead">{story.data.summary}</p>
+    {story.data.photos && (
+      <p class="photos"><a class="btn btn--navy" href={story.data.photos} target="_blank" rel="noopener">See the photos on Facebook</a></p>
+    )}
     <div class="prose">
       <Content />
     </div>
@@ -68,6 +71,10 @@ const text = encodeURIComponent(story.title);
     max-width: 60ch;
     font-weight: 500;
     color: var(--ink);
+  }
+
+  .photos {
+    margin: 0 0 1.5rem;
   }
 
   .source {

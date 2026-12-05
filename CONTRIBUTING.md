@@ -26,7 +26,7 @@ Thanks for helping with the club website. Content-only changes (news, fixtures, 
 Scheduled jobs also commit to `main` on their own: the fixtures sync (every 4 hours, when the county data changes) and the archive of a finished season. The hourly shop check only triggers a Netlify rebuild; it never commits.
 
 ## Ground rules
-See `AGENTS.md` (written for AI agents, but it applies to everyone): the code structure, no invented facts, no player photos, no contact details, mobile first, secrets never committed.
+See `AGENTS.md` (written for AI agents, but it applies to everyone): the code structure, no invented facts, player photos only with the PRO's approval, no contact details, mobile first, secrets never committed.
 
 ## Access
 The repository belongs to the GitHub organisation **St-Patricks-GAC-Lisburn**. Ask an owner to invite you (organisation → People → Invite member).
