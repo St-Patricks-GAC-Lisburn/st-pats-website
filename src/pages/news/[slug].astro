@@ -29,6 +29,10 @@ const text = encodeURIComponent(story.title);
       <Content />
     </div>
 
+    {story.data.source && (
+      <p class="source">Originally posted on <a href={story.data.source} target="_blank" rel="noopener">{/facebook\.com/.test(story.data.source) ? "the club's Facebook page" : new URL(story.data.source).host}</a>.</p>
+    )}
+
     {story.data.teams.length > 0 && (
       <p class="teams">
         Teams in this story: {story.data.teams.map((slug, i) => (<>{i > 0 && ', '}<a href={`/teams/${slug}`}>{teamService.nameFor(slug)}</a></>))}
@@ -64,6 +68,11 @@ const text = encodeURIComponent(story.title);
     max-width: 60ch;
     font-weight: 500;
     color: var(--ink);
+  }
+
+  .source {
+    margin-top: 2rem;
+    color: var(--ink-soft);
   }
 
   .teams {

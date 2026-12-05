@@ -141,6 +141,12 @@ p {
   margin: 0;
 }
 
+.section__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
 .lead {
   font-size: var(--step-1);
   color: var(--ink-soft);
@@ -236,16 +242,6 @@ p {
 
 .page-head .wrap {
   position: relative;
-}
-
-.page-head__sash {
-  position: absolute;
-  right: -5%;
-  bottom: -6px;
-  width: 42%;
-  height: 22px;
-  background: var(--yellow);
-  transform: rotate(-8deg);
 }
 
 /* Pills used for filters */
