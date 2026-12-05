@@ -8,6 +8,8 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 - [ ] **2027 fixtures** (county releases about 10 March): add the competitions (`docs/UPDATING.md`); 2026 archives itself.
 - [ ] **Launch:** turn off `noindex`, set `site` and the `SITE_URL` variable to naomh-padraig.com, point naomh-padraig.com at Netlify.
 - [ ] Real 2027 membership fees from the committee (`src/data/membership.json`).
+- [ ] Move the remaining old-site pages into this site before launch (they still link to naomh-padraig.com): wellbeing hub and its sub-pages, safeguarding, coaching materials, cardiac screening.
+- [ ] Ask the committee for current versions of older policies (e.g. Positive Behaviour and Anti-Bullying, May 2018), as PDFs.
 
 ## Next
 - Accountant's report: check GoDaddy's Product Sales Report (Reports) gives sales by product by month; document it, or script it (C2).
