@@ -38,6 +38,7 @@ Not tested: GoDaddy's checkout and Netlify Forms delivery (third-party services;
 | Search indexing | noindex on/off; sitemap and robots.txt | Sitemap covers every page; robots blocks nothing | – |
 | Share images | Renderer draws 1200×630 PNG; long headlines shrink | Story and default share images served | – |
 | Sponsors | Logo sizes match the files | Pages + axe | `/api/sponsors.json` |
+| Social graphics | Opponent logo matching and initials; week planning (Mon–Sun, all teams, pages); results incl. walkovers; structured fixture changes; every template renders at feed and story size | – | – |
 
 ## Commands
 
@@ -47,7 +48,7 @@ Not tested: GoDaddy's checkout and Netlify Forms delivery (third-party services;
 | `npm run test:e2e` | All Playwright tests (builds the site with test data first) |
 | `npm run test:all` | Both |
 | `npm run test:shop` / `test:fixtures` / `test:join` | One feature: its unit tests, then its e2e tests |
-| `npm run test:news` / `test:committee` | One feature's unit tests |
+| `npm run test:news` / `test:committee` / `test:graphics` | One feature's unit tests |
 | `npm run test:pages` / `test:a11y` / `test:api` / `test:seo` | Every page / accessibility / API |
 | `npx playwright test --project=mobile` | Phone size only |
 

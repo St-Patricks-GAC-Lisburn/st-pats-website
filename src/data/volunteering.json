@@ -1,0 +1,10 @@
+{
+  "areas": [
+    { "value": "match-day", "label": "Match-day stewarding and the gate" },
+    { "value": "lotto", "label": "The club lotto" },
+    { "value": "coaching", "label": "Coaching, or helping coaches at training" },
+    { "value": "pr", "label": "PR: photos, match reports and posters" },
+    { "value": "grounds", "label": "Grounds, clubhouse and cleaning" },
+    { "value": "events", "label": "Fundraising events" }
+  ]
+}

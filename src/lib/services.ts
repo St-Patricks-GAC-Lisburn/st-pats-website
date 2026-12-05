@@ -13,6 +13,7 @@ import overrides from '../data/fixture-overrides.json';
 import membership from '../data/membership.json';
 import site from '../data/site.json';
 import committee from '../data/committee.json';
+import volunteering from '../data/volunteering.json';
 import type { TeamRecord } from '../domain/Team';
 import type { MembershipConfig } from '../domain/Membership';
 import type { StoryData } from '../domain/Story';
@@ -68,6 +69,9 @@ export const seasonArchive = new SeasonArchive(
 );
 
 export const sponsorService = new SponsorService(sponsors);
+
+/** Areas people can volunteer in (the Volunteer form and the "Volunteers wanted" graphic). */
+export const volunteerAreas: { value: string; label: string }[] = volunteering.areas;
 
 export const committeeService = new CommitteeService(committee as CommitteeRecord);
 

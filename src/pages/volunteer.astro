@@ -1,14 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-const areas = [
-  { value: 'match-day', label: 'Match-day stewarding and the gate' },
-  { value: 'lotto', label: 'The club lotto' },
-  { value: 'coaching', label: 'Coaching, or helping coaches at training' },
-  { value: 'pr', label: 'PR: photos, match reports and posters' },
-  { value: 'grounds', label: 'Grounds, clubhouse and cleaning' },
-  { value: 'events', label: 'Fundraising events' },
-];
+import { volunteerAreas as areas } from '../lib/services';
 ---
 <BaseLayout title="Volunteer" description="Volunteer at St Pats Lisburn: match days, lotto, coaching, PR and grounds." showSponsors={false}>
   <PageHead title="Volunteer with us" intro="The club runs on volunteers. An hour a week makes a real difference." />

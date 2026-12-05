@@ -10,6 +10,22 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 - Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
 - **External links:** the Marsden Recovery sponsor link was out of date; it's now https://www.marsdenrecoveryspecialists.co.uk/ (Johny's correction, checked: 200). O'Neills returns 403 to automated checks but works in a browser (Johny confirmed), so it joins social media in the link checker's skip list.
 
+### C2 accountant's report: closed with documented exports (2026-12-05)
+
+- GoDaddy → Reports → **Interactive Product Sales Report** (checked read-only in Johny's browser): any date range, a row per product or per SKU (quantity, subtotal, discounts, fees, tax, total), **Export CSV**; grouping only by SKU or Product, **not by month** (one export per month). The legacy reports need GoDaddy Payments, which the club doesn't use (it uses Stripe).
+- **Doubt about completeness:** 2026 year to date showed far less than the shop's known volume (75 items), and the last week showed payments but no product rows. GoDaddy says the store "moved to new infrastructure", so the report may only cover part of the year. Johny chose not to reconcile; documented in UPDATING ("Sales reports") with Stripe → Payments → Export as the record of money received. **No script built.** Reports stay in GoDaddy and Stripe: no logins or sales data on the website.
+- Johny asked whether a future own shop could work (Stripe + Supabase + logins + an admin view of all purchases): yes; outline added to ROADMAP under "Later" (decision due Feb 2028).
+
+### C3/C4 social graphics (2026-12-05)
+
+Branch: `social-graphics`.
+
+- `npm run graphics -- week | results | changes | volunteers | logos [--date yyyy-mm-dd]` (`scripts/graphics.ts`) writes PNGs to `graphics/` (git-ignored), each at **feed 1080×1350** and **story 1080×1920**.
+- **Games this week:** every team's games Monday–Sunday (2026: typically 4, at most 8); busy weeks split into pages (6 per feed image, 8 per story) for a carousel. **Match-day poster for every game:** our crest v the opponent's crest, opponent, competition, date, throw-in, home/away and venue. **Result:** scoreboard-style scores, win/loss/draw, walkovers. **Fixture change:** "Was" (struck through) and "Now". **Volunteers wanted:** the same areas as the Volunteer form (moved to `src/data/volunteering.json`).
+- **Opponents' crests (Johny's idea was AI fetching and designing; changed by agreement):** a human-checked library, `src/data/opponents.json` (the 35 clubs played in 2025–26, `logo: null` for now) + `public/opponents/`. Never fetched automatically or AI-drawn (wrong or distorted crests). Without a crest, the poster shows the club's initials in a badge. `npm run graphics -- logos` lists what's missing (0 of 35 so far).
+- Code: `src/services/graphics/`: `BrandKit` (fonts, crest, colours; the share images now use it too), `OpponentLogoLibrary`, `GraphicsPlanner` (picks games; no drawing), `GraphicRenderer` with a template class per graphic. `FixtureChangeDetector` now records the kind and the old/new fixture; the sync also writes `fixture-changes.json` for the change graphic.
+- Checked by eye on June 2026 data (4 games that week; results; volunteers story). Tests: 88 unit (new `tests/graphics.test.ts`), `npm run test:graphics`.
+
 ### Product pages (2026-12-05)
 
 Branch: `product-pages` (built on top of `c5-sitemap-og-images`).
