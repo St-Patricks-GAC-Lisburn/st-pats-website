@@ -1,7 +1,11 @@
-/** One club in src/data/opponents.json. `logo` is a path under public/ (e.g. /opponents/naomh-seamas.png), or null until someone adds it. */
+/**
+ * One club in src/data/opponents.json. `logo` is a path under public/ (e.g. /opponents/naomh-seamas.png), or null until someone adds it.
+ * An amalgamation lists its member clubs in `clubs` (names as they appear in the same file); posters show their crests together.
+ */
 export interface OpponentRecord {
   name: string;
   logo: string | null;
+  clubs?: string[];
 }
 
 const NOT_INITIALS = new Set(['clg', 'gac', 'gaa', 'gfc', 'cumann', 'lgfa', 'the', 'of', 'and', 'na', 'an']);
@@ -35,6 +39,14 @@ export class OpponentLogoLibrary {
     return this.byKey.get(OpponentLogoLibrary.key(opponent))?.logo ?? null;
   }
 
+  /** The crests to show: the club's own; else, for an amalgamation, its member clubs' crests (those we have); else none. */
+  logosFor(opponent: string): string[] {
+    const club = this.byKey.get(OpponentLogoLibrary.key(opponent));
+    if (!club) return [];
+    if (club.logo) return [club.logo];
+    return (club.clubs ?? []).map((c) => this.logoFor(c)).filter((l): l is string => l !== null);
+  }
+
   /** "Naomh Séamas" → "NS"; "Naomh Treasa CLG / St Teresa's GAC" → "NT" (first name only, at most 3 letters). */
   static initials(opponent: string): string {
     const first = opponent.split('/')[0];
@@ -54,7 +66,7 @@ export class OpponentLogoLibrary {
       const k = OpponentLogoLibrary.key(o);
       if (seen.has(k)) return false;
       seen.add(k);
-      return !this.logoFor(o);
+      return this.logosFor(o).length === 0;
     });
   }
 

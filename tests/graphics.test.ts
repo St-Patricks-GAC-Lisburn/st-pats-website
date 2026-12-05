@@ -43,6 +43,20 @@ describe('OpponentLogoLibrary', () => {
     expect(OpponentLogoLibrary.initials("Naomh Úna CLG / St Agnes' GAC II")).toBe('NU');
   });
 
+  it('shows an amalgamation with its member clubs' crests', () => {
+    const am = new OpponentLogoLibrary([
+      { name: 'Éire Óg', logo: '/opponents/eire-og.png' },
+      { name: "Naomh Úna CLG / St Agnes' GAC", logo: '/opponents/naomh-una-clg.png' },
+      { name: 'Naomh Séamas', logo: null },
+      { name: 'Eire Og / St Agnes', logo: null, clubs: ['Éire Óg', "Naomh Úna CLG / St Agnes' GAC"] },
+      { name: 'Half Known Gaels', logo: null, clubs: ['Éire Óg', 'Naomh Séamas'] },
+      { name: 'Unknown Gaels', logo: null, clubs: ['Naomh Séamas'] },
+    ]);
+    expect(am.logosFor('Eire Og / St Agnes II')).toEqual(['/opponents/eire-og.png', '/opponents/naomh-una-clg.png']);
+    expect(am.logosFor('Half Known Gaels')).toEqual(['/opponents/eire-og.png']);
+    expect(am.missing(['Eire Og / St Agnes', 'Unknown Gaels'])).toEqual(['Unknown Gaels']);
+  });
+
   it('lists opponents still without a logo, once each', () => {
     expect(lib.missing(['Naomh Séamas', 'Naomh Seamas II', "St Mary's Aghagallon"])).toEqual(['Naomh Séamas']);
   });

@@ -207,6 +207,7 @@ Add `--date 2026-06-15` to make the graphics for another week. No player photos,
 **Opponents' crests:** match-day posters show our crest against the opponent's. Crests live in `public/opponents/` and are listed in `src/data/opponents.json` (the clubs played in 2025–26 are already listed with `"logo": null`).
 1. Get the crest from the county board club pages (https://antrim.gaa.ie/clubs, https://antrimlgfa.ie/clubs; men's and ladies' teams share one crest), or the club itself or its official website or social media (a square PNG, transparent background if possible). Check it by eye: right club, current crest. Never use AI-made or redrawn crests.
 2. Save it as e.g. `public/opponents/naomh-seamas.png` and set `"logo": "/opponents/naomh-seamas.png"` for that club.
+**Amalgamations** (e.g. "Eire Og / St Agnes"): leave `"logo": null` and list the member clubs, using their names as they appear in the same file: `"clubs": ["Éire Óg", "Naomh Úna CLG / St Agnes' GAC"]`. The poster shows both crests side by side.
 Until a club has a crest, its poster shows the club's initials in a badge, so nothing is ever blocked. The `week` command lists any opponents without one.
 
 ## Club details

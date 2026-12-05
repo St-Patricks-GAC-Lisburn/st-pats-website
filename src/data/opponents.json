@@ -39,7 +39,11 @@
     },
     {
       "name": "Eire Og / St Agnes",
-      "logo": null
+      "logo": null,
+      "clubs": [
+        "Éire Óg",
+        "Naomh Úna CLG / St Agnes' GAC"
+      ]
     },
     {
       "name": "Glenariffe Oisin CLG",

@@ -51,14 +51,15 @@ function frame(size: GraphicSize, ctx: TemplateContext, kicker: string, title: s
 /** Our crest, or the opponent's logo, or the opponent's initials on a badge. */
 function badge(ctx: TemplateContext, opponent: string | null, px: number): Node {
   if (opponent === null) return el('img', { width: px, height: px * 0.956 }, undefined, { src: ctx.kit.crest, width: px, height: Math.round(px * 0.956) });
-  const logo = ctx.logos.logoFor(opponent);
   // On a white disc: many crests are dark or have white backgrounds, and vanish on navy.
-  if (logo) {
-    const inner = Math.round(px * 0.74);
+  // An amalgamation shows its two clubs' crests side by side.
+  const logos = ctx.logos.logosFor(opponent).slice(0, 2);
+  if (logos.length) {
+    const inner = Math.round(logos.length === 1 ? px * 0.74 : px * 0.42);
     return el('div', {
       width: px, height: px, borderRadius: px / 2, display: 'flex', alignItems: 'center', justifyContent: 'center',
       backgroundColor: COLOURS.white, border: `8px solid ${COLOURS.mist}`,
-    }, [el('img', { width: inner, height: inner, objectFit: 'contain' }, undefined, { src: ctx.kit.imageData(logo), width: inner, height: inner })]);
+    }, logos.map((logo) => el('img', { width: inner, height: inner, objectFit: 'contain', margin: logos.length === 1 ? 0 : 4 }, undefined, { src: ctx.kit.imageData(logo), width: inner, height: inner })));
   }
   return el('div', {
     width: px, height: px, borderRadius: px / 2, display: 'flex', alignItems: 'center', justifyContent: 'center',
