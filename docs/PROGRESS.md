@@ -10,6 +10,13 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 - Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
 - **External links:** the Marsden Recovery sponsor link was out of date; it's now https://www.marsdenrecoveryspecialists.co.uk/ (Johny's correction, checked: 200). O'Neills returns 403 to automated checks but works in a browser (Johny confirmed), so it joins social media in the link checker's skip list.
 
+### main fully protected (2026-12-05)
+
+- Deploy keys were **disabled by the organisation's default policy**; Johny enabled them (org → Settings → Member privileges → Deploy keys) and added the **"Fixtures bot"** deploy key (read-write, this repo only) and the `SYNC_DEPLOY_KEY` secret. The key was generated on his PC; the public half was checked against GitHub's copy.
+- Ruleset **"Protect main"** now enforces: no deletion, no force push, **pull request required** (0 approvals for now), **required checks** "Type check and unit tests" and "End-to-end and accessibility". Bypass: the deploy key (always, so the fixtures bot can commit) and repository admins (only through a pull request).
+- Verified: a manual run of "Sync fixtures" checked out over SSH with the deploy key ([run 47521568511](https://github.com/St-Patricks-GAC-Lisburn/st-pats-website/actions/runs/47521568511)): no data changes, success. Its push path gets its first real use when fixtures change (2027 season, about 10 March).
+- PRs #2 and #3 merged by Johny.
+
 ### Docs reorganised, test commands, roadmap, design, drafts (2026-12-05)
 
 Branch: `docs-tests-roadmap`.
@@ -395,7 +402,7 @@ Notes:
 ### Needs Johny
 
 - [x] PR #1 reviewed and merged (2026-12-05).
-- [ ] Create the fixtures bot's deploy key (steps in chat, 2026-12-05); then I switch on full protection of `main`.
+- [x] Fixtures bot deploy key created; `main` fully protected (2026-12-05).
 - [x] External links: Marsden URL corrected; O'Neills works in a browser (2026-12-05).
 - [ ] Later, for handover: consider a club-owned Netlify team and transfer the project into it.
 
