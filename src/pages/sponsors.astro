@@ -12,7 +12,7 @@ const sponsors = sponsorService.all();
       {sponsors.map((s) => (
         <li>
           <a href={s.url} target="_blank" rel="noopener">
-            <img src={s.logo} alt="" loading="lazy" />
+            <img src={s.logo} alt="" loading="lazy" width={s.record.width} height={s.record.height} />
             <span>{s.name}</span>
           </a>
         </li>

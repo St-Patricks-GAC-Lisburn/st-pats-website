@@ -18,7 +18,7 @@ const pageUrl = new URL(story.url, Astro.site).toString();
 const share = encodeURIComponent(pageUrl);
 const text = encodeURIComponent(story.title);
 ---
-<BaseLayout title={story.title} description={story.data.summary}>
+<BaseLayout title={story.title} description={story.data.summary} image={`/og/news/${story.slug}.png`} ogType="article">
   <PageHead title={story.title}>
     <p class="byline">{story.typeLabel}, <time datetime={story.date.toISOString().slice(0, 10)}>{story.displayDate}</time>, by {story.data.author}</p>
   </PageHead>

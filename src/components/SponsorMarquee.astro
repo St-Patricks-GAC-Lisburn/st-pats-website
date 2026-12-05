@@ -18,7 +18,7 @@ const duration = `${Math.max(30, sponsors.length * 5)}s`;
       {[...sponsors, ...sponsors].map((s, i) => (
         <li aria-hidden={i >= sponsors.length ? 'true' : undefined}>
           <a href={s.url} target="_blank" rel="noopener" tabindex={i >= sponsors.length ? -1 : undefined}>
-            <img src={s.logo} alt={s.name} loading="lazy" height="72" />
+            <img src={s.logo} alt={s.name} loading="lazy" width={s.widthAt(72)} height="72" />
           </a>
         </li>
       ))}

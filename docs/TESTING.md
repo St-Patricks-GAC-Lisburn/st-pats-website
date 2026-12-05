@@ -35,7 +35,9 @@ Not tested: GoDaddy's checkout and Netlify Forms delivery (third-party services;
 | Committee | Vacant/TBC, open posts, no contact details | Page renders (pages + axe) | `/api/committee.json` shape, no emails |
 | News | Draft stories hidden, newest first | Story pages render | `/api/news.json` |
 | Every page | – | 200, one h1, title, no console errors, no sideways scroll, 404 page, internal links | `/api/index.json` lists every endpoint |
-| Search indexing | noindex on/off | – | – |
+| Search indexing | noindex on/off; sitemap and robots.txt | Sitemap covers every page; robots blocks nothing | – |
+| Share images | Renderer draws 1200×630 PNG; long headlines shrink | Story and default share images served | – |
+| Sponsors | Logo sizes match the files | Pages + axe | `/api/sponsors.json` |
 
 ## Commands
 
@@ -46,7 +48,7 @@ Not tested: GoDaddy's checkout and Netlify Forms delivery (third-party services;
 | `npm run test:all` | Both |
 | `npm run test:shop` / `test:fixtures` / `test:join` | One feature: its unit tests, then its e2e tests |
 | `npm run test:news` / `test:committee` | One feature's unit tests |
-| `npm run test:pages` / `test:a11y` / `test:api` | Every page / accessibility / API |
+| `npm run test:pages` / `test:a11y` / `test:api` / `test:seo` | Every page / accessibility / API |
 | `npx playwright test --project=mobile` | Phone size only |
 
 ## Unit and data tests (`npm test`)
@@ -62,12 +64,13 @@ Not tested: GoDaddy's checkout and Netlify Forms delivery (third-party services;
 - `journeys.spec.ts`: mobile menu, fixtures team filter and season switch, walkover display, previous-season links, family form (cap, validation, summary), form markup for Netlify, shop sections and product links.
 - `links.spec.ts`: every internal link resolves.
 - `api.spec.ts`: the JSON endpoints answer with JSON in the documented shape.
+- `seo.spec.ts`: the sitemap lists every page (except the thank-you page), robots.txt blocks nothing, news stories have their own share image and other pages the club card.
 - Locally, tests use your installed Chrome (no download). In CI, Playwright's Chromium is installed. On failure, CI keeps the HTML report as an artifact (`playwright-report`).
 
 **Updating the test data:** copy a newer `src/data/fixtures.json` or season file into `tests/e2e/data/`, run `npm run test:e2e`, and fix the expectations that changed on purpose. Keep the shop fixture covering every rule (site category, GoDaddy-only category, keyword match, "other", photo approved and not).
 
 ## Lighthouse
-`lighthouserc.json`: Home, Fixtures and the senior men's page, on mobile settings, built with the test data. First results (2026-12-04): performance 100 / 93 / 100, accessibility 100, best practices 100. SEO shows 66 only because the test site is deliberately `noindex`.
+`lighthouserc.json`: Home, Fixtures and the senior men's page, on mobile settings, built with the test data. Results (2026-12-05, after crest resizing, sponsor logo sizes and font preloading): performance, accessibility and best practices 100 on all three pages; layout shift 0. SEO shows 66 only because the test site is deliberately `noindex`.
 
 ## Adding tests
 - New logic → a unit test next to the others in `tests/`.
