@@ -29,14 +29,16 @@ export function el(type: string, style: Record<string, unknown>, children?: unkn
  * on a PC (never in the browser), with Barlow Condensed and Inter from Fontsource.
  */
 export class BrandKit {
-  readonly fonts: { name: string; data: Buffer; weight: 500 | 700; style: 'normal' }[];
+  readonly fonts: { name: string; data: Buffer; weight: 500 | 700 | 900; style: 'normal' | 'italic' }[];
   readonly crest: string;
 
   constructor(readonly root: string = process.cwd()) {
     const font = (pkg: string, file: string) => readFileSync(path.join(root, 'node_modules', '@fontsource', pkg, 'files', file));
     this.fonts = [
       { name: 'Barlow Condensed', data: font('barlow-condensed', 'barlow-condensed-latin-700-normal.woff'), weight: 700, style: 'normal' },
+      { name: 'Barlow Condensed', data: font('barlow-condensed', 'barlow-condensed-latin-900-italic.woff'), weight: 900, style: 'italic' },
       { name: 'Inter', data: font('inter', 'inter-latin-500-normal.woff'), weight: 500, style: 'normal' },
+      { name: 'Inter', data: font('inter', 'inter-latin-700-normal.woff'), weight: 700, style: 'normal' },
     ];
     this.crest = this.imageData('/images/crest-275.png');
   }
