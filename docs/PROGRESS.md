@@ -10,6 +10,18 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 - Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
 - **External links:** the Marsden Recovery sponsor link was out of date; it's now https://www.marsdenrecoveryspecialists.co.uk/ (Johny's correction, checked: 200). O'Neills returns 403 to automated checks but works in a browser (Johny confirmed), so it joins social media in the link checker's skip list.
 
+### C5 finished: sitemap, share images, image and font fixes (2026-12-05)
+
+Branch: `c5-sitemap-og-images`.
+
+- **Sitemap and robots.txt:** `/sitemap.xml` from a `Sitemap` service fed by the same services as the pages (static pages, every team, every past season, every published story with its date; the thank-you and 404 pages left out). `/robots.txt` allows everything and points to the sitemap. It deliberately has no "Disallow" while the site is noindex (blocked crawlers can't see noindex).
+- **Share images:** `ShareImageRenderer` (Satori + resvg, build time only) draws 1200×630 PNGs: navy, yellow sash, crest, Barlow Condensed headline that shrinks for long titles, no photos. `/og/news/<slug>.png` per story (headline + story type) and `/og/site.png` (club card) for other pages. `BaseLayout` now sets og:image (with size and alt), og:url, og:site_name, og:type (article for stories) and twitter:card summary_large_image.
+- **Crest:** 109 KB master kept; sized copies used on pages (header 6.7 KB, footer 11 KB, home 31 KB, favicon 3.5 KB; checked by eye, no visible loss).
+- **Sponsor logos:** real width/height recorded in `sponsors.json` and set on every logo (test checks they match the files).
+- **Layout shift on Fixtures (0.164):** caused by web fonts arriving late. The two above-the-fold fonts are now preloaded.
+- **Lighthouse (mobile, test data):** Home, Fixtures, Senior men: **performance 100, accessibility 100, best practices 100, layout shift 0** on all three (Fixtures was 93).
+- Tests: 75 unit (new: sitemap, share images, sponsor sizes), 163 e2e (new `seo.spec.ts`). `npm run test:seo`.
+
 ### main fully protected (2026-12-05)
 
 - Deploy keys were **disabled by the organisation's default policy**; Johny enabled them (org → Settings → Member privileges → Deploy keys) and added the **"Fixtures bot"** deploy key (read-write, this repo only) and the `SYNC_DEPLOY_KEY` secret. The key was generated on his PC; the public half was checked against GitHub's copy.

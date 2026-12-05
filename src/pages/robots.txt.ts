@@ -1,0 +1,5 @@
+import type { APIRoute } from 'astro';
+import { buildSitemap } from '../lib/sitemap';
+
+export const GET: APIRoute = async ({ site }) =>
+  new Response((await buildSitemap(site)).robots(), { headers: { 'content-type': 'text/plain; charset=utf-8' } });

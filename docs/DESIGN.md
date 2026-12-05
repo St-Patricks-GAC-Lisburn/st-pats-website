@@ -36,6 +36,12 @@ How the site looks, and where to change it. Agents: change tokens and components
 | `StoryCard` | News lists |
 | `TeamGroups` | Teams list |
 
+## Images
+- **Crest:** `public/images/crest.png` is the master. Sized copies are used on pages: `crest-104.png` (header), `crest-144.png` (footer), `crest-275.png` (home, share images, phone icon), `favicon-64.png` (browser tab). Remake them from the master if the crest changes.
+- **Share images** (1200×630) are drawn at build time by `ShareImageRenderer`: `/og/site.png` for most pages, `/og/news/<slug>.png` per story. No photos of people.
+- Give every `<img>` its `width` and `height` so the page doesn't jump while it loads (sponsor logos: `width`/`height` in `sponsors.json`).
+- The two fonts used at the top of every page (Inter 400, Barlow Condensed 700) are preloaded in `BaseLayout`.
+
 ## Changing the look
 1. Colours, fonts, sizes: edit the tokens in `global.css`. Keep the contrast notes true (check with `npm run test:a11y`).
 2. A component's look: edit its `<style>` block (scoped to that component).

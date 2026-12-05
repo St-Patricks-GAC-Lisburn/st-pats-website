@@ -4,15 +4,28 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SponsorMarquee from '../components/SponsorMarquee.astro';
 import { clubInfo, searchIndexing } from '../lib/services';
+// The two fonts used at the top of every page, fetched straight away so text doesn't jump when they arrive.
+import interRegular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import barlowBold from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
 
 interface Props {
   title?: string;
   description?: string;
   /** Hide the sponsor strip on pages where it would be noise (forms, thank-you pages). */
   showSponsors?: boolean;
+  /** Share image path (1200x630), e.g. /og/news/<slug>.png. Defaults to the club card. */
+  image?: string;
+  /** "article" for news stories. */
+  ogType?: 'website' | 'article';
 }
 
-const { title, description = `${clubInfo.heroLine}. Fixtures, teams, news and membership for ${clubInfo.fullName}.`, showSponsors = true } = Astro.props;
+const {
+  title,
+  description = `${clubInfo.heroLine}. Fixtures, teams, news and membership for ${clubInfo.fullName}.`,
+  showSponsors = true,
+  image = '/og/site.png',
+  ogType = 'website',
+} = Astro.props;
 const fullTitle = title ? `${title} | St Pats Lisburn GAC` : `${clubInfo.name} | St Pats Lisburn`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -21,17 +34,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={interRegular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={barlowBold} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#063450" />
     {searchIndexing.metaRobots && <meta name="robots" content={searchIndexing.metaRobots} />}
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" href="/images/crest.png" />
-    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/images/favicon-64.png" />
+    <link rel="apple-touch-icon" href="/images/crest-275.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="St Pats Lisburn GAC" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL('/images/crest.png', Astro.site)} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? clubInfo.fullName} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

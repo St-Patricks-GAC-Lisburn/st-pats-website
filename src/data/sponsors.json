@@ -1,12 +1,12 @@
 [
-  { "name": "Draynes Farm", "url": "https://www.draynesfarm.co.uk/", "logo": "/sponsors/draynes-farm.jpg" },
-  { "name": "One Stop Mortgage Shop", "url": "http://www.onestopmortgageshop.co.uk/", "logo": "/sponsors/one-stop-mortgage-shop.png" },
-  { "name": "Marsden Recovery Specialists", "url": "https://www.marsdenrecoveryspecialists.co.uk/", "logo": "/sponsors/marsden-recovery.jpg" },
-  { "name": "Team Air Power", "url": "http://teamairpower.co.uk/", "logo": "/sponsors/team-airpower.jpg" },
-  { "name": "Lagan Valley Steels", "url": "http://www.lvsteels.net/", "logo": "/sponsors/lv-steels.jpg" },
-  { "name": "MFC Sports", "url": "https://www.mfc-sports.com/", "logo": "/sponsors/mfc-sports.jpg" },
-  { "name": "CIP Insurance Brokers", "url": "https://cipinsurance.co.uk/", "logo": "/sponsors/cip-insurance.png" },
-  { "name": "Bann Hire & Sales", "url": "https://bannhire.co.uk/", "logo": "/sponsors/bann-hire.jpg" },
-  { "name": "Stoneyford Engineering", "url": "https://www.facebook.com/Stoneyford-Engineering-1424503367763671/", "logo": "/sponsors/stoneyford-engineering.jpg" },
-  { "name": "PJ Brogan Optometrists", "url": "https://www.pjbrogan.com/", "logo": "/sponsors/pj-brogan.jpg" }
+  { "name": "Draynes Farm", "url": "https://www.draynesfarm.co.uk/", "logo": "/sponsors/draynes-farm.jpg", "width": 216, "height": 160 },
+  { "name": "One Stop Mortgage Shop", "url": "http://www.onestopmortgageshop.co.uk/", "logo": "/sponsors/one-stop-mortgage-shop.png", "width": 160, "height": 160 },
+  { "name": "Marsden Recovery Specialists", "url": "https://www.marsdenrecoveryspecialists.co.uk/", "logo": "/sponsors/marsden-recovery.jpg", "width": 813, "height": 160 },
+  { "name": "Team Air Power", "url": "http://teamairpower.co.uk/", "logo": "/sponsors/team-airpower.jpg", "width": 160, "height": 160 },
+  { "name": "Lagan Valley Steels", "url": "http://www.lvsteels.net/", "logo": "/sponsors/lv-steels.jpg", "width": 300, "height": 160 },
+  { "name": "MFC Sports", "url": "https://www.mfc-sports.com/", "logo": "/sponsors/mfc-sports.jpg", "width": 160, "height": 160 },
+  { "name": "CIP Insurance Brokers", "url": "https://cipinsurance.co.uk/", "logo": "/sponsors/cip-insurance.png", "width": 384, "height": 160 },
+  { "name": "Bann Hire & Sales", "url": "https://bannhire.co.uk/", "logo": "/sponsors/bann-hire.jpg", "width": 396, "height": 160 },
+  { "name": "Stoneyford Engineering", "url": "https://www.facebook.com/Stoneyford-Engineering-1424503367763671/", "logo": "/sponsors/stoneyford-engineering.jpg", "width": 627, "height": 160 },
+  { "name": "PJ Brogan Optometrists", "url": "https://www.pjbrogan.com/", "logo": "/sponsors/pj-brogan.jpg", "width": 919, "height": 160 }
 ]

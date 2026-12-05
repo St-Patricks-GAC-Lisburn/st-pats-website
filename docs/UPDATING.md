@@ -25,6 +25,7 @@ teams: [boys-u12-u14]
 The story goes here. Use **bold**, lists and [links](/teams/boys-u12-u14) as normal.
 ```
 
+- Each story gets its own share image automatically (the headline and crest on navy), used when the story is shared on Facebook, WhatsApp or X. Nothing to do.
 - `type` is one of: `match-report`, `club-news`, `fundraising`, `awards`, `history`, `notice`.
 - `teams` uses the team slugs listed in `src/data/teams.json` (leave as `[]` for club-wide stories).
 - Never delete or overwrite an old story. The archive is meant to be permanent.
@@ -116,10 +117,10 @@ Edit `src/data/committee.json` after each AGM or change of officer. For a post n
 Put the logo in `public/sponsors/` (PNG or JPG, about 160px tall) and add the sponsor to `src/data/sponsors.json`:
 
 ```json
-{ "name": "Business name", "url": "https://their-site.co.uk", "logo": "/sponsors/their-logo.png" }
+{ "name": "Business name", "url": "https://their-site.co.uk", "logo": "/sponsors/their-logo.png", "width": 300, "height": 160 }
 ```
 
-The scrolling sponsor banner and the sponsors page update automatically.
+`width` and `height` are the logo file's size in pixels (right-click the file → Properties → Details). `npm test` checks they match the file. The scrolling sponsor banner and the sponsors page update automatically.
 
 ## Membership fees
 

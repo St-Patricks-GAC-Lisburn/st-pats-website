@@ -13,7 +13,6 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 - Product pages on the site (photos, sizes, description), with GoDaddy only for payment.
 - Accountant's report: check GoDaddy's Product Sales Report (Reports) gives sales by product by month; document it, or script it (C2).
 - Social graphics generator: weekly fixtures, results, fixture changes, volunteers wanted (C3/C4).
-- Sitemap, share images for news stories, Lighthouse polish (image sizes, one layout shift on Fixtures).
 - Installable app (PWA): home-screen icon, offline fixtures. Preferred over reviving the old Expo app.
 - News: more types and team tagging like a sports news site; `draft: true` hides a story.
 
