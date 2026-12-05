@@ -203,7 +203,7 @@ While the new site runs on the test domain (stpatsgac.com) it tells Google not t
 
 ## For developers and AI agents
 
-- Read `README.md` for the architecture: model classes in `src/domain`, data sources in `src/providers`, logic in `src/services`, wiring in `src/lib/services.ts`.
+- Read `../README.md` for the architecture: model classes in `src/domain`, data sources in `src/providers`, logic in `src/services`, wiring in `src/lib/services.ts`.
 - Keep to that structure: new behaviour goes into a class in `domain/` or `services/`, not into page templates.
 - Add or update tests in `tests/` for any logic change, and run `npm test` and `npm run build` before committing.
 - Content must be factual: don't invent results, names, prices or quotes.

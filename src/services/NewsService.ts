@@ -5,12 +5,14 @@ export interface StoryYear {
   stories: Story[];
 }
 
-/** The news archive. Newest first; nothing is ever overwritten. */
+/** The news archive. Newest first; nothing is ever overwritten. Draft (hidden) stories are left out. */
 export class NewsService {
   private readonly stories: Story[];
 
   constructor(data: StoryData[]) {
-    this.stories = data.map((d) => new Story(d)).sort((a, b) => b.date.getTime() - a.date.getTime());
+    this.stories = data
+      .filter((d) => !d.draft)
+      .map((d) => new Story(d)).sort((a, b) => b.date.getTime() - a.date.getTime());
   }
 
   all(): Story[] {

@@ -5,7 +5,7 @@ import PageHead from '../../components/PageHead.astro';
 import { getNewsService, teamService } from '../../lib/services';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('news');
+  const entries = (await getCollection('news')).filter((e) => !e.data.draft);
   return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 

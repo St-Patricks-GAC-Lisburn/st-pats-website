@@ -10,6 +10,17 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 - Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
 - **External links:** the Marsden Recovery sponsor link was out of date; it's now https://www.marsdenrecoveryspecialists.co.uk/ (Johny's correction, checked: 200). O'Neills returns 403 to automated checks but works in a browser (Johny confirmed), so it joins social media in the link checker's skip list.
 
+### Docs reorganised, test commands, roadmap, design, drafts (2026-12-05)
+
+Branch: `docs-tests-roadmap`.
+
+- **Form emails:** a Netlify notification now emails **every form submission** (contact, volunteer, family membership) to communications.lisburnstpatricks.antrim@gaa.ie (created with the Netlify CLI on Johny's go-ahead). Before this, submissions only appeared in Netlify's Forms list. Netlify may send a confirmation email to that inbox first.
+- **Docs:** `UPDATING.md` moved to `docs/`; new `docs/README.md` index, `docs/DESIGN.md` (tokens, components, how to change the look), `docs/ROADMAP.md` (launch steps, next, later, including Johny's "website membership" idea alongside Foireann). Top-level files stay where tools expect them (README, AGENTS, CLAUDE, CONTRIBUTING).
+- **README:** stack table (Astro + TypeScript, Netlify, GitHub, county sites, GoDaddy Commerce API, Vitest/Playwright/axe/Lighthouse; not Next.js), a Mermaid architecture diagram, and a short Testing section. **TESTING.md:** test levels and types, a feature-by-feature matrix (unit / e2e / API), commands.
+- **Targeted test commands:** `test:unit`, `test:e2e`, `test:all`, `test:shop`, `test:fixtures`, `test:join`, `test:news`, `test:committee`, `test:pages`, `test:a11y`, `test:api`. CI is unchanged.
+- **News drafts:** `draft: true` in a story's front matter hides it from lists, its page and the API without deleting it (`NewsService` and the story page; unit test).
+- **Deploy key for the fixtures bot:** my attempt to create it was blocked by the safety checks (creating an access key is for Johny to do). `sync-fixtures.yml` now checks out with `secrets.SYNC_DEPLOY_KEY` when it exists (falls back to the normal token until then). Johny's steps are in the chat; after that, the ruleset gets "pull request required" and the two required checks, with the deploy key exempt.
+
 ## C5 quality: tests, CI and contributor docs (2026-12-04)
 
 Branch: `ci-and-tests` (the first pull request on the club repo). Johny (an SDET) chose: required checks for unit, e2e and accessibility; Lighthouse and external links warn only; no visual regression; PRs with protected `main`; fixed test data.
@@ -384,7 +395,7 @@ Notes:
 ### Needs Johny
 
 - [x] PR #1 reviewed and merged (2026-12-05).
-- [ ] Approve creating a deploy key for the fixtures bot, so `main` can require pull requests and green checks (see "Protecting main").
+- [ ] Create the fixtures bot's deploy key (steps in chat, 2026-12-05); then I switch on full protection of `main`.
 - [x] External links: Marsden URL corrected; O'Neills works in a browser (2026-12-05).
 - [ ] Later, for handover: consider a club-owned Netlify team and transfer the project into it.
 
@@ -392,7 +403,7 @@ Notes:
 - [x] Shop: Netlify build hook "shop check" (branch main) created via the Netlify CLI, and GitHub secrets `NETLIFY_BUILD_HOOK` + `GODADDY_PAT` set with `gh` (values piped, never printed), on Johny's go-ahead, 2026-12-04. Test run [47345473875](https://github.com/digiborg91/st-patricks-website/actions/runs/47345473875) succeeded → Netlify deploy "Shop check: manual run" ready.
 - [x] NETLIFY_BUILD_HOOK for the daily shop refresh (superseded by the hourly check above).
 
-- [ ] Family form: in Netlify (Forms → Form notifications) send `family-membership` submissions to communications.lisburnstpatricks.antrim@gaa.ie, and click the confirmation link Netlify emails to that inbox.
+- [x] Form emails: all form submissions go to the comms address (2026-12-05). Click Netlify's confirmation email in that inbox if one arrives.
 - [ ] Family form: confirm the privacy note wording on the Join page.
 - [ ] Idea logged: member login. Recommendation: start with a Brevo newsletter signup (no login, no data stored by us); revisit logins with a concrete use case alongside the club-platform comparison.
 

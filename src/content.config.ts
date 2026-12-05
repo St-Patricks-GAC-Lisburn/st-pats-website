@@ -13,6 +13,8 @@ const news = defineCollection({
     summary: z.string(),
     type: z.enum(['match-report', 'club-news', 'fundraising', 'awards', 'history', 'notice']),
     teams: z.array(z.string()).default([]),
+    /** true hides the story from the site (lists, its page, the API) without deleting it. */
+    draft: z.boolean().default(false),
   }),
 });
 

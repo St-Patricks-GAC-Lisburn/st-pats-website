@@ -15,7 +15,17 @@
     "season:archive": "tsx scripts/archive-season.ts",
     "season:backfill": "tsx scripts/backfill-season.ts",
     "test:e2e": "playwright test",
-    "links:external": "tsx scripts/check-external-links.ts"
+    "links:external": "tsx scripts/check-external-links.ts",
+    "test:unit": "vitest run",
+    "test:all": "npm run test:unit && npm run test:e2e",
+    "test:a11y": "playwright test tests/e2e/a11y.spec.ts",
+    "test:api": "playwright test tests/e2e/api.spec.ts",
+    "test:pages": "playwright test tests/e2e/pages.spec.ts tests/e2e/links.spec.ts",
+    "test:shop": "vitest run shop && playwright test -g shop",
+    "test:fixtures": "vitest run fixture parser seasons competition && playwright test -g fixtures",
+    "test:join": "vitest run membership && playwright test -g \"family membership\"",
+    "test:committee": "vitest run committee",
+    "test:news": "vitest run news"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",
