@@ -63,7 +63,10 @@
     },
     {
       "name": "Moneyglass Gaels",
-      "logo": null
+      "logo": null,
+      "clubs": [
+        "Naomh Eargnait, Muine Glás"
+      ]
     },
     {
       "name": "Na Piarsaigh",
