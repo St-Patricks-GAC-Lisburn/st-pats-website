@@ -3,7 +3,12 @@
 Thanks for helping with the club website. Content-only changes (news, fixtures, committee, shop settings) are described step by step in `UPDATING.md`. This page covers how changes get from your computer to the live site.
 
 ## How a change goes live
-1. **Branch:** `git switch -c short-description` (never commit straight to `main`; it's protected).
+1. **Branch from an up-to-date `main`, every time:**
+   ```bash
+   git switch main && git pull
+   git switch -c short-description
+   ```
+   Never commit straight to `main`, and never reuse a branch after it's merged: GitHub deletes merged branches automatically, so the next change always starts from a fresh cut of `main`.
 2. **Make the change**, then run the checks locally:
    ```bash
    npx astro check      # types

@@ -15,7 +15,7 @@ This is the website for Naomh Pádraig GAC (St Patrick's GAC), Lisburn. A volunt
 - **Safeguarding:** no photos of players. Coach and committee names only, never phone numbers or emails. GoDaddy product photos only show when approved (the "Website photo OK" category).
 - **Mobile first:** check every change at 390px as well as desktop. No sideways scrolling; tap targets of at least 44px.
 - **Secrets:** `GODADDY_PAT` lives in `.env` (git-ignored), Netlify and GitHub secrets. Never print, log or commit it.
-- **Work on a branch and open a pull request.** `main` is protected; merging into `main` deploys the live site through Netlify.
+- **Work on a new branch cut from an up-to-date `main`** (`git switch main && git pull && git switch -c <name>`) and open a pull request. Never reuse a merged branch; they're deleted automatically on merge. Merging into `main` deploys the live site through Netlify.
 - **Before you push:** `npx astro check`, `npm test` and `npm run test:e2e` must pass. Update `docs/PROGRESS.md` (and `UPDATING.md` / `README.md` if behaviour changed).
 
 ## Useful commands
