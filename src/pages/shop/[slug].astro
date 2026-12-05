@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { shopService } from '../../lib/services';
+
+/** A page for every product on sale in the GoDaddy store: details here, payment on GoDaddy. */
+export async function getStaticPaths() {
+  const products = await shopService.products();
+  return products.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const product = (await shopService.productBySlug(Astro.params.slug!))!;
+const description = product.description;
+---
+<BaseLayout title={product.name} description={product.summary(155) || `${product.name}, ${product.priceLabel}, from the St Pats club shop.`}>
+  <PageHead title={product.name}>
+    <p class="price">{product.priceLabel}</p>
+  </PageHead>
+
+  <div class="wrap product">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/">Shop</a></nav>
+
+    <div class:list={['product__body', product.imageUrl && 'product__body--image']}>
+      {product.imageUrl && <img class="product__image" src={product.imageUrl} alt={product.name} width="480" height="480" loading="eager" />}
+
+      <div class="product__details">
+        {description && <p class="product__description">{description}</p>}
+
+        <a class="btn btn--yellow buy" href={product.url}>{product.buyLabel}</a>
+        <p class="muted small">{product.options.length ? 'You choose and pay' : 'You pay'} securely on the club's online store.</p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .product {
+    padding-block: 1.25rem 3.5rem;
+    max-width: 960px;
+  }
+
+  .price {
+    margin: 0.4rem 0 0;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  .crumbs {
+    margin-bottom: 1.25rem;
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .product__body {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 760px) {
+    .product__body--image {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: start;
+    }
+  }
+
+  .product__image {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-m);
+    background: var(--mist);
+  }
+
+  .product__description {
+    margin-top: 0;
+    white-space: pre-line;
+  }
+
+  .buy {
+    margin-top: 0.5rem;
+  }
+
+  .small {
+    font-size: var(--step--1);
+  }
+</style>

@@ -23,7 +23,8 @@ function group(over: Partial<SkuGroupNode> & { prices?: number[]; categories?: s
     description: 'Fun &amp; football <b>for all</b>', priceRange: { min: Math.min(...prices), max: Math.max(...prices) },
     lists: { edges: cats.map((label) => ({ node: { name: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), label } })) },
     mediaObjects: { edges: [{ node: { url: 'https://img1.wsimg.com/camp.jpg', type: 'IMAGE', position: 0 } }] },
-    skus: { edges: prices.map((p) => ({ node: { prices: { edges: [{ node: { value: { value: p, currencyCode: 'GBP' } } }] } } })) },
+    attributes: { edges: [] },
+    skus: { edges: prices.map((p) => ({ node: { status: 'ACTIVE', attributeValues: { edges: [] }, prices: { edges: [{ node: { value: { value: p, currencyCode: 'GBP' } } }] } } })) },
     ...rest,
   };
 }
@@ -34,8 +35,8 @@ function apiResponse(nodes: SkuGroupNode[], hasNextPage = false, endCursor: stri
 
 function record(over: Partial<ProductRecord>): ProductRecord {
   return {
-    id: 'p', name: 'Thing', description: '', minPricePence: 1000, maxPricePence: 1000, currency: 'GBP',
-    categoryId: '', storeCategories: [], url: `${storeUrl}/ols/products/thing`, imageUrl: null, ...over,
+    id: 'p', slug: 'thing', name: 'Thing', description: '', minPricePence: 1000, maxPricePence: 1000, currency: 'GBP',
+    categoryId: '', storeCategories: [], url: `${storeUrl}/ols/products/thing`, imageUrl: null, options: [], ...over,
   };
 }
 
@@ -257,5 +258,60 @@ describe('ShopSnapshot', () => {
     expect(diff.filter((l) => l.startsWith('-'))).toHaveLength(2);
     expect(diff.some((l) => l.includes('Easter Camp'))).toBe(true);
     expect(diff.some((l) => l.startsWith('- ') && l.includes('Old Raffle'))).toBe(true);
+  });
+});
+
+describe('product options and pages', () => {
+  /** A product with sizes, shaped like the live API (Dry Robe: kids' sizes cheaper than adults'). */
+  const robe: SkuGroupNode = {
+    ...group({ id: 'robe', name: 'dry-robe', label: 'Dry Robe', prices: [3300, 4200] }),
+    attributes: { edges: [{ node: { label: 'Size', position: 0, values: { edges: [
+      { node: { label: 'L-XL', position: 2 } },
+      { node: { label: '5-9', position: 0 } },
+      { node: { label: 'S-M', position: 1 } },
+      { node: { label: '2XL', position: 3 } },
+    ] } } }] },
+    skus: { edges: [
+      ['5-9', 3300, 'ACTIVE'], ['S-M', 4200, 'ACTIVE'], ['L-XL', 4200, 'ACTIVE'], ['2XL', 4200, 'DRAFT'],
+    ].map(([size, price, status]) => ({ node: {
+      status: status as string,
+      attributeValues: { edges: [{ node: { label: size as string, attribute: { label: 'Size' } } }] },
+      prices: { edges: [{ node: { value: { value: price as number, currencyCode: 'GBP' } } }] },
+    } })) },
+  };
+
+  it('reads options in store order with each choice’s price, leaving out choices nobody can buy', () => {
+    expect(GoDaddyCommerceShopProvider.options(robe)).toEqual([{ name: 'Size', values: [
+      { label: '5-9', minPricePence: 3300, maxPricePence: 3300 },
+      { label: 'S-M', minPricePence: 4200, maxPricePence: 4200 },
+      { label: 'L-XL', minPricePence: 4200, maxPricePence: 4200 },
+    ] }]);
+  });
+
+  it('has its own page, and hides a description that only repeats the name', () => {
+    const same = new Product(record({ minPricePence: 3420, maxPricePence: 3420 }));
+    expect(same.pageUrl).toBe('/shop/thing/');
+    expect(new Product(record({ name: 'G4MO Jersey', description: 'G4MO jersey' })).description).toBe('');
+  });
+
+  it('says on the button that the size is chosen on the GoDaddy store', () => {
+    const robeOptions = [{ name: 'Size', values: [{ label: '5-9', minPricePence: 3300, maxPricePence: 3300 }] }];
+    expect(new Product(record({ options: robeOptions })).buyLabel).toBe('Choose your size and buy');
+    expect(new Product(record({})).buyLabel).toBe('Buy on the club shop');
+  });
+
+  it('finds a product by its GoDaddy name for its page', async () => {
+    const provider: ShopProvider = { name: 'fake', live: true, categories: async () => [], products: async () => [record({ slug: 'dry-robe', name: 'Dry Robe' })] };
+    const service = new ShopService(provider, new ShopCategoriser(shop.rules), storeUrl, '');
+    expect((await service.productBySlug('dry-robe'))?.name).toBe('Dry Robe');
+    expect(await service.productBySlug('nope')).toBeUndefined();
+  });
+
+  it('the hourly check notices a new option or description, but not new sizes (chosen on GoDaddy)', () => {
+    const product = (options: string[], description = '') => ({ id: 'r', name: 'Dry Robe', priceLabel: '£42.00', url: 'u', imageUrl: null, description, options: options.map((name) => ({ name })) });
+    const snap = (p: ReturnType<typeof product>) => ShopSnapshot.fromApi({ source: 'godaddy-commerce', sections: [{ id: 'gear', name: 'Club gear', products: [p] }] });
+    expect(snap(product(['Size'])).diff(snap(product(['Size'])))).toEqual([]);
+    expect(snap(product(['Size', 'Colour'])).diff(snap(product(['Size'])))).toHaveLength(2);
+    expect(snap(product(['Size'], 'New text')).diff(snap(product(['Size'])))).toHaveLength(2);
   });
 });

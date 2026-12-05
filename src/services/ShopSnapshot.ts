@@ -1,12 +1,30 @@
 import type { ShopSection } from './ShopService';
 
+/** A product as it appears in /api/shop.json (Product.toJSON). */
+interface SnapshotProduct {
+  id: string;
+  name: string;
+  priceLabel: string;
+  url: string;
+  imageUrl: string | null;
+  description?: string;
+  options?: { name: string }[];
+}
+
+/** One line per product: everything its list entry and its page show. */
+function productLine(sectionId: string, p: SnapshotProduct): string {
+  // Option names change the buy button (e.g. "Choose your size and buy"); the sizes themselves are chosen on GoDaddy.
+  const options = (p.options ?? []).map((o) => o.name).join('; ');
+  return `product ${sectionId} ${p.id} ${p.name} ${p.priceLabel} ${p.url} ${p.imageUrl ?? '-'} [${options}] ${p.description ?? ''}`;
+}
+
 /** The parts of /api/shop.json that the check compares. */
 export interface ShopApiJson {
   source: string;
   sections: {
     id: string;
     name: string;
-    products: { id: string; name: string; priceLabel: string; url: string; imageUrl: string | null }[];
+    products: SnapshotProduct[];
   }[];
 }
 
@@ -26,7 +44,7 @@ export class ShopSnapshot {
       source,
       sections.flatMap((s) => [
         `section ${s.category.id} ${s.category.name}`,
-        ...s.products.map((p) => `product ${s.category.id} ${p.id} ${p.name} ${p.priceLabel} ${p.url} ${p.imageUrl ?? '-'}`),
+        ...s.products.map((p) => productLine(s.category.id, p.toJSON())),
       ]),
     );
   }
@@ -37,7 +55,7 @@ export class ShopSnapshot {
       json.source,
       json.sections.flatMap((s) => [
         `section ${s.id} ${s.name}`,
-        ...s.products.map((p) => `product ${s.id} ${p.id} ${p.name} ${p.priceLabel} ${p.url} ${p.imageUrl ?? '-'}`),
+        ...s.products.map((p) => productLine(s.id, p)),
       ]),
     );
   }

@@ -30,7 +30,18 @@ export interface SkuGroupNode {
   /** The store's categories ("lists" in the API): name is a slug, label is what volunteers see. */
   lists: { edges: { node: { name: string; label: string } }[] };
   mediaObjects: { edges: { node: { url: string; type: string; position: number | null } }[] };
-  skus: { edges: { node: { prices: { edges: { node: { value: { value: number; currencyCode: string } } }[] } } }[] };
+  /** The choices a buyer makes, e.g. Size with values Size 8, Size 10… (store order in `position`). */
+  attributes: { edges: { node: { label: string; position: number | null; values: { edges: { node: { label: string; position: number | null } }[] } } }[] };
+  /** One SKU per combination of choices, with its price. */
+  skus: {
+    edges: {
+      node: {
+        status: string;
+        attributeValues: { edges: { node: { label: string; attribute: { label: string } } }[] };
+        prices: { edges: { node: { value: { value: number; currencyCode: string } } }[] };
+      };
+    }[];
+  };
 }
 
 const SKU_GROUPS_QUERY = `
@@ -41,7 +52,8 @@ const SKU_GROUPS_QUERY = `
         priceRange { min max }
         lists { edges { node { name label } } }
         mediaObjects { edges { node { url type position } } }
-        skus { edges { node { prices { edges { node { value { value currencyCode } } } } } } }
+        attributes { edges { node { label position values { edges { node { label position } } } } } }
+        skus { edges { node { status attributeValues { edges { node { label attribute { label } } } } prices { edges { node { value { value currencyCode } } } } } } }
       } }
       pageInfo { hasNextPage endCursor }
     }
