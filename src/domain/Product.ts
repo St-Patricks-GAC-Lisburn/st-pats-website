@@ -89,28 +89,15 @@ export class Product {
   }
 
   /**
-   * Text for the buy button. GoDaddy can't open a product with a choice already made (its page
-   * address doesn't carry the size), so the choice happens there and the button says so.
+   * Text for the buy button. Sizes and other choices are made on the GoDaddy store when buying
+   * (GoDaddy can't open a product with a choice already made), so the button says so.
    */
   get buyLabel(): string {
     if (!this.record.options.length) return 'Buy on the club shop';
     return `Choose your ${this.record.options.map((o) => o.name.toLowerCase()).join(' and ')} and buy`;
   }
 
-  /** "8, 10, 12" or, when choices cost different amounts, "5-9 (£33.00), S-M (£42.00)". */
-  optionSummary(option: ProductOption): string {
-    return option.values.map((v) => {
-      const price = this.optionPriceLabel(v);
-      return price ? `${v.label} (${price})` : v.label;
-    }).join(', ');
-  }
 
-  /** Price for one option choice, only when choices cost different amounts ("£33.00"), else null. */
-  optionPriceLabel(value: ProductOptionValue): string | null {
-    if (this.record.maxPricePence === this.record.minPricePence) return null;
-    const min = this.format(value.minPricePence);
-    return value.maxPricePence > value.minPricePence ? `From ${min}` : min;
-  }
 
   get categoryId(): string {
     return this.record.categoryId;

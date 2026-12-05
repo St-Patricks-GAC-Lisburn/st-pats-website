@@ -8,12 +8,13 @@ interface SnapshotProduct {
   url: string;
   imageUrl: string | null;
   description?: string;
-  options?: { name: string; values: { label: string; minPricePence: number }[] }[];
+  options?: { name: string }[];
 }
 
 /** One line per product: everything its list entry and its page show. */
 function productLine(sectionId: string, p: SnapshotProduct): string {
-  const options = (p.options ?? []).map((o) => `${o.name}: ${o.values.map((v) => `${v.label}=${v.minPricePence}`).join('/')}`).join('; ');
+  // Option names change the buy button (e.g. "Choose your size and buy"); the sizes themselves are chosen on GoDaddy.
+  const options = (p.options ?? []).map((o) => o.name).join('; ');
   return `product ${sectionId} ${p.id} ${p.name} ${p.priceLabel} ${p.url} ${p.imageUrl ?? '-'} [${options}] ${p.description ?? ''}`;
 }
 

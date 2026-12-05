@@ -20,6 +20,7 @@ Branch: `product-pages` (built on top of `c5-sitemap-og-images`).
 - The hourly shop check now also compares descriptions and options, so a new size or description change triggers a rebuild.
 - Live: `/shop/g4mo-jersey/` shows Size 8–18, £34.20, Buy → GoDaddy.
 - **Can our page pre-select the size on GoDaddy? No.** Checked on the live store (read-only, nothing added to a cart): choosing a size on the GoDaddy product page doesn't change its address, and sizes are stored under internal IDs; GoDaddy documents no link that opens a product with a size chosen. So sizes are shown as plain text ("Size: 8, 10, 12…", not buttons, so nothing looks clickable that isn't), and the button says **"Choose your size and buy"** (`Product.buyLabel`, `optionSummary`). Johny noticed the boxes looked selectable.
+- **Then removed the size list** (Johny: the size is chosen on GoDaddy when buying). The page shows name, price, description, photo (if approved) and "Choose your size and buy". Options are still read from GoDaddy for that button; the hourly check compares option names only, so a new size doesn't trigger a rebuild.
 - Tests: 79 unit (options mapping, per-choice price, slug lookup, change check on options, repeated descriptions), 187 e2e (product pages get the page, axe and link checks; journeys: list → product page → Buy link, price per choice).
 
 ### C5 finished: sitemap, share images, image and font fixes (2026-12-05)

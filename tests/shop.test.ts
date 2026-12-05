@@ -288,20 +288,15 @@ describe('product options and pages', () => {
     ] }]);
   });
 
-  it('shows a price per choice only when choices cost different amounts', () => {
-    const p = new Product(record({ minPricePence: 3300, maxPricePence: 4200 }));
-    expect(p.optionPriceLabel({ label: '5-9', minPricePence: 3300, maxPricePence: 3300 })).toBe('£33.00');
+  it('has its own page, and hides a description that only repeats the name', () => {
     const same = new Product(record({ minPricePence: 3420, maxPricePence: 3420 }));
-    expect(same.optionPriceLabel({ label: 'Small', minPricePence: 3420, maxPricePence: 3420 })).toBeNull();
     expect(same.pageUrl).toBe('/shop/thing/');
     expect(new Product(record({ name: 'G4MO Jersey', description: 'G4MO jersey' })).description).toBe('');
   });
 
-  it('says on the button that the choice is made on the GoDaddy store, and lists choices as text', () => {
-    const robeOptions = [{ name: 'Size', values: [{ label: '5-9', minPricePence: 3300, maxPricePence: 3300 }, { label: 'S-M', minPricePence: 4200, maxPricePence: 4200 }] }];
-    const robe = new Product(record({ minPricePence: 3300, maxPricePence: 4200, options: robeOptions }));
-    expect(robe.buyLabel).toBe('Choose your size and buy');
-    expect(robe.optionSummary(robeOptions[0])).toBe('5-9 (£33.00), S-M (£42.00)');
+  it('says on the button that the size is chosen on the GoDaddy store', () => {
+    const robeOptions = [{ name: 'Size', values: [{ label: '5-9', minPricePence: 3300, maxPricePence: 3300 }] }];
+    expect(new Product(record({ options: robeOptions })).buyLabel).toBe('Choose your size and buy');
     expect(new Product(record({})).buyLabel).toBe('Buy on the club shop');
   });
 
@@ -312,10 +307,11 @@ describe('product options and pages', () => {
     expect(await service.productBySlug('nope')).toBeUndefined();
   });
 
-  it('the hourly check notices a changed option', () => {
-    const product = (sizes: string[]) => ({ id: 'r', name: 'Dry Robe', priceLabel: '£42.00', url: 'u', imageUrl: null, description: '', options: [{ name: 'Size', values: sizes.map((label) => ({ label, minPricePence: 4200 })) }] });
-    const live = ShopSnapshot.fromApi({ source: 'godaddy-commerce', sections: [{ id: 'gear', name: 'Club gear', products: [product(['S-M', 'L-XL'])] }] });
-    const now = ShopSnapshot.fromApi({ source: 'godaddy-commerce', sections: [{ id: 'gear', name: 'Club gear', products: [product(['S-M', 'L-XL', '2XL'])] }] });
-    expect(now.diff(live)).toHaveLength(2);
+  it('the hourly check notices a new option or description, but not new sizes (chosen on GoDaddy)', () => {
+    const product = (options: string[], description = '') => ({ id: 'r', name: 'Dry Robe', priceLabel: '£42.00', url: 'u', imageUrl: null, description, options: options.map((name) => ({ name })) });
+    const snap = (p: ReturnType<typeof product>) => ShopSnapshot.fromApi({ source: 'godaddy-commerce', sections: [{ id: 'gear', name: 'Club gear', products: [p] }] });
+    expect(snap(product(['Size'])).diff(snap(product(['Size'])))).toEqual([]);
+    expect(snap(product(['Size', 'Colour'])).diff(snap(product(['Size'])))).toHaveLength(2);
+    expect(snap(product(['Size'], 'New text')).diff(snap(product(['Size'])))).toHaveLength(2);
   });
 });
