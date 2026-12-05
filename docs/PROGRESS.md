@@ -10,6 +10,16 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 - Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
 - **External links:** the Marsden Recovery sponsor link was out of date; it's now https://www.marsdenrecoveryspecialists.co.uk/ (Johny's correction, checked: 200). O'Neills returns 403 to automated checks but works in a browser (Johny confirmed), so it joins social media in the link checker's skip list.
 
+### Club policies page (2026-12-05)
+
+Branch: `club-policies-page`.
+
+- The 9 files from naomh-padraig.com/club-policies (hosted on GoDaddy's file servers, so they'd vanish with the GoDaddy plan) are now in `public/documents/`: 6 PDFs, 3 Word files, about 6.9 MB. Copied as they are, on Johny's go-ahead; newer versions to come from the committee.
+- **Checked before publishing:** no filled-in forms; the only contact details are official ones (the club's secretary and children's officer role addresses, the GAA, the Access NI and data-protection helplines). No personal numbers.
+- `src/data/documents.json` (groups: Club policies; Access NI vetting, with the old page's note that applications go through Foireann since 16 April 2024), plus the 2 external links (GAA safeguarding policy, Access NI guidance). Dates only where the document states one (May 2018, December 2020, 2019 edition, August 2019).
+- `ClubDocument` (type label, size text) and `DocumentService` (sizes read from `public/` at build; `missingFiles()`). New page **/club/policies/**; the Club page and footer link to it instead of the old site. In the sitemap and e2e page list.
+- Tests: 83 unit (every listed file exists; type and size labels). Answered without action: the Christmas advent site and the coaches' review hub (another member's Netlify sites) stay separate for now; GoDaddy `/m/` sign-ins are shop customer accounts that stay with GoDaddy (passwords can't be migrated).
+
 ### Product pages (2026-12-05)
 
 Branch: `product-pages` (built on top of `c5-sitemap-og-images`).

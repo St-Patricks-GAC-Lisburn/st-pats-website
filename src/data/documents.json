@@ -1,0 +1,27 @@
+{
+  "asOf": "2026-12-05",
+  "groups": [
+    {
+      "title": "Club policies",
+      "documents": [
+        { "title": "GAA Child Safeguarding Policy", "url": "https://www.gaa.ie/the-gaa/child-safeguarding-and-protection/child-safeguarding-policy", "note": "The GAA's mandatory policy for clubs working with underage players." },
+        { "title": "Positive Behaviour and Anti-Bullying Policy", "file": "/documents/positive-behaviour-and-anti-bullying-policy.pdf", "dated": "May 2018" },
+        { "title": "Anti-Bullying poster", "file": "/documents/anti-bullying-poster.pdf" },
+        { "title": "Smoke and Vape Free Policy", "file": "/documents/smoke-and-vape-free-policy.pdf", "dated": "December 2020" },
+        { "title": "GAA Social Media Guidelines", "file": "/documents/gaa-social-media-guidelines-2019.pdf", "dated": "2019 edition" },
+        { "title": "Website: individual privacy rights", "file": "/documents/website-individual-privacy-rights.pdf" },
+        { "title": "Complaints and Disciplinary Policy", "file": "/documents/disciplinary-policy.docx" },
+        { "title": "First Club and County Transfers", "file": "/documents/first-club-transfers.docx" },
+        { "title": "Kirkwoods Playing Fields car parking procedures", "file": "/documents/kirkwoods-car-parking-procedures.docx" }
+      ]
+    },
+    {
+      "title": "Access NI vetting",
+      "intro": "Since 16 April 2024, Access NI vetting applications are made through the Foireann membership system. The club no longer accepts them on paper or by email.",
+      "documents": [
+        { "title": "How to submit an Access NI vetting application (for yourself or a child)", "url": "https://gmssupport.zendesk.com/hc/en-gb/articles/13495597607068-Submitting-an-Access-NI-vetting-application-for-yourself-or-on-behalf-of-a-child" },
+        { "title": "Access NI cover letter and forms", "file": "/documents/access-ni-cover-form.pdf", "dated": "August 2019" }
+      ]
+    }
+  ]
+}

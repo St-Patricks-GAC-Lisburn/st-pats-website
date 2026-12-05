@@ -6,7 +6,7 @@ export interface SitemapEntry {
 }
 
 /** Pages search engines should index. Thank-you and error pages are left out. */
-export const STATIC_PAGES = ['/', '/teams/', '/fixtures/', '/news/', '/join/', '/shop/', '/club/', '/club/committee/', '/sponsors/', '/contact/', '/volunteer/'];
+export const STATIC_PAGES = ['/', '/teams/', '/fixtures/', '/news/', '/join/', '/shop/', '/club/', '/club/committee/', '/club/policies/', '/sponsors/', '/contact/', '/volunteer/'];
 
 /** Builds sitemap.xml and robots.txt for the site address in astro.config.mjs. */
 export class Sitemap {

@@ -13,6 +13,9 @@ import overrides from '../data/fixture-overrides.json';
 import membership from '../data/membership.json';
 import site from '../data/site.json';
 import committee from '../data/committee.json';
+import documents from '../data/documents.json';
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
 import type { TeamRecord } from '../domain/Team';
 import type { MembershipConfig } from '../domain/Membership';
 import type { StoryData } from '../domain/Story';
@@ -22,6 +25,8 @@ import { SeasonArchive } from '../services/SeasonArchive';
 import type { FixtureOverrides } from '../services/FixtureOverrideApplier';
 import { SponsorService } from '../services/SponsorService';
 import { CommitteeService } from '../services/CommitteeService';
+import { DocumentService } from '../services/DocumentService';
+import type { DocumentsRecord } from '../domain/ClubDocument';
 import type { CommitteeRecord } from '../domain/Committee';
 import { NewsService } from '../services/NewsService';
 import { MembershipService } from '../services/MembershipService';
@@ -70,6 +75,12 @@ export const seasonArchive = new SeasonArchive(
 export const sponsorService = new SponsorService(sponsors);
 
 export const committeeService = new CommitteeService(committee as CommitteeRecord);
+
+/** Club policies and forms; file sizes are read from public/ when the site is built. */
+export const documentService = new DocumentService(documents as DocumentsRecord, (file) => {
+  const full = path.join(process.cwd(), 'public', file);
+  return existsSync(full) ? statSync(full).size : null;
+});
 
 export const membershipService = new MembershipService(membership as MembershipConfig);
 
