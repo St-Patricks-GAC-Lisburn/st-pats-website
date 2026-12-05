@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping with the club website. Content-only changes (news, fixtures, committee, shop settings) are described step by step in `UPDATING.md`. This page covers how changes get from your computer to the live site.
+Thanks for helping with the club website. Content-only changes (news, fixtures, committee, shop settings) are described step by step in `docs/UPDATING.md`. This page covers how changes get from your computer to the live site.
 
 ## How a change goes live
 1. **Branch from an up-to-date `main`, every time:**

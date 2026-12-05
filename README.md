@@ -1,96 +1,126 @@
 # St Pats Lisburn GAC website
 
-The club website for Naomh Pádraig GAC, Lisburn. It is built with [Astro](https://astro.build) and TypeScript and runs as a static site, so it's fast, cheap to host and works well on phones.
+The club website for Naomh Pádraig GAC, Lisburn: teams, fixtures and results (2013 onwards), news, shop, membership and the committee. Test site: https://stpatsgac.netlify.app
 
-- **Changing content** (teams, training times, news, sponsors, fixture changes): see **[UPDATING.md](UPDATING.md)**.
-- **How the code is organised**: see [Architecture](#architecture) below.
-- **Contributing** (branches, pull requests, checks): see [CONTRIBUTING.md](CONTRIBUTING.md); tests: [docs/TESTING.md](docs/TESTING.md); AI agents: [AGENTS.md](AGENTS.md).
+- **Changing content:** [docs/UPDATING.md](docs/UPDATING.md)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) · **AI agents:** [AGENTS.md](AGENTS.md) · **All docs:** [docs/](docs/README.md)
 
-## Run it on your computer
+## Stack
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+| Part | Choice | Why |
+| --- | --- | --- |
+| Site | [Astro](https://astro.build) 7 + TypeScript | Builds plain, fast HTML pages; very little JavaScript sent to phones. Can add server code later (login, payments) |
+| Hosting | Netlify (free) | Builds on every merge to `main`, a preview for every pull request, Netlify Forms for the contact, volunteer and family forms |
+| Code | GitHub, organisation [St-Patricks-GAC-Lisburn](https://github.com/St-Patricks-GAC-Lisburn) | Pull requests, CI, scheduled jobs (GitHub Actions) |
+| Fixtures | antrim.gaa.ie and antrimlgfa.ie | Synced every 4 hours by a GitHub Action |
+| Shop | GoDaddy (store, checkout, Stripe, reports) via the GoDaddy Commerce API, read-only | Products appear on the site; buying happens on GoDaddy |
+| Tests | Vitest (unit, data), Playwright + axe-core (end-to-end, accessibility), Lighthouse CI | See [Testing](#testing) |
+| Fonts | Barlow Condensed, Inter (self-hosted via Fontsource) | No third-party font requests |
+
+Not used: Next.js, React, a database, or a server. Astro was picked in the original planning ([brief](docs/CLAUDE_CODE_BRIEF.md)); it suits a site that is mostly content changing a few times a day, which a static build serves fastest and for free.
+
+## Run it
+
+Node.js 22 or newer.
 
 ```bash
-npm install          # first time only
-npm run dev          # start the site at http://localhost:4321
+npm install
+npm run dev            # http://localhost:4321
 ```
-
-Other commands:
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Builds the finished site into `dist/` |
-| `npm run preview` | Serves the built site locally to check it |
-| `npm test` | Runs the unit and data tests (Vitest) |
-| `npm run test:e2e` | End-to-end and accessibility tests at 390px and 1366px (Playwright, frozen test data) |
-| `npm run links:external` | Checks links to other websites in `dist/` (warning only) |
-| `npm run sync:fixtures` | Pulls the latest fixtures, results and tables from antrim.gaa.ie |
-| `npm run sync:fixtures -- --offline tests/fixtures-html` | Same, from saved pages (no internet needed) |
-| `npm run season:backfill -- 2024` | Builds a past season from the county sites into `src/data/seasons/2024.json` (`--dry-run` to preview) |
-| `npm run season:archive` | Copies the live season to `src/data/seasons/` (the sync does this itself when a new season starts) |
-| `npm run shop:check` | Compares the GoDaddy store with the live /shop and rebuilds Netlify if they differ |
-| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px into `docs/screenshots/`, and a check for sideways scrolling (dev server must be running) |
+| `npm run build` / `npm run preview` | Build into `dist/` / serve the build |
+| `npm run sync:fixtures` | Fetch fixtures, results and tables from the county sites |
+| `npm run season:backfill -- 2024 --dry-run` | Preview rebuilding a past season from the county sites |
+| `npm run season:archive` | Archive the live season (the sync does this when a new season starts) |
+| `npm run shop:check` | Compare GoDaddy with the live /shop; rebuild Netlify if they differ |
+| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px (dev server running) |
+| `npm run links:external` | Check links to other websites (warning only) |
 
 ## Architecture
 
-The code is object-oriented, with three layers. Pages never read data files directly; they ask a service.
+```mermaid
+flowchart LR
+  subgraph Sources
+    county[antrim.gaa.ie<br/>antrimlgfa.ie]
+    godaddy[GoDaddy store<br/>Commerce API]
+    content[src/data/*.json<br/>src/content/news/*.md]
+  end
+  subgraph GitHub
+    sync[Sync fixtures<br/>every 4 h]
+    shopcheck[Shop check<br/>hourly]
+    ci[CI on pull requests]
+    repo[(main)]
+  end
+  subgraph Build["Astro build (Netlify)"]
+    providers[providers/] --> services[services/] --> pages[pages/ + api/*.json]
+    domain[domain/] -.-> services
+  end
+  county --> sync --> repo
+  content --> repo
+  repo --> Build
+  godaddy --> providers
+  godaddy --> shopcheck -- build hook --> Build
+  ci --> repo
+  pages --> site[stpatsgac.netlify.app]
+  site -- buy --> godaddy
+```
+
+Object-oriented, in layers. Pages never read data files directly; they ask a service (wired in `src/lib/services.ts`).
 
 ```
 src/
-  domain/      Model classes: Team, Fixture, GaaScore, LeagueTable, Story, Sponsor,
-               ClubName, FamilyMembershipCalculator, Product, SearchIndexing
-  providers/   Where data comes from: CountySiteFixtureProvider (antrim.gaa.ie / antrimlgfa.ie),
-               CountyFixturePageParser, GoDaddyCommerceClient + GoDaddyCommerceShopProvider
-               (live products, read-only), LinkOutShopProvider, FallbackShopProvider
-  services/    Business logic: FixtureService, FixtureOverrideApplier, FixtureChangeDetector,
-               FixturesFileBuilder, TeamService, NewsService, SponsorService, MembershipService,
-               ShopService, ShopCategoriser
-  lib/
-    services.ts  The service container: wires data files to services (the one place to change wiring)
-  data/        JSON content: club, teams, sponsors, competitions, fixtures, overrides, membership, shop
-  content/news Markdown news stories (one file per story, kept forever)
-  pages/       Website pages
-  pages/api/   JSON API endpoints (see below)
-  components/  Reusable page parts (header, footer, sponsor banner, fixture row, league table…)
-scripts/
-  sync-fixtures.ts  Fetches county fixtures and writes src/data/fixtures.json
-tests/         Unit tests (vitest) and saved county pages used as test data
+  domain/      Model classes: Fixture, GaaScore, LeagueTable, Team, Story, Product, Committee, Membership …
+  providers/   Where data comes from: county fixture pages (parser), GoDaddy Commerce API, fallbacks
+  services/    Logic: fixtures, seasons, news, shop sections, membership, committee …
+  lib/         services.ts and shop.ts: wiring
+  data/        JSON content; seasons/ holds past seasons
+  content/news Markdown news stories
+  pages/       Pages; pages/api/ the JSON endpoints
+  components/  Header, footer, fixture row, league table …
+scripts/       Fixture sync, season back-fill and archive, shop check, link check, screenshots
+tests/         Unit and data tests; tests/e2e/ Playwright tests and their frozen test data
 ```
 
 ### API endpoints
 
-The site publishes its data as JSON so other tools (social media automation, an AI reply assistant, a fixtures graphic generator) can use it. The full list is at `/api/index.json`.
+Data for other tools (social graphics, agents). Full list at `/api/index.json`.
 
 | Endpoint | Data |
 | --- | --- |
-| `/api/teams.json` | All teams, grouped |
-| `/api/teams/{slug}.json` | One team with fixtures, results, tables and stories |
-| `/api/fixtures.json` | All fixtures and results this season |
-| `/api/fixtures/upcoming.json` | Upcoming fixtures (for the Monday fixtures post) |
-| `/api/results.json` | Results, newest first |
-| `/api/tables.json` | League tables |
+| `/api/teams.json`, `/api/teams/{slug}.json` | Teams; one team with fixtures, results, tables and stories |
+| `/api/fixtures.json`, `/api/fixtures/upcoming.json`, `/api/results.json`, `/api/tables.json` | This season |
 | `/api/news.json` | News archive |
-| `/api/sponsors.json` | Sponsors |
-| `/api/membership.json` | Membership categories and family pricing rules |
-| `/api/shop.json` | Shop categories and the products on sale in each |
-| `/api/club.json` | Club details |
+| `/api/shop.json` | Shop sections and products on sale |
+| `/api/committee.json` | Committee posts (names only) |
+| `/api/sponsors.json`, `/api/membership.json`, `/api/club.json` | Sponsors, membership rules, club details |
 
 ### Fixtures pipeline
+1. `src/data/competitions.json` lists the club's competitions and which team page each belongs to.
+2. `npm run sync:fixtures` (every 4 hours on GitHub) writes `src/data/fixtures.json`; club overrides in `fixture-overrides.json` win.
+3. When a new season starts, the sync archives the old one to `src/data/seasons/<year>.json` (pages at `/fixtures/<year>/`).
+4. Fixture changes open a GitHub issue.
 
-1. `src/data/competitions.json` lists each county competition the club is in and which team page it belongs to.
-2. `npm run sync:fixtures` fetches each competition from the county site and writes `src/data/fixtures.json`.
-3. When the season in `competitions.json` moves on, the sync first archives last season to `src/data/seasons/<year>.json`; past seasons are served at `/fixtures/<year>/` via `SeasonArchive`.
-4. `src/data/fixture-overrides.json` holds the club's own changes (moved or cancelled games, blitzes). It always wins over county data.
-5. On GitHub, `.github/workflows/sync-fixtures.yml` runs the sync every 4 hours, commits any changes (Netlify then rebuilds) and opens an issue listing moved or new fixtures.
+### Shop
+With `GODADDY_PAT` set, the build reads products from GoDaddy and shows those on sale; without it, or if GoDaddy fails, `/shop` falls back to category links. The token is build-time only. Setup: [docs/UPDATING.md](docs/UPDATING.md), "Shop and lotto".
 
 ### Forms
+Contact, volunteer and family membership use Netlify Forms; submissions are emailed to the club's communications address and listed in Netlify.
 
-The contact, volunteer and family membership forms use [Netlify Forms](https://docs.netlify.com/forms/setup/): submissions appear in the Netlify dashboard and can be emailed to the club. They only send once the site is on Netlify; locally they go straight to the thank-you page.
+## Testing
 
-## Shop (GoDaddy Commerce API)
+| Level | What | Tool | Runs |
+| --- | --- | --- | --- |
+| Unit | Domain and services: scores, walkovers, discounts, shop rules, seasons, GoDaddy client | Vitest | `npm run test:unit` |
+| Data / contract | County page parser on saved pages; every league table vs our results | Vitest | `npm run test:unit` |
+| End-to-end | Every page at 390px and 1366px; user journeys | Playwright | `npm run test:e2e` |
+| Accessibility | axe (WCAG 2.1 AA) on every page | Playwright + axe-core | `npm run test:a11y` |
+| API | JSON endpoints: status, type, shape | Playwright | `npm run test:api` |
+| Performance | Home, Fixtures, a team page | Lighthouse CI | CI, warning only |
 
-With `GODADDY_PAT` set (`.env` locally, Netlify environment variables in production), the build reads the store's products from GoDaddy's Commerce API and shows the ones on sale on `/shop`, linking to each product's GoDaddy page for checkout. Without it, or if the API fails, the build still succeeds and `/shop` shows category links instead. The token is used only at build time and never reaches the browser. Setup and yearly renewal: see UPDATING.md, "Shop and lotto". `.github/workflows/rebuild-site.yml` rebuilds the site daily so store changes appear.
+Run a slice locally: `npm run test:shop`, `test:fixtures`, `test:join`, `test:news`, `test:committee`, `test:pages`; everything: `npm run test:all`. CI runs unit and end-to-end on every pull request; both must pass to merge. Details: [docs/TESTING.md](docs/TESTING.md).
 
 ## Deploying
 
-The code lives at https://github.com/St-Patricks-GAC-Lisburn/st-pats-website. Changes go in through pull requests: CI must pass, then merging into `main` deploys to Netlify (`netlify.toml` holds the build settings). Every pull request also gets a Netlify deploy preview. The test site runs on stpatsgac.com while the live naomh-padraig.com stays on GoDaddy until the committee approves the switch.
+Code: https://github.com/St-Patricks-GAC-Lisburn/st-pats-website. Merging a pull request into `main` deploys to Netlify (`netlify.toml`). The live naomh-padraig.com stays on GoDaddy until the committee approves the switch.

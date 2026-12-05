@@ -22,7 +22,12 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      # The fixtures bot pushes with its own deploy key (secret SYNC_DEPLOY_KEY), which the
+      # "Protect main" ruleset allows to commit straight to main. Without the secret, checkout
+      # falls back to the normal token (fine while main doesn't require pull requests).
       - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.SYNC_DEPLOY_KEY }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22

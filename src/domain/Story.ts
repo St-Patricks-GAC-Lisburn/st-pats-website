@@ -8,6 +8,8 @@ export interface StoryData {
   summary: string;
   type: StoryType;
   teams: string[];
+  /** Hidden from the site when true (kept in the repo). */
+  draft?: boolean;
 }
 
 const TYPE_LABELS: Record<StoryType, string> = {
