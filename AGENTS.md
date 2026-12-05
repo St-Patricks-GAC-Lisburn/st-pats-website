@@ -27,4 +27,4 @@ This is the website for Naomh Pádraig GAC (St Patrick's GAC), Lisburn. A volunt
 | `npm run sync:fixtures` | Fetch fixtures from the county sites |
 | `npm run season:backfill -- 2024 --dry-run` | Preview rebuilding a past season |
 | `npm run shop:check` | Compare the GoDaddy store with the live shop page |
-| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px |
+| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px (local only, git-ignored) |

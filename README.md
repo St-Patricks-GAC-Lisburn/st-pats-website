@@ -35,7 +35,7 @@ npm run dev            # http://localhost:4321
 | `npm run season:backfill -- 2024 --dry-run` | Preview rebuilding a past season from the county sites |
 | `npm run season:archive` | Archive the live season (the sync does this when a new season starts) |
 | `npm run shop:check` | Compare GoDaddy with the live /shop; rebuild Netlify if they differ |
-| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px (dev server running) |
+| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px into `docs/screenshots/` (dev server running; not committed) |
 | `npm run links:external` | Check links to other websites (warning only) |
 | `npm run crests` | Small web copies of opponents' crests (after adding a crest) |
 | `npm run graphics -- week` | Social media graphics: games this week, match-day posters (also `results`, `changes`, `volunteers`, `logos`) |

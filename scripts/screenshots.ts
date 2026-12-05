@@ -1,6 +1,7 @@
 /**
  * Takes full-page screenshots at phone (390px) and desktop (1366px) widths and
- * reports any page that scrolls sideways. Output goes to docs/screenshots/.
+ * reports any page that scrolls sideways. Output goes to docs/screenshots/ (git-ignored:
+ * for checking by eye; the e2e tests are what guard every page at both sizes).
  *
  *   npm run screenshots -- shop fixtures teams/senior-men   against the dev server (http://localhost:4321)
  *   npm run screenshots -- --base http://localhost:4322 shop
