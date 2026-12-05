@@ -29,6 +29,16 @@ Branch: `social-graphics`.
 - Match-day poster reworked with ideas from Canva game-day templates (layout only; no people, so no male figures on ladies' posters or vice versa): giant stacked "MATCH / DAY" with an outlined echo, team tag and competition beside it, a split slanted bar with both crests and a yellow VS disc, names under the bar, and a date | throw-in | venue strip. Halftone dots and vertical side text added to every graphic.
 - **Draynes Farm logo on every graphic** (agreement with the club as a major donor): first in the footer; then, at Johny's request, the yellow footer was removed and every graphic ends with a line under the main info: "Supported by" + the logo on a white card, and the site address in yellow (stories keep the bottom 230px clear of Instagram's reply bar), driven by `"onGraphics": true` in sponsors.json (`SponsorService.onGraphics()`). Tests: 88 unit (new `tests/graphics.test.ts`), `npm run test:graphics`.
 
+### Club policies page (2026-12-05)
+
+Branch: `club-policies-page`.
+
+- The 9 files from naomh-padraig.com/club-policies (hosted on GoDaddy's file servers, so they'd vanish with the GoDaddy plan) are now in `public/documents/`: 6 PDFs, 3 Word files, about 6.9 MB. Copied as they are, on Johny's go-ahead; newer versions to come from the committee.
+- **Checked before publishing:** no filled-in forms; the only contact details are official ones (the club's secretary and children's officer role addresses, the GAA, the Access NI and data-protection helplines). No personal numbers.
+- `src/data/documents.json` (groups: Club policies; Access NI vetting, with the old page's note that applications go through Foireann since 16 April 2024), plus the 2 external links (GAA safeguarding policy, Access NI guidance). Dates only where the document states one (May 2018, December 2020, 2019 edition, August 2019).
+- `ClubDocument` (type label, size text) and `DocumentService` (sizes read from `public/` at build; `missingFiles()`). New page **/club/policies/**; the Club page and footer link to it instead of the old site. In the sitemap and e2e page list.
+- Tests: 83 unit (every listed file exists; type and size labels). Answered without action: the Christmas advent site and the coaches' review hub (another member's Netlify sites) stay separate for now; GoDaddy `/m/` sign-ins are shop customer accounts that stay with GoDaddy (passwords can't be migrated).
+
 ### Product pages (2026-12-05)
 
 Branch: `product-pages` (built on top of `c5-sitemap-og-images`).
