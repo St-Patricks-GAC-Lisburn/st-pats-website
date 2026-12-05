@@ -12,7 +12,7 @@ This is the website for Naomh Pádraig GAC (St Patrick's GAC), Lisburn. A volunt
 ## Rules
 - **Structure (object-oriented):** model classes in `src/domain`, data sources in `src/providers`, logic in `src/services`, wiring in `src/lib/services.ts` (and `src/lib/shop.ts`), JSON endpoints in `src/pages/api`. Pages only read data through the services. New logic goes in a class with unit tests, not in page templates.
 - **Facts:** never invent results, names, prices, dates or quotes. Unknown means "to be confirmed". Fixtures come from the county sites; the shop comes from GoDaddy; the committee comes from the club.
-- **Safeguarding:** no photos of players. Coach and committee names only, never phone numbers or emails. GoDaddy product photos only show when approved (the "Website photo OK" category).
+- **Safeguarding:** Player photos only with the PRO's approval for each use (they must already be on the club's Facebook, where parents have given permission); always ask the PRO (Johny) first, never add them on your own. Coach and committee names only, never phone numbers or emails. GoDaddy product photos only show when approved (the "Website photo OK" category).
 - **Mobile first:** check every change at 390px as well as desktop. No sideways scrolling; tap targets of at least 44px.
 - **Secrets:** `GODADDY_PAT` lives in `.env` (git-ignored), Netlify and GitHub secrets. Never print, log or commit it.
 - **Work on a new branch cut from an up-to-date `main`** (`git switch main && git pull && git switch -c <name>`) and open a pull request. Never reuse a merged branch; they're deleted automatically on merge. Merging into `main` deploys the live site through Netlify.

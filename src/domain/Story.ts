@@ -8,8 +8,13 @@ export interface StoryData {
   summary: string;
   type: StoryType;
   teams: string[];
-  /** Where the story first appeared, e.g. the club's Facebook post. */
+  /** Where the story first appeared, e.g. the club's Facebook post (a record; not shown). */
   source?: string;
+  /** Poster or picture under the summary (public/images/news/…-1080.webp). */
+  image?: string;
+  imageAlt?: string;
+  /** Link to the story's photos on Facebook. */
+  photos?: string;
   /** Hidden from the site when true (kept in the repo). */
   draft?: boolean;
 }

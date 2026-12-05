@@ -5,7 +5,8 @@ author: St Pats PRO
 summary: A fantastic evening celebrating the players, teams and achievements of another year, with awards for the senior ladies, G4MO, minor boys, senior reserves and senior men.
 type: awards
 teams: [senior-ladies, boys-u16-u18, senior-men]
-source: https://www.facebook.com/stpatricksgac
+source: https://www.facebook.com/stpatricksgac/posts/1793718779426181
+photos: https://www.facebook.com/stpatricksgac/posts/1793718779426181
 ---
 
 What a fantastic evening celebrating our players, teams and the achievements of another year at Naomh Pádraig CLG!
