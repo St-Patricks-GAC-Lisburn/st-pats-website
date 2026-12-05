@@ -4,6 +4,7 @@ The club website for Naomh Pádraig GAC, Lisburn. It is built with [Astro](https
 
 - **Changing content** (teams, training times, news, sponsors, fixture changes): see **[UPDATING.md](UPDATING.md)**.
 - **How the code is organised**: see [Architecture](#architecture) below.
+- **Contributing** (branches, pull requests, checks): see [CONTRIBUTING.md](CONTRIBUTING.md); tests: [docs/TESTING.md](docs/TESTING.md); AI agents: [AGENTS.md](AGENTS.md).
 
 ## Run it on your computer
 
@@ -20,7 +21,9 @@ Other commands:
 | --- | --- |
 | `npm run build` | Builds the finished site into `dist/` |
 | `npm run preview` | Serves the built site locally to check it |
-| `npm test` | Runs the unit tests |
+| `npm test` | Runs the unit and data tests (Vitest) |
+| `npm run test:e2e` | End-to-end and accessibility tests at 390px and 1366px (Playwright, frozen test data) |
+| `npm run links:external` | Checks links to other websites in `dist/` (warning only) |
 | `npm run sync:fixtures` | Pulls the latest fixtures, results and tables from antrim.gaa.ie |
 | `npm run sync:fixtures -- --offline tests/fixtures-html` | Same, from saved pages (no internet needed) |
 | `npm run season:backfill -- 2024` | Builds a past season from the county sites into `src/data/seasons/2024.json` (`--dry-run` to preview) |
@@ -90,4 +93,4 @@ With `GODADDY_PAT` set (`.env` locally, Netlify environment variables in product
 
 ## Deploying
 
-The site deploys to Netlify from GitHub (`netlify.toml` holds the settings). The test site runs on stpatsgac.com while the live naomh-padraig.com stays on GoDaddy until the committee approves the switch.
+The code lives at https://github.com/St-Patricks-GAC-Lisburn/st-pats-website. Changes go in through pull requests: CI must pass, then merging into `main` deploys to Netlify (`netlify.toml` holds the build settings). Every pull request also gets a Netlify deploy preview. The test site runs on stpatsgac.com while the live naomh-padraig.com stays on GoDaddy until the committee approves the switch.

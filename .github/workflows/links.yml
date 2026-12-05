@@ -1,0 +1,24 @@
+# Nightly check of links to other websites (old club site, county sites, GoDaddy, sponsors).
+# Warning only: broken links show as warnings and in the run summary, never as a failure.
+name: External links (warning only)
+
+on:
+  schedule:
+    - cron: '41 5 * * *'   # 05:41 UTC daily
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run links:external

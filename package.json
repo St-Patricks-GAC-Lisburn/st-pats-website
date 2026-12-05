@@ -13,7 +13,9 @@
     "screenshots": "tsx scripts/screenshots.ts",
     "shop:check": "tsx scripts/check-shop.ts",
     "season:archive": "tsx scripts/archive-season.ts",
-    "season:backfill": "tsx scripts/backfill-season.ts"
+    "season:backfill": "tsx scripts/backfill-season.ts",
+    "test:e2e": "playwright test",
+    "links:external": "tsx scripts/check-external-links.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "node-html-parser": "^9.0.7",

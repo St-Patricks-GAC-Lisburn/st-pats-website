@@ -9,6 +9,8 @@ import { LinkOutShopProvider, type ShopProvider } from '../providers/ShopProvide
 import { GoDaddyCommerceClient } from '../providers/GoDaddyCommerceClient';
 import { GoDaddyCommerceShopProvider } from '../providers/GoDaddyCommerceShopProvider';
 import { FallbackShopProvider } from '../providers/FallbackShopProvider';
+import { StaticShopProvider } from '../providers/StaticShopProvider';
+import type { ProductRecord } from '../domain/Product';
 import { ShopCategoriser, type CategoryRule } from '../services/ShopCategoriser';
 import { ShopService } from '../services/ShopService';
 
@@ -18,6 +20,8 @@ export interface ShopEnv {
   storeId?: string;
   /** Re-read the store after this long (the dev server); builds read it once. */
   maxAgeMs?: number;
+  /** Fixed products instead of GoDaddy (end-to-end tests). */
+  fixture?: ProductRecord[];
 }
 
 /**
@@ -28,7 +32,9 @@ export interface ShopEnv {
 export function createShopService(env: ShopEnv): ShopService {
   const linkOut = new LinkOutShopProvider(shop.categories, club.shop.storeUrl);
   let provider: ShopProvider = linkOut;
-  if (env.token) {
+  if (env.fixture) {
+    provider = new StaticShopProvider(shop.categories, club.shop.storeUrl, env.fixture);
+  } else if (env.token) {
     const live = new GoDaddyCommerceShopProvider({
       client: new GoDaddyCommerceClient({ token: env.token, storeId: env.storeId ?? club.shop.storeId }),
       categories: shop.categories,

@@ -5,3 +5,6 @@ dist/
 .DS_Store
 fixture-changes.txt
 .netlify/
+playwright-report/
+test-results/
+.lighthouseci/

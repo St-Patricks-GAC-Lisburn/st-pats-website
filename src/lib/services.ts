@@ -6,7 +6,9 @@ import { getCollection } from 'astro:content';
 import club from '../data/club.json';
 import teams from '../data/teams.json';
 import sponsors from '../data/sponsors.json';
-import fixtures from '../data/fixtures.json';
+import liveFixtures from '../data/fixtures.json';
+import e2eFixtures from '../../tests/e2e/data/fixtures.json';
+import e2eShop from '../../tests/e2e/data/shop.json';
 import overrides from '../data/fixture-overrides.json';
 import membership from '../data/membership.json';
 import site from '../data/site.json';
@@ -25,6 +27,16 @@ import { NewsService } from '../services/NewsService';
 import { MembershipService } from '../services/MembershipService';
 import { SearchIndexing } from '../domain/SearchIndexing';
 import { createShopService } from './shop';
+import type { ProductRecord } from '../domain/Product';
+
+/**
+ * E2E_DATA=1 builds the site from the frozen test data in tests/e2e/data, with the date
+ * fixed (E2E_NOW, default 15 June 2026) and a fixed shop, so the end-to-end tests always
+ * see the same pages. Normal builds never set it.
+ */
+const E2E = process.env.E2E_DATA === '1';
+const fixtures = E2E ? e2eFixtures : liveFixtures;
+const now = E2E ? () => new Date(process.env.E2E_NOW ?? '2026-06-15T12:00:00') : undefined;
 
 export type Club = typeof club;
 
@@ -39,11 +51,14 @@ export const fixtureService = new FixtureService(
   fixtures as FixturesFile,
   overrides as FixtureOverrides,
   club.countyListingName,
+  now,
 );
 
 /** Past seasons, frozen in src/data/seasons/<year>.json (written by the sync when a new season starts). */
 const pastSeasonFiles = Object.values(
-  import.meta.glob<FixturesFile>('../data/seasons/*.json', { eager: true, import: 'default' }),
+  E2E
+    ? import.meta.glob<FixturesFile>('../../tests/e2e/data/seasons/*.json', { eager: true, import: 'default' })
+    : import.meta.glob<FixturesFile>('../data/seasons/*.json', { eager: true, import: 'default' }),
 );
 
 /** The live season plus every archived one, for the season selector and "previous seasons" links. */
@@ -60,6 +75,7 @@ export const membershipService = new MembershipService(membership as MembershipC
 
 /** Shop: live GoDaddy products when GODADDY_PAT is set (.env locally, Netlify env in production). */
 export const shopService = createShopService({
+  fixture: E2E ? (e2eShop as ProductRecord[]) : undefined,
   token: import.meta.env.GODADDY_PAT ?? process.env.GODADDY_PAT,
   storeId: import.meta.env.GODADDY_STORE_ID ?? process.env.GODADDY_STORE_ID,
   maxAgeMs: import.meta.env.DEV ? 30_000 : undefined,

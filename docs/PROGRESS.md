@@ -4,6 +4,25 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ---
 
+## C5 quality: tests, CI and contributor docs (2026-12-04)
+
+Branch: `ci-and-tests` (the first pull request on the club repo). Johny (an SDET) chose: required checks for unit, e2e and accessibility; Lighthouse and external links warn only; no visual regression; PRs with protected `main`; fixed test data.
+
+- **CI** (`.github/workflows/ci.yml`, on every PR and push to `main`): **Type check and unit tests** (`astro check`, Vitest, production build) and **End-to-end and accessibility** (Playwright), both required; **Lighthouse (warning only)** with `continue-on-error`. Nightly **External links (warning only)** (`links.yml`).
+- **Frozen test data:** `E2E_DATA=1` builds from `tests/e2e/data/` (fixtures and the 2024/2025 seasons as at 2026-12-04, date fixed at 2026-06-15) with a made-up shop (`tests/e2e/data/shop.json`, via the new `StaticShopProvider`). Same pages on every run.
+- **Playwright** (`playwright.config.ts`, mobile 390×844 and desktop 1366×900): every page (200, one h1, title, no console errors, no sideways scroll, the 404 page), axe on every page, journeys (menu, fixtures filter and season switch, walkovers, previous seasons, family form cap and validation, form markup, shop sections and links, the home shop line), internal links, API shapes. **160 passed, 6 deliberately skipped** (size-specific).
+- **axe found real issues, now fixed:** the header logo link's label didn't contain its visible text (every page); scrollable league tables weren't reachable by keyboard (now a focusable, named region); low contrast on news story-type labels (3.47:1 → new `--sky-text` #2a73b0, 5.0:1) and the big year headings on News (1.35:1 → `--quiet-large` #7a90a6, 3.3:1).
+- **Lighthouse (mobile, test data):** Home 100 / Fixtures 93 / Senior men 100 for performance; 100 accessibility and best practices on all three. SEO 66 only because of `noindex`. Later improvements: unsized images, about 100 KB of image savings (sponsor logos), one layout shift on Fixtures.
+- **External links (first run, 28 links):** 2 warnings: the Marsden Recovery sponsor site didn't respond, and O'Neills (shop page) returns 403 to automated checks. **Johny to check both in a browser.**
+- **Docs for people and agents:** `AGENTS.md` (read by Codex and others), `CONTRIBUTING.md` (the PR flow), `docs/TESTING.md`, a PR template; `CLAUDE.md` and `README.md` point to them.
+
+### Protecting main: partly done, one decision for Johny
+
+- PR #1 on the club repo: all CI checks green on GitHub (Type check and unit tests: 68 passed; End-to-end and accessibility: 160 passed, 6 skipped; Lighthouse passed), plus a Netlify deploy preview (https://deploy-preview-1--stpatsgac.netlify.app). **Left open for Johny to review and merge.**
+- **Ruleset "Protect main" (active now):** no deleting `main`, no force pushes.
+- **Not yet active: "pull request required" and "required checks".** The fixtures sync (and the season archive) commits straight to `main` as the GitHub Actions bot. GitHub won't let the GitHub Actions app bypass a ruleset ("Actor GitHub Actions integration must be part of the ruleset source or owner organization"), so turning those rules on now would silently stop March's fixtures arriving.
+- **Proposed fix (needs Johny's OK, since it creates an access key):** a **deploy key** with write access to this repo only (rulesets accept `DeployKey` as a bypass actor). The private half is stored as the repo secret `SYNC_DEPLOY_KEY`; the sync workflow checks out and pushes with it. Then the ruleset gets: pull request required (0 approvals for now; raise when more people contribute), required checks "Type check and unit tests" and "End-to-end and accessibility", and bypass for the deploy key (always) and repository admins (only via a pull request).
+
 ## Repository moved to the club's GitHub organisation (2026-12-04)
 
 - The project now lives at **https://github.com/St-Patricks-GAC-Lisburn/st-pats-website** (public, organisation on GitHub's free plan; Johny is an owner). Johny chose this (option A) so `main` can be protected and PRs required, which GitHub only allows free on public repos (checked: the private repo returned "Upgrade to GitHub Pro or make this repository public").
@@ -357,6 +376,11 @@ Notes:
 - The brief says to merge to **`main`**, but the local repo's only branch was **`master`**. A1 was merged into `master`, which has since been renamed to `main` (see "Branch rename" above).
 
 ### Needs Johny
+
+- [ ] Review and merge the first pull request (tests, CI, docs) on the club repo.
+- [ ] Approve creating a deploy key for the fixtures bot, so `main` can require pull requests and green checks (see "Protecting main").
+- [ ] Check two external links in a browser: marsdenrecovery.com (sponsor; didn't respond) and the O'Neills team shop (403 to automated checks).
+- [ ] Later, for handover: consider a club-owned Netlify team and transfer the project into it.
 
 - [ ] Shop: in GoDaddy (Store → Categories) delete Club Holiday, Club Dinner Dance and Juvenile Awards; create Events, Draws, Camps, Golf Day, Club Gear, G4MO and Website photo OK; put G4MO Jersey in G4MO (and Website photo OK if he's happy its photo shows).
 - [x] Shop: Netlify build hook "shop check" (branch main) created via the Netlify CLI, and GitHub secrets `NETLIFY_BUILD_HOOK` + `GODADDY_PAT` set with `gh` (values piped, never printed), on Johny's go-ahead, 2026-12-04. Test run [47345473875](https://github.com/digiborg91/st-patricks-website/actions/runs/47345473875) succeeded → Netlify deploy "Shop check: manual run" ready.
