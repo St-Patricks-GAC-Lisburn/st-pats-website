@@ -10,11 +10,11 @@
   ],
   "safeguarding": {
     "team": [
-      { "role": "Children's Officer", "name": "Annie Doran", "email": "childrensofficer.lisburnstpatricks.antrim@gaa.ie" },
+      { "role": "Children's Officer", "name": "Roisin McGarry" },
       { "role": "Designated Liaison Person", "name": "Chris O'Neill", "email": "secretary.lisburnstpatricks.antrim@gaa.ie" },
-      { "role": "Safeguarding team", "name": "Roisin McGarry" },
       { "role": "Safeguarding team", "name": "Tony Ewing" }
     ],
+    "statementFile": "/documents/child-safeguarding-statement.pdf",
     "statement": "The club's Child Safeguarding Statement was agreed by the Club Executive Committee on 7 May 2025, after a risk assessment the same day, and is due for review by 7 May 2027. It follows the Gaelic Games Child Safeguarding Policy."
   },
   "cardiac": {
