@@ -27,7 +27,7 @@ Branch: `social-graphics`.
 - Checked by eye on June 2026 data (4 games that week; results; volunteers story).
 - Restyled the same day after Johny said the first version looked "done with MS Paint": Barlow Condensed 900 italic headlines, navy gradient lit from the centre, faint diagonal lines, a large faint crest watermark, yellow/sky/white stripes in two corners, slanted yellow tags, glowing crest discs, a two-tone slanted date/time banner, slanted score boxes.
 - Match-day poster reworked with ideas from Canva game-day templates (layout only; no people, so no male figures on ladies' posters or vice versa): giant stacked "MATCH / DAY" with an outlined echo, team tag and competition beside it, a split slanted bar with both crests and a yellow VS disc, names under the bar, and a date | throw-in | venue strip. Halftone dots and vertical side text added to every graphic.
-- **Draynes Farm logo on every graphic** (agreement with the club as a major donor): a white "Supported by" panel in the footer, driven by `"onGraphics": true` in sponsors.json (`SponsorService.onGraphics()`). Tests: 88 unit (new `tests/graphics.test.ts`), `npm run test:graphics`.
+- **Draynes Farm logo on every graphic** (agreement with the club as a major donor): first in the footer; then, at Johny's request, the yellow footer was removed and every graphic ends with a line under the main info: "Supported by" + the logo on a white card, and the site address in yellow (stories keep the bottom 230px clear of Instagram's reply bar), driven by `"onGraphics": true` in sponsors.json (`SponsorService.onGraphics()`). Tests: 88 unit (new `tests/graphics.test.ts`), `npm run test:graphics`.
 
 ### Product pages (2026-12-05)
 

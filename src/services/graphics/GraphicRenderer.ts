@@ -72,32 +72,34 @@ function backdrop(size: GraphicSize, ctx: TemplateContext, content: Node[], foot
     dots({ bottom: 40, left: -140, transform: 'rotate(45deg)' }),
     el('img', { position: 'absolute', right: -300, top: Math.round(height * 0.3), width: 940, height: 899, opacity: 0.06, transform: 'rotate(-14deg)' }, undefined, { src: ctx.kit.crest, width: 940, height: 899 }),
     stripes({ top: -430, right: -40, transform: 'rotate(38deg)' }),
-    stripes({ bottom: -520, left: -230, transform: 'rotate(38deg)' }),
     el('div', {
       position: 'absolute', left: width - 34 - height / 2, top: height / 2 - 16, width: height, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center',
       transform: 'rotate(90deg)', fontSize: 20, fontWeight: 700, letterSpacing: 10, textTransform: 'uppercase', color: 'rgba(201,216,230,0.35)',
     }, 'Naomh Pádraig · St Pats Lisburn GAC · Naomh Pádraig'),
-    el('div', { position: 'relative', display: 'flex', flexDirection: 'column', flex: 1, padding: story ? '120px 72px 48px' : '60px 72px 40px' }, content),
-    el('div', { position: 'relative', display: 'flex', height: 10, backgroundColor: COLOURS.sky }),
-    footerBar(ctx, footer ?? ctx.site),
+    // Stories keep clear of Instagram's reply bar at the bottom.
+    el('div', { position: 'relative', display: 'flex', flexDirection: 'column', flex: 1, padding: story ? '120px 72px 230px' : '60px 72px 52px' }, [
+      ...content,
+      bottomRow(ctx, footer ?? ctx.site),
+    ]),
   ]);
 }
 
-/** Yellow footer: the site address, with the sponsor's logo on a white panel when there is one. */
-function footerBar(ctx: TemplateContext, text: string): Node {
-  const bar = { position: 'relative', display: 'flex', alignItems: 'center', backgroundImage: 'linear-gradient(90deg, #ffd96e 0%, #ffcf51 50%, #ffb81c 100%)' };
-  const label = el('div', { ...heavy(ctx.sponsor && text.length > 20 ? 36 : 46), color: COLOURS.navy, letterSpacing: 3 }, text);
+/** Last line of every graphic: "Supported by" and the sponsor's logo (if any), and the site address. */
+function bottomRow(ctx: TemplateContext, text: string): Node {
   const sp = ctx.sponsor;
-  if (!sp) return el('div', { ...bar, justifyContent: 'center', height: 100 }, [label]);
-  const logoH = 128;
+  const label = el('div', { ...heavy(text.length > 20 ? 34 : 44), color: COLOURS.yellow, letterSpacing: 2, textShadow: '0 4px 0 rgba(0,0,0,0.35)' }, text);
+  if (!sp) return el('div', { display: 'flex', justifyContent: 'center', marginTop: 32 }, [label]);
+  const logoH = 96;
   const logoW = Math.round((sp.width / sp.height) * logoH);
-  return el('div', { ...bar, justifyContent: 'space-between', height: 136, paddingRight: 56 }, [
-    el('div', { display: 'flex', alignItems: 'center', height: '100%', padding: '0 44px 0 56px', marginLeft: -20, backgroundColor: COLOURS.white, transform: SKEW, boxShadow: '6px 0 0 rgba(6,52,80,0.25)' }, [
-      el('div', { display: 'flex', flexDirection: 'column', marginRight: 14, transform: 'skewX(12deg)' }, [
-        el('div', { fontSize: 16, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: COLOURS.navy }, 'Supported'),
-        el('div', { fontSize: 16, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: COLOURS.navy }, 'by'),
+  return el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 32, paddingTop: 26, borderTop: '2px solid rgba(255,255,255,0.15)' }, [
+    el('div', { display: 'flex', alignItems: 'center' }, [
+      el('div', { display: 'flex', flexDirection: 'column', marginRight: 18 }, [
+        el('div', { fontSize: 18, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: COLOURS.mist }, 'Supported'),
+        el('div', { fontSize: 18, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: COLOURS.mist }, 'by'),
       ]),
-      el('img', { width: logoW, height: logoH, transform: 'skewX(12deg)' }, undefined, { src: ctx.kit.imageData(sp.logo), width: logoW, height: logoH }),
+      el('div', { display: 'flex', padding: '4px 12px', borderRadius: 12, backgroundColor: COLOURS.white, boxShadow: '0 6px 0 rgba(0,0,0,0.3)' }, [
+        el('img', { width: logoW, height: logoH }, undefined, { src: ctx.kit.imageData(sp.logo), width: logoW, height: logoH }),
+      ]),
     ]),
     label,
   ]);
