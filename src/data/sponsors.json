@@ -1,5 +1,5 @@
 [
-  { "name": "Draynes Farm", "url": "https://www.draynesfarm.co.uk/", "logo": "/sponsors/draynes-farm.jpg", "width": 216, "height": 160 },
+  { "name": "Draynes Farm", "url": "https://www.draynesfarm.co.uk/", "logo": "/sponsors/draynes-farm.jpg", "width": 216, "height": 160, "onGraphics": true },
   { "name": "One Stop Mortgage Shop", "url": "http://www.onestopmortgageshop.co.uk/", "logo": "/sponsors/one-stop-mortgage-shop.png", "width": 160, "height": 160 },
   { "name": "Marsden Recovery Specialists", "url": "https://www.marsdenrecoveryspecialists.co.uk/", "logo": "/sponsors/marsden-recovery.jpg", "width": 813, "height": 160 },
   { "name": "Team Air Power", "url": "http://teamairpower.co.uk/", "logo": "/sponsors/team-airpower.jpg", "width": 160, "height": 160 },

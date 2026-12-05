@@ -16,6 +16,8 @@ export interface TemplateContext {
   logos: OpponentLogoLibrary;
   /** The site's address for the footer, e.g. "stpatsgac.com". */
   site: string;
+  /** A sponsor shown in every footer (logo path under public/ and its pixel size). */
+  sponsor?: { name: string; logo: string; width: number; height: number };
 }
 
 /** One kind of graphic: turns its data into a layout at a given size. */
@@ -77,9 +79,27 @@ function backdrop(size: GraphicSize, ctx: TemplateContext, content: Node[], foot
     }, 'Naomh Pádraig · St Pats Lisburn GAC · Naomh Pádraig'),
     el('div', { position: 'relative', display: 'flex', flexDirection: 'column', flex: 1, padding: story ? '120px 72px 48px' : '60px 72px 40px' }, content),
     el('div', { position: 'relative', display: 'flex', height: 10, backgroundColor: COLOURS.sky }),
-    el('div', { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', height: 100, backgroundImage: 'linear-gradient(90deg, #ffd96e 0%, #ffcf51 50%, #ffb81c 100%)' }, [
-      el('div', { ...heavy(46), color: COLOURS.navy, letterSpacing: 3 }, footer ?? ctx.site),
+    footerBar(ctx, footer ?? ctx.site),
+  ]);
+}
+
+/** Yellow footer: the site address, with the sponsor's logo on a white panel when there is one. */
+function footerBar(ctx: TemplateContext, text: string): Node {
+  const bar = { position: 'relative', display: 'flex', alignItems: 'center', backgroundImage: 'linear-gradient(90deg, #ffd96e 0%, #ffcf51 50%, #ffb81c 100%)' };
+  const label = el('div', { ...heavy(ctx.sponsor && text.length > 20 ? 36 : 46), color: COLOURS.navy, letterSpacing: 3 }, text);
+  const sp = ctx.sponsor;
+  if (!sp) return el('div', { ...bar, justifyContent: 'center', height: 100 }, [label]);
+  const logoH = 128;
+  const logoW = Math.round((sp.width / sp.height) * logoH);
+  return el('div', { ...bar, justifyContent: 'space-between', height: 136, paddingRight: 56 }, [
+    el('div', { display: 'flex', alignItems: 'center', height: '100%', padding: '0 44px 0 56px', marginLeft: -20, backgroundColor: COLOURS.white, transform: SKEW, boxShadow: '6px 0 0 rgba(6,52,80,0.25)' }, [
+      el('div', { display: 'flex', flexDirection: 'column', marginRight: 14, transform: 'skewX(12deg)' }, [
+        el('div', { fontSize: 16, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: COLOURS.navy }, 'Supported'),
+        el('div', { fontSize: 16, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: COLOURS.navy }, 'by'),
+      ]),
+      el('img', { width: logoW, height: logoH, transform: 'skewX(12deg)' }, undefined, { src: ctx.kit.imageData(sp.logo), width: logoW, height: logoH }),
     ]),
+    label,
   ]);
 }
 

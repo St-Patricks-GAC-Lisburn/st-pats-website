@@ -20,12 +20,14 @@ import fixtures from '../src/data/fixtures.json';
 import overrides from '../src/data/fixture-overrides.json';
 import volunteering from '../src/data/volunteering.json';
 import opponents from '../src/data/opponents.json';
+import sponsors from '../src/data/sponsors.json';
 import { ClubName } from '../src/domain/ClubName';
 import type { TeamRecord } from '../src/domain/Team';
 import { FixtureService, type FixturesFile } from '../src/services/FixtureService';
 import type { FixtureOverrides } from '../src/services/FixtureOverrideApplier';
 import type { DetectedChange } from '../src/services/FixtureChangeDetector';
 import { TeamService } from '../src/services/TeamService';
+import { SponsorService } from '../src/services/SponsorService';
 import { BrandKit } from '../src/services/graphics/BrandKit';
 import { OpponentLogoLibrary } from '../src/services/graphics/OpponentLogoLibrary';
 import { GAMES_PER_PAGE, GraphicsPlanner } from '../src/services/graphics/GraphicsPlanner';
@@ -52,7 +54,8 @@ async function main() {
   const planner = new GraphicsPlanner(fixtureService, (s) => teamService.nameFor(s), clubName);
   const logos = new OpponentLogoLibrary(opponents.clubs);
   const site = new URL(readFileSync(path.join(root, 'astro.config.mjs'), 'utf8').match(/site:\s*'([^']+)'/)![1]).host;
-  const renderer = new GraphicRenderer({ kit: new BrandKit(root), logos, site });
+  const sponsor = new SponsorService(sponsors).onGraphics()?.record;
+  const renderer = new GraphicRenderer({ kit: new BrandKit(root), logos, site, sponsor });
 
   let written = 0;
   const save = async <T>(folder: string, name: string, template: GraphicTemplate<T>, data: T) => {

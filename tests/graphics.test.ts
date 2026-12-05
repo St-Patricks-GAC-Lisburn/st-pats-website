@@ -106,6 +106,12 @@ describe('GraphicRenderer', () => {
   const game = { id: 'g', team: 'Senior Men', opponent: 'Naomh Séamas', home: true, competition: 'ACFL Division 2', date: '2026-06-17', time: '19:30', venue: 'Kirkwoods Park' };
   const pngSize = (png: Buffer) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
+  it('draws the sponsor in the footer when there is one', async () => {
+    const withSponsor = new GraphicRenderer({ kit: new BrandKit(), logos: new OpponentLogoLibrary([]), site: 'stpatsgac.com', sponsor: { name: 'Draynes Farm', logo: '/sponsors/draynes-farm.jpg', width: 216, height: 160 } });
+    const png = await withSponsor.render(new MatchDayTemplate(), game, 'feed');
+    expect(pngSize(png)).toEqual([SIZES.feed.width, SIZES.feed.height]);
+  });
+
   it('draws every graphic at feed and story size', async () => {
     const cases = [
       [new FixturesWeekTemplate(), { start: '2026-06-15', end: '2026-06-21', games: [game], page: 1, pages: 1 }],

@@ -8,6 +8,8 @@ export interface SponsorRecord {
   height: number;
   /** Optional tier for future use (e.g. main, pitchside). */
   tier?: string;
+  /** Shown on every social media graphic (an agreement with the sponsor). The first one flagged is used. */
+  onGraphics?: boolean;
 }
 
 export class Sponsor {
