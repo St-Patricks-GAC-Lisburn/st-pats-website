@@ -16,7 +16,7 @@ export interface SafeguardingContact {
 export interface WellbeingRecord {
   intro: string;
   values: string[];
-  safeguarding: { team: SafeguardingContact[]; statement: string };
+  safeguarding: { team: SafeguardingContact[]; statement: string; statementFile: string };
   cardiac: { paragraphs: string[]; form: { title: string; file: string } };
   firstAid: { steps: string[]; links: SupportLink[] };
   support: { title: string; links: SupportLink[] }[];

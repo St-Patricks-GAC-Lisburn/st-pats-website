@@ -7,12 +7,20 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 ## Next session: start here
 
 1. **Shop address before 28 Feb 2027 (Johny).** Every Buy link goes to the GoDaddy store at `naomh-padraig.com/club-online-shop/...`, which stops working there once naomh-padraig.com points at Netlify. Ask GoDaddy chat whether the store can stay on its own address (`stpatricksgac.com`, which redirects today, or `shop.naomh-padraig.com`); then change `shop.storeUrl` in `club.json`. The GoDaddy plan renews that day (£388.66).
-2. **Confirm with the committee:** the Children's Officer (the committee list says "tbc"; the old safeguarding page and the May 2025 statement say Annie Doran) and their email (the old page had `childrensofficer.stpatrickslisburn...`, the statement `childrensofficer.lisburnstpatricks...`; the site uses the statement's). Whether the safeguarding statement PDF can go on the site (it has a street address that may be someone's home).
+2. **Committee, next meeting:** the pitchside advertising price (the old site said "from £300" in 2021; Johny to find out). Confirm the Children's Officer's email address (the old site had `childrensofficer.stpatrickslisburn...`, the 2025 statement `childrensofficer.lisburnstpatricks...`); until then the page shows no email for the role.
 3. **2027 fixtures (about 10 March 2027):** check the sync picks them up and archives 2026.
 4. **Waiting on the club:** newer policy documents; crests for Black Mountain Gaels and Moneyglass Gaels' other clubs; a high-resolution Draynes Farm logo; a second admin on GitHub and Netlify.
 5. **Last:** stpatsgac.com DNS (B3), then naomh-padraig.com once the committee approves.
 
 ## Session 3: 2026-12-05
+
+### Safeguarding updates (2026-12-05)
+
+Branch: `safeguarding-updates`.
+
+- Johny confirmed the **Children's Officer is now Roisin McGarry** (not Annie Doran, as on the old site and the 2025 statement). Updated on the Wellbeing page and the committee list (was "TBC"). No email shown for the role until the address is confirmed (two spellings in the old sources); concerns can also go to the Designated Liaison Person's address.
+- **Child Safeguarding Statement PDF published** (`public/documents/child-safeguarding-statement.pdf`), on Johny's go-ahead because the old site already publishes it (its address, 54 Greer Park Drive, was the open question). Listed on Club policies (May 2025, with a note that the Children's Officer is now Roisin McGarry) and linked from the Wellbeing page.
+- Pitchside price: Johny will ask at the next committee meeting; the page still shows no price.
 
 ### Old-site pages moved: Wellbeing page, pitchside advertising (2026-12-05)
 
@@ -219,7 +227,7 @@ Branch: `conceded-postponed`.
 Branch: `committee-and-girls-minor`. Johny: the new committee is set and listed at naomh-padraig.com/committee.
 
 - I read the page in Johny's browser from a zoomed screenshot of the grid. **An automated text summary of the same page had every role shifted by one person** (e.g. Chris O'Neill as Chairman), so names and roles were checked by eye against the page, not taken from the summary.
-- `src/data/committee.json` (as of 2026-12-04): Chairman Tony Ewing, Vice Chairman Martin McMullan, Secretary Chris O'Neill, Treasurer Emmett McGinley, PRO Johnathan French, Registrar *vacant*, Development Officer Sean Toal, Health & Well-Being Officer Martin McMullan, Coaching Officer Stephen Brannigan, Children's Officer *TBC*, Cultural Officer *TBC*; LGFA Chair Niamh Begley, LGFA Secretary Paul Holmes; LGFA Players' Rep Aisling Koenck, GAA Players' Rep Adam Patterson; members Peter Burns, Gerard Dixon. **Names and roles only, no contact details** (tested).
+- `src/data/committee.json` (as of 2026-12-04): Chairman Tony Ewing, Vice Chairman Martin McMullan, Secretary Chris O'Neill, Treasurer Emmett McGinley, PRO Johnathan French, Registrar *vacant*, Development Officer Sean Toal, Health & Well-Being Officer Martin McMullan, Coaching Officer Stephen Brannigan, Children's Officer Roisin McGarry (from 2026-12-05), Cultural Officer *TBC*; LGFA Chair Niamh Begley, LGFA Secretary Paul Holmes; LGFA Players' Rep Aisling Koenck, GAA Players' Rep Adam Patterson; members Peter Burns, Gerard Dixon. **Names and roles only, no contact details** (tested).
 - `Committee` domain + `CommitteeService` (groups, "Vacant" / "To be confirmed", `openPosts()`). New page **/club/committee/** (grouped cards; a "Could you help?" line listing open posts, linking to Volunteer and Contact; "Last checked December 2026"). The Club page now links there instead of the old site. New `/api/committee.json`.
 - Note: the brief calls Johny "PRO and temporary registrar"; the committee page lists PRO = Johnathan French and Registrar = vacant. Shown as the page has it.
 

@@ -9,12 +9,13 @@ describe('CommitteeService', () => {
   it('shows vacant and unconfirmed posts clearly', () => {
     const officers = service.groups()[0].roles;
     expect(officers.find((r) => r.role === 'Registrar')!.holder).toBe('Vacant');
-    expect(officers.find((r) => r.role === "Children's Officer")!.holder).toBe('To be confirmed');
+    expect(officers.find((r) => r.role === 'Cultural Officer')!.holder).toBe('To be confirmed');
+    expect(officers.find((r) => r.role === "Children's Officer")!.holder).toBe('Roisin McGarry');
     expect(officers.find((r) => r.role === 'Chairman')!.holder).toBe('Tony Ewing');
   });
 
   it('lists the posts still to fill', () => {
-    expect(service.openPosts()).toEqual(['Registrar', "Children's Officer", 'Cultural Officer']);
+    expect(service.openPosts()).toEqual(['Registrar', 'Cultural Officer']);
   });
 
   it('never holds contact details', () => {
