@@ -28,13 +28,22 @@ const text = encodeURIComponent(story.title);
     {story.data.photos && (
       <p class="photos"><a class="btn btn--navy" href={story.data.photos} target="_blank" rel="noopener">See the photos on Facebook</a></p>
     )}
+    {story.data.image && (
+      <figure class="poster">
+        <img
+          src={story.data.image.replace('-1080.webp', '-540.webp')}
+          srcset={`${story.data.image.replace('-1080.webp', '-540.webp')} 540w, ${story.data.image} 1080w`}
+          sizes="(min-width: 600px) 520px, 100vw"
+          alt={story.data.imageAlt ?? ''}
+          width="1080"
+          height="1156"
+          decoding="async"
+        />
+      </figure>
+    )}
     <div class="prose">
       <Content />
     </div>
-
-    {story.data.source && (
-      <p class="source">Originally posted on <a href={story.data.source} target="_blank" rel="noopener">{/facebook\.com/.test(story.data.source) ? "the club's Facebook page" : new URL(story.data.source).host}</a>.</p>
-    )}
 
     {story.data.teams.length > 0 && (
       <p class="teams">
@@ -77,9 +86,17 @@ const text = encodeURIComponent(story.title);
     margin: 0 0 1.5rem;
   }
 
-  .source {
-    margin-top: 2rem;
-    color: var(--ink-soft);
+  .poster {
+    margin: 0 0 1.75rem;
+    max-width: 520px;
+  }
+
+  .poster img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-m);
+    box-shadow: 0 10px 28px rgb(6 52 80 / 0.18);
   }
 
   .teams {

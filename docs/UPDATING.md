@@ -30,7 +30,7 @@ The story goes here. Use **bold**, lists and [links](/teams/boys-u12-u14) as nor
 - `teams` uses the team slugs listed in `src/data/teams.json` (leave as `[]` for club-wide stories).
 - Never delete or overwrite an old story. The archive is meant to be permanent.
 - **Photos of players:** only with the PRO's approval, and only photos already on the club's Facebook (parents give permission there). Until photos are added to a story, add `photos:` with the Facebook post's link and the story shows a "See the photos on Facebook" button.
-- **From a Facebook post:** copy the post's text into a story (only what the post says, nothing added), date it the day it was posted, and add `source:` with the post's link (or `https://www.facebook.com/stpatricksgac` if you can't get the post's own link). The story then shows "Originally posted on the club's Facebook page". Sport and club posts only; death notices and personal posts stay on Facebook. Bringing posts across builds a searchable club history over time.
+- **From a Facebook post:** copy the post's text into a story (only what the post says, nothing added), date it the day it was posted, and add `source:` with the post's link as a record (it isn't shown on the site). A poster with no people in it can go under the summary: save a 1080px and a 540px WebP as `public/images/news/<story>-1080.webp` and `-540.webp` (metadata stripped), then add `image:` (the 1080 path) and `imageAlt:` (what it says). Sport and club posts only; death notices and personal posts stay on Facebook. Bringing posts across builds a searchable club history over time.
 
 ## Change training times or coaches
 
