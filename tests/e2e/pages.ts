@@ -19,6 +19,7 @@ export const PAGES: string[] = [
   ...shopProducts.map((p) => `/shop/${p.slug}/`),
   '/club/',
   '/club/committee/',
+  '/club/policies/',
   '/sponsors/',
   '/contact/',
   '/volunteer/',

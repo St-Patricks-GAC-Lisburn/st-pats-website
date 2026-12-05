@@ -108,6 +108,18 @@ Every season the site has is listed in the **Season** selector on the Fixtures p
 - **Rebuild a past season from the county sites:** `npm run season:backfill -- 2024 --dry-run` lists the club's competitions that year and which team page each goes on; without `--dry-run` it writes the file (add `--force` to replace one). Competitions without a team page (ladies' minor, for now) are reported and left out.
 - **Club records the county sites don't have** (older seasons, friendlies): add them to the season's file as fixtures with `"source": "manual"`, using only data the club supplies. The season page then credits "the club's own records".
 
+## Club policies and documents
+
+The policies page is `/club/policies/`. Files live in `public/documents/`; the list is `src/data/documents.json`.
+
+- **Add or replace a document:** put the file (PDF preferred) in `public/documents/` with a short lowercase name, e.g. `smoke-and-vape-free-policy.pdf`, and add or update its entry:
+  ```json
+  { "title": "Smoke and Vape Free Policy", "file": "/documents/smoke-and-vape-free-policy.pdf", "dated": "December 2020" }
+  ```
+  `dated` only when the document states it. For a document kept on another website use `"url"` instead of `"file"`.
+- Remove an old version's file when you replace it. `npm test` checks every listed file exists. The page shows each file's type and size automatically.
+- Check new documents contain no personal phone numbers or emails (club role addresses are fine).
+
 ## Committee
 
 Edit `src/data/committee.json` after each AGM or change of officer. For a post nobody holds, leave out `name` and set `"status": "vacant"` or `"status": "tbc"`. Update `asOf` to the date you checked. Names and roles only: never phone numbers or emails (the contact form passes messages on). The page is /club/committee/.
