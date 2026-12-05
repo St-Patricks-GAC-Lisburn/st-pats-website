@@ -1,0 +1,95 @@
+---
+/**
+ * Aerial photos of Kirkwoods Road behind the home hero: each one drifts and zooms slowly,
+ * then dissolves into the next (pure CSS, no JavaScript). A navy tint keeps the text
+ * readable. People who ask for less motion get the first photo, still.
+ * Photos: drone, August 2026 (public/images/ground/, metadata stripped).
+ */
+const slides = ['ground-evening', 'ground-pitch', 'ground-hills', 'ground-goals'];
+const seconds = 7;
+---
+<div class="ground" aria-hidden="true" style={`--slides: ${slides.length}; --each: ${seconds}s`}>
+  {slides.map((name, i) => (
+    <img
+      class="ground__slide"
+      style={`--i: ${i}`}
+      src={`/images/ground/${name}-960.webp`}
+      srcset={`/images/ground/${name}-960.webp 960w, /images/ground/${name}-1600.webp 1600w`}
+      sizes="100vw"
+      alt=""
+      width="1600"
+      height="900"
+      decoding="async"
+      fetchpriority={i === 0 ? 'high' : 'low'}
+    />
+  ))}
+  <div class="ground__tint"></div>
+</div>
+
+<style>
+  .ground {
+    position: absolute;
+    z-index: 0; /* keeps the photos' layering inside the slideshow, under the text */
+    inset: 0;
+    overflow: hidden;
+    background: var(--navy);
+  }
+
+  .ground__slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: ground-show calc(var(--slides) * var(--each)) linear infinite;
+    /* Start 1.7s in, so the first photo is already showing when the page opens. */
+    animation-delay: calc(var(--i) * var(--each) - 1.7s);
+    will-change: opacity, transform;
+  }
+
+  .ground__slide:first-child {
+    opacity: 1;
+  }
+
+  /*
+   * Each photo's share of the cycle (25% for 4 photos): it fades in on top, then drifts
+   * while showing; when the next photo fades in over it, it drops behind and stays fully
+   * visible until covered, so the dissolve never dips to navy.
+   */
+  @keyframes ground-show {
+    0% { opacity: 0; z-index: 3; transform: scale(1.12) translate3d(1.5%, 1%, 0); }
+    6% { opacity: 1; }
+    24.9% { z-index: 3; }
+    25% { z-index: 1; }
+    31% { opacity: 1; transform: scale(1.02) translate3d(-1.5%, -1%, 0); }
+    31.5% { opacity: 0; z-index: 1; }
+    100% { opacity: 0; z-index: 1; transform: scale(1.02) translate3d(-1.5%, -1%, 0); }
+  }
+
+  .ground__tint {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(4 38 59 / 0.9) 0%, rgb(6 52 80 / 0.72) 45%, rgb(6 52 80 / 0.35) 100%),
+      linear-gradient(0deg, rgb(4 38 59 / 0.55) 0%, rgb(4 38 59 / 0) 40%);
+  }
+
+  @media (max-width: 759px) {
+    .ground__tint {
+      background: linear-gradient(180deg, rgb(4 38 59 / 0.78) 0%, rgb(6 52 80 / 0.7) 60%, rgb(4 38 59 / 0.55) 100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ground__slide {
+      animation: none;
+      opacity: 0;
+    }
+
+    .ground__slide:first-child {
+      opacity: 1;
+    }
+  }
+</style>

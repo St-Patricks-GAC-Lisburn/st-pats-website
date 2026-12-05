@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PitchLines from '../components/PitchLines.astro';
+import GroundSlideshow from '../components/GroundSlideshow.astro';
 import FixtureRow from '../components/FixtureRow.astro';
 import StoryCard from '../components/StoryCard.astro';
 import { clubInfo, fixtureService, getNewsService, shopService } from '../lib/services';
@@ -20,7 +20,7 @@ const shopLine = onSale.length
 ---
 <BaseLayout>
   <section class="hero">
-    <PitchLines class="hero__lines" />
+    <GroundSlideshow />
     <div class="wrap hero__inner">
       <div class="hero__copy">
         <h1>The home of Gaelic football in Lisburn since 1965</h1>
