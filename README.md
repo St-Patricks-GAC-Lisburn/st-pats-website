@@ -37,6 +37,7 @@ npm run dev            # http://localhost:4321
 | `npm run shop:check` | Compare GoDaddy with the live /shop; rebuild Netlify if they differ |
 | `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px (dev server running) |
 | `npm run links:external` | Check links to other websites (warning only) |
+| `npm run crests` | Small web copies of opponents' crests (after adding a crest) |
 | `npm run graphics -- week` | Social media graphics: games this week, match-day posters (also `results`, `changes`, `volunteers`, `logos`) |
 
 ## Architecture

@@ -47,6 +47,11 @@ export class OpponentLogoLibrary {
     return (club.clubs ?? []).map((c) => this.logoFor(c)).filter((l): l is string => l !== null);
   }
 
+  /** The small web version of a crest (made by `npm run crests`): /opponents/x.png → /opponents/web/x.webp. */
+  static webLogo(logo: string): string {
+    return logo.replace(/^\/opponents\/([^/]+)\.[a-z]+$/i, '/opponents/web/$1.webp');
+  }
+
   /** "Naomh Séamas" → "NS"; "Naomh Treasa CLG / St Teresa's GAC" → "NT" (first name only, at most 3 letters). */
   static initials(opponent: string): string {
     const first = opponent.split('/')[0];

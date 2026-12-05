@@ -4,7 +4,24 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ---
 
+## Next session: start here
+
+1. **Shop address before 28 Feb 2027 (Johny).** Every Buy link goes to the GoDaddy store at `naomh-padraig.com/club-online-shop/...`, which stops working there once naomh-padraig.com points at Netlify. Ask GoDaddy chat whether the store can stay on its own address (`stpatricksgac.com`, which redirects today, or `shop.naomh-padraig.com`); then change `shop.storeUrl` in `club.json`. The GoDaddy plan renews that day (£388.66).
+2. **Old-site pages still to move:** wellbeing, safeguarding, coaching materials, cardiac screening.
+3. **2027 fixtures (about 10 March 2027):** check the sync picks them up and archives 2026.
+4. **Waiting on the club:** newer policy documents; crests for Black Mountain Gaels and Moneyglass Gaels' other clubs; a high-resolution Draynes Farm logo; a second admin on GitHub and Netlify.
+5. **Last:** stpatsgac.com DNS (B3), then naomh-padraig.com once the committee approves.
+
 ## Session 3: 2026-12-05
+
+### Upcoming games with crests (2026-12-05)
+
+Branch: `upcoming-games`.
+
+- Upcoming games already showed on the home page ("Next up"), the fixtures page and every team page through `FixtureRow`; each row now shows **our crest and the opponent's** next to the names (both clubs' for an amalgamation, initials when we have no crest, nothing for a bye), and **"Home · venue" / "Away · venue"** under the game. Results get the crests too. Throw-in time was already there.
+- `TeamCrest.astro` + `opponentLogos` in `services.ts` (the same `OpponentLogoLibrary` as the posters). The 512px poster crests total 6.7 MB, too heavy for phones, so `npm run crests` makes 72px WebP copies in `public/opponents/web/` (144 KB for all 32); a unit test fails if a crest has no web copy.
+- Until the 2027 fixtures are out the site shows "No fixtures scheduled"; the e2e test checks an upcoming row on the frozen test data (both crests, Home/Away line). Checked at 390px and 1366px. Tests: 94 unit, 193 e2e.
+- Answered: the graphics fit Instagram and Facebook (feed 4:5 and stories) and X (feed); auto-posting is possible later (Meta Graph API for Facebook and Instagram, X API), added to ROADMAP.
 
 - **PR #1 merged by Johny** (`70fd471`); Netlify deployed it to production.
 - Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
@@ -237,20 +254,6 @@ Read-only research (GoDaddy Help Centre, read in Johny's browser; nothing change
 - **Recommended plan (supported by the docs):** at launch, move the GoDaddy Website Builder site (and its store) to **stpatricksgac.com**, which the club owns and which currently only redirects to naomh-padraig.com. Then point naomh-padraig.com (and later stpatsgac.com) at Netlify, and change `shop.storeUrl` in `club.json` to `https://stpatricksgac.com/club-online-shop`. All buy links update themselves; checkout, Stripe, orders and GoDaddy reports carry on. Trim that GoDaddy site's menu to the shop and restyle it in club colours.
 - **To check before doing it:** ask GoDaddy support (chat) (1) whether a subdomain is possible after all, since `shop.` would read better; (2) that changing the site's domain doesn't affect the Stripe connection, existing orders or reports. Then test one real purchase on the new address before switching naomh-padraig.com.
 - **Order of launch steps:** the W+M plan renews **28 Feb 2027** (needed for this plan); store moved and tested on its new address → only then naomh-padraig.com DNS → Netlify.
-
-## Next session: start here
-
-### Johny's shop questions (2026-11-19, end of day)
-
-1. **Rename "Shop and lotto" to "Shop".** Page title and intro in `src/pages/shop.astro`, the nav label "Shop & lotto" in `SiteHeader.astro`, and the home tile ("Shop and tickets"). The lotto box stays on the page. *Plan: do it.*
-2. **Only show what's actually on sale.** Product rows already come live from GoDaddy, but the six category tiles are fixed in `shop.json`, so Golf day and Camps still show "Shop …" buttons with nothing for sale. *Plan:* when the live API is working, hide a category with no products, unless `shop.json` gives it a "coming" note, in which case show it greyed out with that note. Johny's info: camps return at **Easter and in July 2027** (dates to be confirmed), so Camps could read "Coming 2027: Easter and summer camps, dates to be confirmed". If the API is down (link-out fallback), keep showing all tiles as now. Also make the static home tile text ("Events, draws, camps, golf day and club gear") follow what's on sale, or make it generic. *To confirm with Johny:* by "the main home page", did he mean the GoDaddy store page or our home page tile?
-3. **Does the daily refresh sync?** Yes, one way: each morning Netlify rebuilds and re-reads the GoDaddy catalog. Products made visible in GoDaddy appear; hidden, draft or deleted ones disappear. It never changes anything in GoDaddy. It only starts once the `NETLIFY_BUILD_HOOK` GitHub secret is added (C1 checklist). The "Run workflow" button refreshes straight away.
-4. **What happens when naomh-padraig.com moves to the new site? This needs a decision before 28 Feb 2027.** Every "buy" link points at the GoDaddy Website Builder store at `naomh-padraig.com/club-online-shop/...`. When naomh-padraig.com's DNS moves to Netlify (around March 2027), those GoDaddy pages **stop being reachable on that address**, so checkout would break unless the store moves somewhere else first. The Websites + Marketing plan also renews on **28 Feb 2027 (£388.66)**, just before the switch. Options to research and cost tomorrow (nothing decided, nothing changed):
-   - **A. Keep the GoDaddy store on its own address**, e.g. `shop.naomh-padraig.com` connected to the GoDaddy site, and keep the plan. The new site's links then just change `shop.storeUrl` in `club.json` (product URLs are built from it). Still need to check in GoDaddy's docs that a W+M site can live on a subdomain, and what happens to the existing store pages and links.
-   - **B. Checkout through the Commerce API.** The API has order-creation scopes (`commerce.order:create`), so the site might create orders in GoDaddy and keep reports and the accountant's exports there. It needs research: payments (Stripe through GoDaddy?), PCI, and whether GoDaddy supports headless checkout.
-   - **C. Our own Stripe shop.** The brief puts this decision in Feb 2028; it would need a new order, report and export flow.
-
-   Whatever is chosen has to be in place before naomh-padraig.com's DNS changes. Add to the launch checklist.
 
 ## Session 1: 2026-11-19
 

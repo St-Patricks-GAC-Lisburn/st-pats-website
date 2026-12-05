@@ -28,7 +28,8 @@
     "test:news": "vitest run news",
     "test:seo": "vitest run sitemap shareImage && playwright test tests/e2e/seo.spec.ts",
     "graphics": "tsx scripts/graphics.ts",
-    "test:graphics": "vitest run graphics"
+    "test:graphics": "vitest run graphics",
+    "crests": "tsx scripts/crests.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",

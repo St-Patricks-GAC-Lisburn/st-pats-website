@@ -14,7 +14,7 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 ## Next
 - Accountant's report: check GoDaddy's Product Sales Report (Reports) gives sales by product by month; document it, or script it (C2).
 - Collect opponents' crests for match-day posters (`npm run graphics -- logos` lists them).
-- Post the graphics automatically (e.g. to Facebook/Instagram) instead of downloading and posting by hand.
+- **Post the graphics automatically** instead of downloading and posting by hand. Facebook and Instagram: Meta Graph API (the club's Instagram must be a Business account linked to the Facebook Page; a Meta app with posting permission, which may need Meta's review; Instagram needs each image at a public URL, so the site would host them). X: its API allows posting, with a monthly limit on the free tier. Plan: a scheduled GitHub Action makes the week's graphics on Monday and queues them for a person to approve before posting. A no-code step first: schedule the downloaded images in Meta Business Suite.
 - Installable app (PWA): home-screen icon, offline fixtures. Preferred over reviving the old Expo app.
 - News: more types and team tagging like a sports news site; `draft: true` hides a story.
 

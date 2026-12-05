@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import opponentsData from '../src/data/opponents.json';
 import { ClubName } from '../src/domain/ClubName';
 import type { FixtureRecord } from '../src/domain/Fixture';
 import { FixtureService, type FixturesFile } from '../src/services/FixtureService';
@@ -55,6 +58,12 @@ describe('OpponentLogoLibrary', () => {
     expect(am.logosFor('Eire Og / St Agnes II')).toEqual(['/opponents/eire-og.png', '/opponents/naomh-una-clg.png']);
     expect(am.logosFor('Half Known Gaels')).toEqual(['/opponents/eire-og.png']);
     expect(am.missing(['Eire Og / St Agnes', 'Unknown Gaels'])).toEqual(['Unknown Gaels']);
+  });
+
+  it('maps a crest to its small web version, and every crest has one (npm run crests)', () => {
+    expect(OpponentLogoLibrary.webLogo('/opponents/naomh-seamas.png')).toBe('/opponents/web/naomh-seamas.webp');
+    const missing = opponentsData.clubs.filter((c) => c.logo && !existsSync(path.join('public', OpponentLogoLibrary.webLogo(c.logo))));
+    expect(missing.map((c) => c.name)).toEqual([]);
   });
 
   it('lists opponents still without a logo, once each', () => {
