@@ -38,6 +38,11 @@ export class ShopService {
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  /** A product on sale, by its GoDaddy name (the /shop/<slug>/ page). */
+  async productBySlug(slug: string): Promise<Product | undefined> {
+    return (await this.products()).find((p) => p.slug === slug);
+  }
+
   /**
    * The categories to show on /shop, in shop.json order.
    * With live store data, a category appears only if something in it is on sale,

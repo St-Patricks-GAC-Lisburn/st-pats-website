@@ -103,7 +103,7 @@ Data for other tools (social graphics, agents). Full list at `/api/index.json`.
 4. Fixture changes open a GitHub issue.
 
 ### Shop
-With `GODADDY_PAT` set, the build reads products from GoDaddy and shows those on sale; without it, or if GoDaddy fails, `/shop` falls back to category links. The token is build-time only. Setup: [docs/UPDATING.md](docs/UPDATING.md), "Shop and lotto".
+With `GODADDY_PAT` set, the build reads products from GoDaddy and shows those on sale, each with its own page (`/shop/<name>/`: details and options, "Buy" goes to GoDaddy for payment); without it, or if GoDaddy fails, `/shop` falls back to category links. The token is build-time only. Setup: [docs/UPDATING.md](docs/UPDATING.md), "Shop and lotto".
 
 ### Forms
 Contact, volunteer and family membership use Netlify Forms; submissions are emailed to the club's communications address and listed in Netlify.

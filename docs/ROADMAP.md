@@ -10,7 +10,6 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 - [ ] Real 2027 membership fees from the committee (`src/data/membership.json`).
 
 ## Next
-- Product pages on the site (photos, sizes, description), with GoDaddy only for payment.
 - Accountant's report: check GoDaddy's Product Sales Report (Reports) gives sales by product by month; document it, or script it (C2).
 - Social graphics generator: weekly fixtures, results, fixture changes, volunteers wanted (C3/C4).
 - Installable app (PWA): home-screen icon, offline fixtures. Preferred over reviving the old Expo app.

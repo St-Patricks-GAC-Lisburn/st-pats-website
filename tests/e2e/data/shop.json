@@ -1,32 +1,129 @@
 [
   {
-    "id": "e2e-jersey", "name": "Club Jersey", "description": "Blue and yellow club jersey, all sizes.",
-    "minPricePence": 3420, "maxPricePence": 3420, "currency": "GBP", "categoryId": "",
-    "storeCategories": [{ "slug": "club-gear", "label": "Club Gear" }],
-    "url": "https://naomh-padraig.com/club-online-shop/ols/products/club-jersey", "imageUrl": "/images/club-jersey.jpg"
+    "id": "e2e-jersey",
+    "slug": "club-jersey",
+    "name": "Club Jersey",
+    "description": "Blue and yellow club jersey, all sizes.",
+    "minPricePence": 3420,
+    "maxPricePence": 3420,
+    "currency": "GBP",
+    "categoryId": "",
+    "storeCategories": [
+      {
+        "slug": "club-gear",
+        "label": "Club Gear"
+      }
+    ],
+    "url": "https://naomh-padraig.com/club-online-shop/ols/products/club-jersey",
+    "imageUrl": "/images/club-jersey.jpg",
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          {
+            "label": "Age 9-10",
+            "minPricePence": 3420,
+            "maxPricePence": 3420
+          },
+          {
+            "label": "Small",
+            "minPricePence": 3420,
+            "maxPricePence": 3420
+          },
+          {
+            "label": "Medium",
+            "minPricePence": 3420,
+            "maxPricePence": 3420
+          },
+          {
+            "label": "Large",
+            "minPricePence": 3420,
+            "maxPricePence": 3420
+          }
+        ]
+      }
+    ]
   },
   {
-    "id": "e2e-social", "name": "Christmas Social", "description": "Music and food in the clubrooms.",
-    "minPricePence": 1500, "maxPricePence": 1500, "currency": "GBP", "categoryId": "",
-    "storeCategories": [{ "slug": "events", "label": "Events" }],
-    "url": "https://naomh-padraig.com/club-online-shop/ols/products/christmas-social", "imageUrl": null
+    "id": "e2e-social",
+    "slug": "christmas-social",
+    "name": "Christmas Social",
+    "description": "Music and food in the clubrooms.",
+    "minPricePence": 1500,
+    "maxPricePence": 1500,
+    "currency": "GBP",
+    "categoryId": "",
+    "storeCategories": [
+      {
+        "slug": "events",
+        "label": "Events"
+      }
+    ],
+    "url": "https://naomh-padraig.com/club-online-shop/ols/products/christmas-social",
+    "imageUrl": null,
+    "options": []
   },
   {
-    "id": "e2e-g4mo", "name": "G4MO Entry Fee", "description": "",
-    "minPricePence": 6000, "maxPricePence": 6000, "currency": "GBP", "categoryId": "",
-    "storeCategories": [{ "slug": "g4mo", "label": "G4MO" }],
-    "url": "https://naomh-padraig.com/club-online-shop/ols/products/g4mo-entry-fee", "imageUrl": null
+    "id": "e2e-g4mo",
+    "slug": "g4mo-entry-fee",
+    "name": "G4MO Entry Fee",
+    "description": "",
+    "minPricePence": 6000,
+    "maxPricePence": 6000,
+    "currency": "GBP",
+    "categoryId": "",
+    "storeCategories": [
+      {
+        "slug": "g4mo",
+        "label": "G4MO"
+      }
+    ],
+    "url": "https://naomh-padraig.com/club-online-shop/ols/products/g4mo-entry-fee",
+    "imageUrl": null,
+    "options": []
   },
   {
-    "id": "e2e-raffle", "name": "Christmas Raffle - 5 Tickets", "description": "",
-    "minPricePence": 500, "maxPricePence": 1000, "currency": "GBP", "categoryId": "",
+    "id": "e2e-raffle",
+    "slug": "christmas-raffle",
+    "name": "Christmas Raffle - 5 Tickets",
+    "description": "",
+    "minPricePence": 500,
+    "maxPricePence": 1000,
+    "currency": "GBP",
+    "categoryId": "",
     "storeCategories": [],
-    "url": "https://naomh-padraig.com/club-online-shop/ols/products/christmas-raffle", "imageUrl": null
+    "url": "https://naomh-padraig.com/club-online-shop/ols/products/christmas-raffle",
+    "imageUrl": null,
+    "options": [
+      {
+        "name": "Tickets",
+        "values": [
+          {
+            "label": "5 tickets",
+            "minPricePence": 500,
+            "maxPricePence": 500
+          },
+          {
+            "label": "12 tickets",
+            "minPricePence": 1000,
+            "maxPricePence": 1000
+          }
+        ]
+      }
+    ]
   },
   {
-    "id": "e2e-calendar", "name": "Club Calendar 2027", "description": "",
-    "minPricePence": 800, "maxPricePence": 800, "currency": "GBP", "categoryId": "",
+    "id": "e2e-calendar",
+    "slug": "club-calendar-2027",
+    "name": "Club Calendar 2027",
+    "description": "",
+    "minPricePence": 800,
+    "maxPricePence": 800,
+    "currency": "GBP",
+    "categoryId": "",
     "storeCategories": [],
-    "url": "https://naomh-padraig.com/club-online-shop/ols/products/club-calendar-2027", "imageUrl": null
+    "url": "https://naomh-padraig.com/club-online-shop/ols/products/club-calendar-2027",
+    "imageUrl": null,
+    "options": []
   }
 ]

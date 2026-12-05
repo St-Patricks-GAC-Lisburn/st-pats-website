@@ -12,6 +12,7 @@ test.describe('search and sharing', () => {
     const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     for (const page of PAGES.filter((p) => p !== '/thanks/')) expect(paths, page).toContain(page);
     expect(paths).not.toContain('/thanks/');
+    expect(paths).toContain('/shop/club-jersey/');
   });
 
   test('robots.txt points to the sitemap and blocks nothing', async ({ request }) => {

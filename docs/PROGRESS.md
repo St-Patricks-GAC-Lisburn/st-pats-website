@@ -10,6 +10,17 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 - Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
 - **External links:** the Marsden Recovery sponsor link was out of date; it's now https://www.marsdenrecoveryspecialists.co.uk/ (Johny's correction, checked: 200). O'Neills returns 403 to automated checks but works in a browser (Johny confirmed), so it joins social media in the link checker's skip list.
 
+### Product pages (2026-12-05)
+
+Branch: `product-pages` (built on top of `c5-sitemap-og-images`).
+
+- Checked the API first (read-only): products have `attributes` (e.g. Size, Menu, Attendance) with ordered `values`, and each SKU has `attributeValues` and its price. Example from a draft product: Dry Robe sizes 1-4/5-9/10-13 at £33, X Small/S-M/L-XL/2XL at £42.
+- `Product` gains `slug` (the GoDaddy name), `options` (each choice with its values in store order and their price range), `pageUrl` (`/shop/<slug>/`), `optionPriceLabel()` (only when choices cost different amounts), and `description` that's blank when it only repeats the name. `GoDaddyCommerceShopProvider.options()` builds options from attributes + active SKUs (choices only on inactive SKUs are left out). `ShopService.productBySlug()`.
+- **New page `/shop/<slug>/`** for every product on sale: title and price, photo only if approved, description, options as chips (with a price per choice when they differ), **"Buy on the club shop"** to the GoDaddy product page, "Choose your options and pay securely on the club's online store." The Shop list now links to these pages instead of straight to GoDaddy. Product pages are in the sitemap.
+- The hourly shop check now also compares descriptions and options, so a new size or description change triggers a rebuild.
+- Live: `/shop/g4mo-jersey/` shows Size 8–18, £34.20, Buy → GoDaddy.
+- Tests: 79 unit (options mapping, per-choice price, slug lookup, change check on options, repeated descriptions), 187 e2e (product pages get the page, axe and link checks; journeys: list → product page → Buy link, price per choice).
+
 ### C5 finished: sitemap, share images, image and font fixes (2026-12-05)
 
 Branch: `c5-sitemap-og-images`.

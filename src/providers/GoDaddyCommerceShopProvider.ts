@@ -1,4 +1,4 @@
-import { slugify, type ProductRecord, type StoreCategory } from '../domain/Product';
+import { slugify, type ProductOption, type ProductRecord, type StoreCategory } from '../domain/Product';
 import type { GoDaddyCommerceClient, SkuGroupNode } from './GoDaddyCommerceClient';
 import { LinkOutShopProvider, type CategoryConfig, type ShopCategory, type ShopProvider } from './ShopProvider';
 
@@ -62,6 +62,7 @@ export class GoDaddyCommerceShopProvider implements ShopProvider {
 
     return {
       id: g.id,
+      slug: g.name,
       name: g.label || g.name,
       description: plainText(g.description ?? ''),
       minPricePence: g.priceRange?.min ?? (amounts.length ? Math.min(...amounts) : 0),
@@ -71,7 +72,23 @@ export class GoDaddyCommerceShopProvider implements ShopProvider {
       storeCategories: categories,
       url: this.productUrl(g.name),
       imageUrl: image && (photoApproved || this.options.imageAllowlist.includes(g.name)) ? image.url : null,
+      options: GoDaddyCommerceShopProvider.options(g),
     };
+  }
+
+  /** Each choice (e.g. Size) with its values in store order and what each costs; values no active SKU offers are left out. */
+  static options(g: SkuGroupNode): ProductOption[] {
+    const byPosition = <T extends { position: number | null }>(a: T, b: T) => (a.position ?? 0) - (b.position ?? 0);
+    const skus = g.skus.edges.map((e) => e.node).filter((s) => s.status === 'ACTIVE');
+    return [...g.attributes.edges.map((e) => e.node)].sort(byPosition).map((attr) => ({
+      name: attr.label,
+      values: [...attr.values.edges.map((e) => e.node)].sort(byPosition).flatMap((value) => {
+        const prices = skus
+          .filter((s) => s.attributeValues.edges.some((a) => a.node.attribute.label === attr.label && a.node.label === value.label))
+          .flatMap((s) => s.prices.edges.map((p) => p.node.value.value));
+        return prices.length ? [{ label: value.label, minPricePence: Math.min(...prices), maxPricePence: Math.max(...prices) }] : [];
+      }),
+    })).filter((o) => o.values.length > 0);
   }
 }
 

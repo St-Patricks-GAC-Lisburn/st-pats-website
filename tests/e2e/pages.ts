@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import teams from '../../src/data/teams.json' with { type: 'json' };
+import shopProducts from './data/shop.json' with { type: 'json' };
 
 /** Every page the site builds from the e2e test data. */
 const pastSeasons = readdirSync('tests/e2e/data/seasons').map((f) => f.replace('.json', ''));
@@ -15,6 +16,7 @@ export const PAGES: string[] = [
   ...stories.map((s) => `/news/${s}/`),
   '/join/',
   '/shop/',
+  ...shopProducts.map((p) => `/shop/${p.slug}/`),
   '/club/',
   '/club/committee/',
   '/sponsors/',

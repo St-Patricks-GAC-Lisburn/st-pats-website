@@ -30,7 +30,7 @@ Not tested: GoDaddy's checkout and Netlify Forms delivery (third-party services;
 | --- | --- | --- | --- |
 | Fixtures and results | Parser, walkover/postponed/bye rules, records, overrides, change detection, sync file builder, league tables vs results | Team filter, season switch keeps team, walkover display, previous-season links | `/api/fixtures.json` (state on every fixture) and all season endpoints |
 | Seasons | Archive rule, season archive, competition → team mapping | `/fixtures/<year>/` pages | – |
-| Shop | GoDaddy client (headers, paging, 429, errors), provider (on sale only, photos), fallback, categories, sections, change check | Sections and order, coming soon, product links and prices, approved photo only, home "on sale" line | `/api/shop.json` shape |
+| Shop | GoDaddy client (headers, paging, 429, errors), provider (on sale only, photos, options in store order with prices), fallback, categories, sections, product by slug, change check (incl. options) | Sections and order, coming soon, list links to product pages, product page (options, price per choice, Buy link to GoDaddy), approved photo only, home "on sale" line | `/api/shop.json` shape |
 | Membership / join | Discount, £350 cap, registration checks, date of birth, email summary | Cap shown, form blocks missing date of birth, summary text, Netlify form markup | `/api/membership.json` |
 | Committee | Vacant/TBC, open posts, no contact details | Page renders (pages + axe) | `/api/committee.json` shape, no emails |
 | News | Draft stories hidden, newest first | Story pages render | `/api/news.json` |

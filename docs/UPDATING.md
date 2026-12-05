@@ -160,7 +160,7 @@ The shop stays on GoDaddy: products, checkout, Stripe and the order reports for 
 3. **Photo:** also tick the category **`Website photo OK`** if the product's photo is a product shot or poster **with no people in it**. Without it, the website shows no photo (no player photos on the site).
 4. Make the product visible/published.
 
-Within about an hour the product is on the website's Shop page, and the home page "Shop" box says it's on sale. Hiding or deleting it in GoDaddy removes it within the hour too.
+Within about an hour the product is on the website's Shop page with **its own page** (`/shop/<name>/`: description, price, sizes and other options, and a "Buy on the club shop" button that goes to GoDaddy to pay). The home page "Shop" box says it's on sale. Write the description in GoDaddy; sizes and options come from the product's variants there. Hiding or deleting it in GoDaddy removes it within the hour too.
 
 **How it stays in step:** the GitHub job **"Shop check and rebuild"** compares the GoDaddy store with the live site every hour from 07:00 to 22:00 (UK time in winter) and rebuilds the site only when something changed. To update straight away, go to GitHub → **Actions** → **Shop check and rebuild** → **Run workflow**. It needs two repository secrets, `GODADDY_PAT` and `NETLIFY_BUILD_HOOK` (Settings → Secrets and variables → Actions).
 

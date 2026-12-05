@@ -110,13 +110,31 @@ test.describe('shop (fixed test products)', () => {
     await expect(page.locator('.cat--coming')).toContainText('Coming 2027');
   });
 
-  test('products link to the GoDaddy store with prices, and show photos only when approved', async ({ page }) => {
+  test('products list with prices, link to their own page, and show photos only when approved', async ({ page }) => {
     await page.goto('/shop/');
     const jersey = page.getByRole('link', { name: /Club Jersey/ });
-    await expect(jersey).toHaveAttribute('href', 'https://naomh-padraig.com/club-online-shop/ols/products/club-jersey');
+    await expect(jersey).toHaveAttribute('href', '/shop/club-jersey/');
     await expect(jersey).toContainText('£34.20');
     await expect(page.locator('.products img')).toHaveCount(1);
     await expect(page.getByRole('link', { name: /Christmas Raffle/ })).toContainText('From £5.00');
+  });
+
+  test('a product page shows its details and options, and buying goes to the GoDaddy store', async ({ page }) => {
+    await page.goto('/shop/');
+    await page.getByRole('link', { name: /Club Jersey/ }).click();
+    await expect(page).toHaveURL(/\/shop\/club-jersey\/$/);
+    await expect(page.locator('h1')).toHaveText('Club Jersey');
+    await expect(page.locator('.price')).toHaveText('£34.20');
+    await expect(page.locator('.option h2')).toHaveText('Size');
+    await expect(page.locator('.option li')).toHaveText(['Age 9-10', 'Small', 'Medium', 'Large']);
+    await expect(page.locator('.product__image')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Buy on the club shop' })).toHaveAttribute('href', 'https://naomh-padraig.com/club-online-shop/ols/products/club-jersey');
+  });
+
+  test('choices that cost different amounts show their price', async ({ page }) => {
+    await page.goto('/shop/christmas-raffle/');
+    await expect(page.locator('.option li')).toHaveText(['5 tickets£5.00', '12 tickets£10.00']);
+    await expect(page.locator('.product__image')).toHaveCount(0);
   });
 
   test('the home page says what is on sale', async ({ page }) => {

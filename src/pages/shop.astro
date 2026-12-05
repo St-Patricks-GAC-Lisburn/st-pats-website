@@ -25,7 +25,7 @@ const live = shopService.live;
             <ul class="products" aria-label={`${c.name} on sale now`}>
               {products.map((p) => (
                 <li>
-                  <a href={p.url} target="_blank" rel="noopener">
+                  <a href={p.pageUrl}>
                     {p.imageUrl && <img src={p.imageUrl} alt="" width="56" height="56" loading="lazy" />}
                     <span class="products__name">{p.name}</span>
                     <span class="products__price">{p.priceLabel}</span>
