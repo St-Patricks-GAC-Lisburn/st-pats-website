@@ -238,16 +238,6 @@ p {
   position: relative;
 }
 
-.page-head__sash {
-  position: absolute;
-  right: -5%;
-  bottom: -6px;
-  width: 42%;
-  height: 22px;
-  background: var(--yellow);
-  transform: rotate(-8deg);
-}
-
 /* Pills used for filters */
 .pills {
   display: flex;

@@ -5,7 +5,6 @@ const { title, intro } = Astro.props;
 ---
 <header class="page-head">
   <PitchLines class="page-head__lines" />
-  <div class="page-head__sash" aria-hidden="true"></div>
   <div class="wrap">
     <h1>{title}</h1>
     {intro && <p>{intro}</p>}

@@ -19,7 +19,8 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 Branch: `pitch-lines`.
 
 - Johny spotted the pitch background was slightly wrong. `PitchLines.astro` is redrawn to scale in metres (145 x 90 m) from the diagram Johny pointed to (gaelicfootballguide.com/pitch, which cites the GAA Official Guide): 13, 20 and 45 m lines and a solid halfway line, small (14 x 4.5 m) and large (19 x 13 m) rectangles, the 13 m arc on each 20 m line, the 40 m arc outside the 20 m line, goals and penalty spots. No labels or text. Used on the home hero and every page header.
-- Home hero cut to about half (phone 629 to 316 px, desktop 851 to 375 px): smaller headline on two lines on desktop, the buttons side by side on phones, a slimmer yellow sash, the crest beside the text.
+- Home hero cut to about half (phone 629 to 316 px, desktop 851 to 375 px): smaller headline on two lines on desktop, the buttons side by side on phones.
+- Then, on review: the club crest is faded into the pitch at the top centre (over the halfway line) as part of PitchLines, so the home hero and every page header match; the yellow diagonal sash is gone from both, and the separate hero crest with it; the home hero is about 4 cm (150 px) taller than the halved version (phone 442 px, desktop 525 px).
 
 ### Old-site pages moved: Wellbeing page, pitchside advertising (2026-12-05)
 

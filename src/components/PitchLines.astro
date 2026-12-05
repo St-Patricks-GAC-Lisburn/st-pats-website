@@ -3,12 +3,14 @@
  * Faint Gaelic football pitch markings, to scale (145 x 90 m, units are metres): the 13, 20
  * and 45 m lines and halfway, the small and large rectangles, the 13 m arc on each 20 m line,
  * the 40 m scoring arc (marked only outside the 20 m line), the goals and penalty spots.
+ * The club crest sits faded at the top centre, over the halfway line.
  * Background texture for the home hero and page headers.
  */
 interface Props { class?: string }
 const { class: className = '' } = Astro.props;
 ---
-<svg class:list={["pitch-lines", className]} viewBox="-3 -3 151 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<div class:list={["pitch", className]} aria-hidden="true">
+<svg class="pitch-lines" viewBox="-3 -3 151 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
   <g fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke">
     <rect x="0" y="0" width="145" height="90" vector-effect="non-scaling-stroke" />
     <line x1="13" y1="0" x2="13" y2="90" vector-effect="non-scaling-stroke" />
@@ -36,14 +38,31 @@ const { class: className = '' } = Astro.props;
     <circle cx="134" cy="45" r="0.6" />
   </g>
 </svg>
+<img class="pitch-crest" src="/images/crest-275.png" alt="" width="275" height="263" loading="eager" decoding="async" />
+</div>
 
 <style>
+  .pitch {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
   .pitch-lines {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     opacity: 0.13;
-    pointer-events: none;
+  }
+
+  .pitch-crest {
+    position: absolute;
+    left: 50%;
+    top: 0.9rem;
+    width: auto;
+    height: min(72%, 240px);
+    transform: translateX(-50%);
+    opacity: 0.14;
   }
 </style>
