@@ -26,19 +26,16 @@ const description = product.description;
       <div class="product__details">
         {description && <p class="product__description">{description}</p>}
 
-        {product.options.map((option) => (
-          <section class="option">
-            <h2>{option.name}</h2>
-            <ul>
-              {option.values.map((v) => (
-                <li>{v.label}{product.optionPriceLabel(v) && <span class="option__price">{product.optionPriceLabel(v)}</span>}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {product.options.length > 0 && (
+          <dl class="options">
+            {product.options.map((option) => (
+              <div class="option"><dt>{option.name}</dt><dd>{product.optionSummary(option)}</dd></div>
+            ))}
+          </dl>
+        )}
 
-        <a class="btn btn--yellow buy" href={product.url}>Buy on the club shop</a>
-        <p class="muted small">{product.options.length ? 'Choose your options and pay' : 'You pay'} securely on the club's online store.</p>
+        <a class="btn btn--yellow buy" href={product.url}>{product.buyLabel}</a>
+        <p class="muted small">{product.options.length ? 'You choose and pay' : 'You pay'} securely on the club's online store.</p>
       </div>
     </div>
   </div>
@@ -93,38 +90,22 @@ const description = product.description;
     white-space: pre-line;
   }
 
+  /* Plain text, not buttons: the choice is made on the GoDaddy store. */
+  .options {
+    margin: 0 0 1.5rem;
+  }
+
   .option {
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.6rem;
   }
 
-  .option h2 {
-    font-size: var(--step-2);
-    margin-bottom: 0.5rem;
-  }
-
-  .option ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .option li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0 0.9rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: var(--white);
-  }
-
-  .option__price {
+  .option dt {
     font-weight: 600;
     color: var(--navy);
+  }
+
+  .option dd {
+    margin: 0.1rem 0 0;
   }
 
   .buy {

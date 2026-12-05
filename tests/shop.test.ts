@@ -297,6 +297,14 @@ describe('product options and pages', () => {
     expect(new Product(record({ name: 'G4MO Jersey', description: 'G4MO jersey' })).description).toBe('');
   });
 
+  it('says on the button that the choice is made on the GoDaddy store, and lists choices as text', () => {
+    const robeOptions = [{ name: 'Size', values: [{ label: '5-9', minPricePence: 3300, maxPricePence: 3300 }, { label: 'S-M', minPricePence: 4200, maxPricePence: 4200 }] }];
+    const robe = new Product(record({ minPricePence: 3300, maxPricePence: 4200, options: robeOptions }));
+    expect(robe.buyLabel).toBe('Choose your size and buy');
+    expect(robe.optionSummary(robeOptions[0])).toBe('5-9 (£33.00), S-M (£42.00)');
+    expect(new Product(record({})).buyLabel).toBe('Buy on the club shop');
+  });
+
   it('finds a product by its GoDaddy name for its page', async () => {
     const provider: ShopProvider = { name: 'fake', live: true, categories: async () => [], products: async () => [record({ slug: 'dry-robe', name: 'Dry Robe' })] };
     const service = new ShopService(provider, new ShopCategoriser(shop.rules), storeUrl, '');

@@ -125,15 +125,16 @@ test.describe('shop (fixed test products)', () => {
     await expect(page).toHaveURL(/\/shop\/club-jersey\/$/);
     await expect(page.locator('h1')).toHaveText('Club Jersey');
     await expect(page.locator('.price')).toHaveText('£34.20');
-    await expect(page.locator('.option h2')).toHaveText('Size');
-    await expect(page.locator('.option li')).toHaveText(['Age 9-10', 'Small', 'Medium', 'Large']);
+    await expect(page.locator('.option dt')).toHaveText('Size');
+    await expect(page.locator('.option dd')).toHaveText('Age 9-10, Small, Medium, Large');
+    await expect(page.locator('.option button, .option a, .option input')).toHaveCount(0);
     await expect(page.locator('.product__image')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Buy on the club shop' })).toHaveAttribute('href', 'https://naomh-padraig.com/club-online-shop/ols/products/club-jersey');
+    await expect(page.getByRole('link', { name: 'Choose your size and buy' })).toHaveAttribute('href', 'https://naomh-padraig.com/club-online-shop/ols/products/club-jersey');
   });
 
   test('choices that cost different amounts show their price', async ({ page }) => {
     await page.goto('/shop/christmas-raffle/');
-    await expect(page.locator('.option li')).toHaveText(['5 tickets£5.00', '12 tickets£10.00']);
+    await expect(page.locator('.option dd')).toHaveText('5 tickets (£5.00), 12 tickets (£10.00)');
     await expect(page.locator('.product__image')).toHaveCount(0);
   });
 
