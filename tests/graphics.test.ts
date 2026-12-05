@@ -43,7 +43,7 @@ describe('OpponentLogoLibrary', () => {
     expect(OpponentLogoLibrary.initials("Naomh Úna CLG / St Agnes' GAC II")).toBe('NU');
   });
 
-  it('shows an amalgamation with its member clubs' crests', () => {
+  it("shows an amalgamation with its member clubs' crests", () => {
     const am = new OpponentLogoLibrary([
       { name: 'Éire Óg', logo: '/opponents/eire-og.png' },
       { name: "Naomh Úna CLG / St Agnes' GAC", logo: '/opponents/naomh-una-clg.png' },
