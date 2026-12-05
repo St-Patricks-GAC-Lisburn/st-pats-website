@@ -4,7 +4,6 @@ import PitchLines from '../components/PitchLines.astro';
 import FixtureRow from '../components/FixtureRow.astro';
 import StoryCard from '../components/StoryCard.astro';
 import TeamGroups from '../components/TeamGroups.astro';
-import LeagueTableView from '../components/LeagueTableView.astro';
 import { clubInfo, fixtureService, getNewsService, shopService } from '../lib/services';
 import { Format } from '../lib/format';
 
@@ -12,7 +11,6 @@ const news = await getNewsService();
 const upcoming = fixtureService.upcoming(4);
 const recent = fixtureService.results(4);
 const nextSenior = fixtureService.next('senior-men');
-const seniorTable = fixtureService.tablesForTeam('senior-men')[0];
 const stories = news.latest(3);
 const hasUpcoming = upcoming.length > 0;
 
@@ -36,11 +34,23 @@ const shopLine = onSale.length
     </div>
   </section>
 
-  <section class="section next" aria-labelledby="next-title">
+  <section class="section" aria-labelledby="news-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="news-title">Latest news</h2>
+        <a class="text-link" href="/news">News archive</a>
+      </div>
+      <div class="news-grid">
+        {stories.map((s) => <StoryCard story={s} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist next" aria-labelledby="next-title">
     <div class="wrap">
       <div class="section__head">
         <h2 id="next-title">{hasUpcoming ? 'Next up' : 'Latest results'}</h2>
-        <a class="text-link" href="/fixtures">All fixtures and results</a>
+        <span class="section__links"><a class="text-link" href="/fixtures">All fixtures and results</a> <a class="text-link" href="/fixtures#tables">League tables</a></span>
       </div>
 
       {nextSenior && (
@@ -60,7 +70,7 @@ const shopLine = onSale.length
     </div>
   </section>
 
-  <section class="section section--mist" aria-labelledby="teams-title">
+  <section class="section" aria-labelledby="teams-title">
     <div class="wrap">
       <div class="section__head">
         <h2 id="teams-title">Find your team</h2>
@@ -69,30 +79,6 @@ const shopLine = onSale.length
       <TeamGroups />
     </div>
   </section>
-
-  <section class="section" aria-labelledby="news-title">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 id="news-title">Club news</h2>
-        <a class="text-link" href="/news">News archive</a>
-      </div>
-      <div class="news-grid">
-        {stories.map((s) => <StoryCard story={s} />)}
-      </div>
-    </div>
-  </section>
-
-  {seniorTable && (
-    <section class="section section--mist" aria-labelledby="table-title">
-      <div class="wrap">
-        <div class="section__head">
-          <h2 id="table-title">Senior league table</h2>
-          <a class="text-link" href="/fixtures#tables">All tables</a>
-        </div>
-        <LeagueTableView table={seniorTable} heading={`${seniorTable.competition}, ${fixtureService.season}`} />
-      </div>
-    </section>
-  )}
 
   <section class="involved" aria-labelledby="involved-title">
     <div class="wrap">

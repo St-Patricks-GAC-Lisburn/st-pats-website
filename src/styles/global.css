@@ -141,6 +141,12 @@ p {
   margin: 0;
 }
 
+.section__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
 .lead {
   font-size: var(--step-1);
   color: var(--ink-soft);

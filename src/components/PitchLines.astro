@@ -3,7 +3,7 @@
  * Faint Gaelic football pitch markings, to scale (145 x 90 m, units are metres): the 13, 20
  * and 45 m lines and halfway, the small and large rectangles, the 13 m arc on each 20 m line,
  * the 40 m scoring arc (marked only outside the 20 m line), the goals and penalty spots.
- * The club crest sits faded at the top centre, over the halfway line.
+ * The club crest sits faded in the centre, on the halfway line.
  * Background texture for the home hero and page headers.
  */
 interface Props { class?: string }
@@ -59,10 +59,10 @@ const { class: className = '' } = Astro.props;
   .pitch-crest {
     position: absolute;
     left: 50%;
-    top: 0.9rem;
+    top: 50%;
     width: auto;
     height: min(72%, 240px);
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
     opacity: 0.14;
   }
 </style>
