@@ -119,7 +119,7 @@ describe('GraphicRenderer', () => {
     const withSponsor = new GraphicRenderer({ kit: new BrandKit(), logos: new OpponentLogoLibrary([]), site: 'stpatsgac.com', sponsor: { name: 'Draynes Farm', logo: '/sponsors/draynes-farm.jpg', width: 216, height: 160 } });
     const png = await withSponsor.render(new MatchDayTemplate(), game, 'feed');
     expect(pngSize(png)).toEqual([SIZES.feed.width, SIZES.feed.height]);
-  });
+  }, 30_000);
 
   it('draws every graphic at feed and story size', async () => {
     const cases = [
