@@ -3,27 +3,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import { clubInfo } from '../lib/services';
 
-const old = clubInfo.existingSite;
 const sections = [
   {
     id: 'wellbeing',
-    title: 'Wellbeing hub',
-    text: 'Advice and support for players, parents, carers and coaches, including additional needs and first aid.',
+    title: 'Wellbeing and safeguarding',
+    text: "Keeping children and young people safe is every member's responsibility. The safeguarding team's contacts, cardiac screening, first aid and where to get support.",
     links: [
-      { label: 'Wellbeing hub', href: `${old}/wellbeing-hub` },
-      { label: 'Under 12s', href: `${old}/under-12s` },
-      { label: 'Adults and teens', href: `${old}/adults-%26-teens` },
-      { label: 'Parents and carers', href: `${old}/parents-%26-carers` },
-      { label: 'Additional needs', href: `${old}/additional-needs` },
-      { label: 'Coaches', href: `${old}/coaches` },
-      { label: 'First aid', href: `${old}/first-aid` },
+      { label: 'Wellbeing', href: '/club/wellbeing/' },
+      { label: 'Safeguarding', href: '/club/wellbeing/#safeguarding' },
+      { label: 'Cardiac screening', href: '/club/wellbeing/#cardiac-screening' },
     ],
-  },
-  {
-    id: 'safeguarding',
-    title: 'Safeguarding',
-    text: "Keeping children and young people safe is every member's responsibility. Read the club's safeguarding information and how to raise a concern.",
-    links: [{ label: 'Club safeguarding', href: `${old}/club-safeguarding` }],
   },
   {
     id: 'policies',
@@ -37,15 +26,6 @@ const sections = [
     text: 'The club is run by a volunteer committee elected at the AGM.',
     links: [
       { label: 'Committee', href: '/club/committee/' },
-    ],
-  },
-  {
-    id: 'coaching',
-    title: 'Coaching materials and cardiac screening',
-    text: 'Resources for coaches, and information on cardiac screening for players.',
-    links: [
-      { label: 'Coaching materials', href: `${old}/coaching-materials` },
-      { label: 'Cardiac screening', href: `${old}/cardiacscreening` },
     ],
   },
 ];
