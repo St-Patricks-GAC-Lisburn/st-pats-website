@@ -16,6 +16,7 @@ import site from '../data/site.json';
 import committee from '../data/committee.json';
 import volunteering from '../data/volunteering.json';
 import documents from '../data/documents.json';
+import wellbeingData from '../data/wellbeing.json';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { TeamRecord } from '../domain/Team';
@@ -30,6 +31,7 @@ import { SponsorService } from '../services/SponsorService';
 import { CommitteeService } from '../services/CommitteeService';
 import { DocumentService } from '../services/DocumentService';
 import type { DocumentsRecord } from '../domain/ClubDocument';
+import type { WellbeingRecord } from '../domain/Wellbeing';
 import type { CommitteeRecord } from '../domain/Committee';
 import { NewsService } from '../services/NewsService';
 import { MembershipService } from '../services/MembershipService';
@@ -76,6 +78,9 @@ export const seasonArchive = new SeasonArchive(
 );
 
 export const sponsorService = new SponsorService(sponsors);
+
+/** The Wellbeing page: safeguarding contacts, cardiac screening, first aid, support links. */
+export const wellbeing: WellbeingRecord = wellbeingData;
 
 /** Opponents' crests (src/data/opponents.json), shown next to their names in fixture lists. */
 export const opponentLogos = new OpponentLogoLibrary(opponents.clubs);

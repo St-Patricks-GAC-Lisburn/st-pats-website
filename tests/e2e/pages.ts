@@ -20,6 +20,7 @@ export const PAGES: string[] = [
   '/club/',
   '/club/committee/',
   '/club/policies/',
+  '/club/wellbeing/',
   '/sponsors/',
   '/contact/',
   '/volunteer/',

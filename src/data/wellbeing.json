@@ -1,0 +1,80 @@
+{
+  "note": "The Wellbeing page (/club/wellbeing/). Moved from the old site's Wellbeing hub, Club Safeguarding, Cardiac Screening and First Aid pages in December 2026, keeping only links that still worked. Never add personal phone numbers or home addresses: use role emails or the contact form.",
+  "intro": "The club recognises health and wellbeing as a core value: physical, mental, social and spiritual. Here you'll find the club's safeguarding contacts, cardiac screening, first aid and places to get support.",
+  "values": [
+    "Recognise health and wellbeing as a core value.",
+    "Make our club as healthy as possible and set a good example through our practices, policies and partnerships.",
+    "Extend our positive influence beyond our members into the local community.",
+    "Value all our members and offer people of all abilities and backgrounds the chance to take part in a meaningful way, throughout their lives.",
+    "Work in partnership to build stronger, more connected communities."
+  ],
+  "safeguarding": {
+    "team": [
+      { "role": "Children's Officer", "name": "Annie Doran", "email": "childrensofficer.lisburnstpatricks.antrim@gaa.ie" },
+      { "role": "Designated Liaison Person", "name": "Chris O'Neill", "email": "secretary.lisburnstpatricks.antrim@gaa.ie" },
+      { "role": "Safeguarding team", "name": "Roisin McGarry" },
+      { "role": "Safeguarding team", "name": "Tony Ewing" }
+    ],
+    "statement": "The club's Child Safeguarding Statement was agreed by the Club Executive Committee on 7 May 2025, after a risk assessment the same day, and is due for review by 7 May 2027. It follows the Gaelic Games Child Safeguarding Policy."
+  },
+  "cardiac": {
+    "paragraphs": [
+      "Cardiac screening helps find, early, people who may be at risk of sudden cardiac death. The GAA recommends it once for everyone over 14, repeated before the age of 25.",
+      "Fill in the questionnaire on the form first. If you answer yes to any question, see your GP, who can do a physical examination and arrange an ECG. A completed ECG can be passed through the GAA to an experienced cardiologist for further checks.",
+      "Tell your coach about any health concerns the screening raises. For questions, contact the club's Health & Well-Being Officer through the contact form."
+    ],
+    "form": { "title": "GAA Cardiac Screening Protocol (form)", "file": "/documents/gaa-cardiac-screening-form.pdf" }
+  },
+  "firstAid": {
+    "steps": ["Call 999.", "Start CPR.", "Ask someone to bring a defibrillator if there's one nearby.", "Turn on the defibrillator and follow its instructions."],
+    "links": [
+      { "title": "How to do CPR", "url": "https://www.bhf.org.uk/how-you-can-help/how-to-save-a-life/how-to-do-cpr", "note": "British Heart Foundation" },
+      { "title": "How to use a defibrillator", "url": "https://www.bhf.org.uk/how-you-can-help/how-to-save-a-life/defibrillators", "note": "British Heart Foundation" }
+    ]
+  },
+  "support": [
+    {
+      "title": "Talk to someone now",
+      "links": [
+        { "title": "Lifeline", "url": "https://www.lifelinehelpline.info/", "note": "Northern Ireland's crisis response helpline." },
+        { "title": "Samaritans", "url": "https://www.samaritans.org/how-we-can-help/contact-samaritan/" },
+        { "title": "Helplines NI", "url": "https://www.helplinesni.com/", "note": "Over 30 helplines across Northern Ireland: information, advice, counselling and a listening ear." },
+        { "title": "PIPS Charity", "url": "https://pipscharity.com/" }
+      ]
+    },
+    {
+      "title": "Mental health and wellbeing",
+      "links": [
+        { "title": "AWARE NI", "url": "https://www.aware-ni.org/", "note": "Depression and bipolar support." },
+        { "title": "Mind Your Head", "url": "https://www.mindyourhead.org.uk/support" },
+        { "title": "Every Mind Matters", "url": "https://www.nhs.uk/every-mind-matters/", "note": "NHS" },
+        { "title": "Take 5 Steps to Wellbeing", "url": "https://ulster.gaa.ie/health/programmes/mental-health/ulster-gaa-take-5-steps-wellbeing/", "note": "Ulster GAA" },
+        { "title": "Youth Wellness Web", "url": "http://www.cypsp.hscni.net/youth-wellness-web/", "note": "For young people." },
+        { "title": "Cruse Bereavement Support", "url": "https://www.cruse.org.uk/postcode-lookup/" },
+        { "title": "The Rainbow Project", "url": "https://www.rainbow-project.org/" },
+        { "title": "Cara-Friend", "url": "https://cara-friend.org.uk/" }
+      ]
+    },
+    {
+      "title": "Parents, carers and additional needs",
+      "links": [
+        { "title": "YoungMinds: for parents", "url": "https://www.youngminds.org.uk/parent/" },
+        { "title": "Autism NI", "url": "https://autismni.org/" },
+        { "title": "Middletown Centre for Autism", "url": "https://www.middletownautism.com/" },
+        { "title": "Support for learning disability, autism and ADHD", "url": "https://www.familysupportni.gov.uk/Support/21/support-for-learning-disability-autism-and-adhd", "note": "Family Support NI" },
+        { "title": "SENAC", "url": "https://senac.co.uk/", "note": "Advice on special educational needs." },
+        { "title": "Carers UK (Northern Ireland)", "url": "https://www.carersuk.org/ni" },
+        { "title": "Relate NI", "url": "https://www.relateni.org/" },
+        { "title": "Be Internet Legends", "url": "https://beinternetlegends.withgoogle.com/en_uk/parents", "note": "Staying safe online." }
+      ]
+    },
+    {
+      "title": "Money and the GAA",
+      "links": [
+        { "title": "Money and debt advice", "url": "https://www.adviceni.net/money-debt", "note": "Advice NI" },
+        { "title": "GAA Community & Health", "url": "https://www.gaa.ie/my-gaa/community-and-health" }
+      ]
+    }
+  ],
+  "disclaimer": "We are not responsible for the content of these websites and do not necessarily endorse them. They are for information only and are not a substitute for advice from a GP or other healthcare professional."
+}

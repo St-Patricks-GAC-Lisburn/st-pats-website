@@ -7,12 +7,22 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 ## Next session: start here
 
 1. **Shop address before 28 Feb 2027 (Johny).** Every Buy link goes to the GoDaddy store at `naomh-padraig.com/club-online-shop/...`, which stops working there once naomh-padraig.com points at Netlify. Ask GoDaddy chat whether the store can stay on its own address (`stpatricksgac.com`, which redirects today, or `shop.naomh-padraig.com`); then change `shop.storeUrl` in `club.json`. The GoDaddy plan renews that day (£388.66).
-2. **Old-site pages still to move:** wellbeing, safeguarding, coaching materials, cardiac screening.
+2. **Confirm with the committee:** the Children's Officer (the committee list says "tbc"; the old safeguarding page and the May 2025 statement say Annie Doran) and their email (the old page had `childrensofficer.stpatrickslisburn...`, the statement `childrensofficer.lisburnstpatricks...`; the site uses the statement's). Whether the safeguarding statement PDF can go on the site (it has a street address that may be someone's home).
 3. **2027 fixtures (about 10 March 2027):** check the sync picks them up and archives 2026.
 4. **Waiting on the club:** newer policy documents; crests for Black Mountain Gaels and Moneyglass Gaels' other clubs; a high-resolution Draynes Farm logo; a second admin on GitHub and Netlify.
 5. **Last:** stpatsgac.com DNS (B3), then naomh-padraig.com once the committee approves.
 
 ## Session 3: 2026-12-05
+
+### Old-site pages moved: Wellbeing page, pitchside advertising (2026-12-05)
+
+Branch: `old-site-pages`.
+
+- The old site's Wellbeing menu was 6 pages (hub, adults and teens, parents and carers, under 12s, additional needs, coaches) plus Club Safeguarding, Coaching Materials, Cardiac Screening and First Aid: about 140 outside links, mostly from 2020. A check found 31 dead links, 22 that block automated checks, and 2 old domains now serving spam (a payday-loan page and an unrelated site). Johny chose **one tidy page**: new **/club/wellbeing/** from `src/data/wellbeing.json`: the club's wellbeing values, the safeguarding team (names and role emails), the statement's dates (agreed 7 May 2025, review by 7 May 2027), cardiac screening with the blank GAA form (`public/documents/gaa-cardiac-screening-form.pdf`), first aid (CPR and defibrillator steps, BHF links), and 22 support links that still work in 4 groups. COVID-era content, the 2020 contests and dead links dropped.
+- **Left out on purpose:** personal mobile numbers (Children's Officer, Designated Liaison Person, Health & Well-Being Officer, the pitchside contact), the cardiac cover letter PDF (it has a mobile number; its text is on the page without it), the safeguarding statement PDF (a street address that may be a home address), the 2021 coaching enrolment key and its dead course links, the wellbeing Gmail address (not known to be monitored; the page points to the contact form).
+- Club page: the Wellbeing, Safeguarding and Cardiac screening links go to the new page; the "Coaching materials" section is gone (every link was dead; Access NI is on Club policies). Footer links updated. Santa 2026 on the old site is the separate "24 Skills of Christmas" advent site; not moved.
+- **Sponsors page:** "Advertise pitchside" now lists the old page's benefits; no price (the 2021 "from £300") and no phone number until the committee confirms them (Johny's choice).
+- Tests: `tests/wellbeing.test.ts` (no personal phone numbers or emails, full link addresses, the form file exists); the page is in the e2e page list (390px and 1366px, axe) and the sitemap. Checked by eye at 390px and 1366px, no sideways scroll.
 
 ### Upcoming games with crests (2026-12-05)
 

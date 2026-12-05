@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { wellbeing as w } from '../../lib/services';
+
+const sections = [
+  { id: 'safeguarding', title: 'Safeguarding' },
+  { id: 'cardiac-screening', title: 'Cardiac screening' },
+  { id: 'first-aid', title: 'First aid' },
+  { id: 'support', title: 'Support' },
+];
+const host = (url: string) => new URL(url).host.replace(/^www\./, '');
+---
+<BaseLayout title="Wellbeing" description="St Pats Lisburn safeguarding contacts, cardiac screening, first aid and where to get support.">
+  <PageHead title="Wellbeing" intro={w.intro} />
+
+  <div class="wrap wellbeing">
+    <nav class="jump" aria-label="On this page">
+      {sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+    </nav>
+
+    <section class="block" aria-labelledby="values-title">
+      <h2 id="values-title">As a club we</h2>
+      <ul class="values">{w.values.map((v) => <li>{v}</li>)}</ul>
+    </section>
+
+    <section id="safeguarding" class="block" aria-labelledby="safeguarding-title">
+      <h2 id="safeguarding-title">Safeguarding</h2>
+      <p>Keeping children and young people safe is every member's responsibility. If you are worried about a child, contact the Children's Officer or the Designated Liaison Person. If a child is in immediate danger, call 999.</p>
+      <ul class="people">
+        {w.safeguarding.team.map((p) => (
+          <li>
+            <span class="people__role">{p.role}</span>
+            <strong>{p.name}</strong>
+            {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
+          </li>
+        ))}
+      </ul>
+      <p>{w.safeguarding.statement} Read the <a href="https://www.gaa.ie/the-gaa/child-safeguarding-and-protection/child-safeguarding-policy" target="_blank" rel="noopener">Gaelic Games Child Safeguarding Policy</a>, and the club's codes and Access NI vetting on <a href="/club/policies/">Club policies</a>.</p>
+    </section>
+
+    <section id="cardiac-screening" class="block" aria-labelledby="cardiac-title">
+      <h2 id="cardiac-title">Cardiac screening</h2>
+      {w.cardiac.paragraphs.map((p) => <p>{p}</p>)}
+      <p><a class="btn btn--navy" href={w.cardiac.form.file} download>Download the form (PDF)</a></p>
+    </section>
+
+    <section id="first-aid" class="block" aria-labelledby="first-aid-title">
+      <h2 id="first-aid-title">First aid: cardiac arrest</h2>
+      <p>Cardiac arrest can happen to anyone, at any time. If you come across someone in cardiac arrest:</p>
+      <ol class="steps">{w.firstAid.steps.map((s) => <li>{s}</li>)}</ol>
+      <ul class="links">
+        {w.firstAid.links.map((l) => (
+          <li><a href={l.url} target="_blank" rel="noopener">{l.title}</a>{l.note && <span class="muted"> · {l.note}</span>}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="support" class="block" aria-labelledby="support-title">
+      <h2 id="support-title">Support</h2>
+      {w.support.map((g) => (
+        <div class="group">
+          <h3>{g.title}</h3>
+          <ul class="links">
+            {g.links.map((l) => (
+              <li>
+                <a href={l.url} target="_blank" rel="noopener">{l.title}</a>
+                <span class="muted small">{l.note ? `${l.note} ` : ''}({host(l.url)})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="muted small">{w.disclaimer}</p>
+      <p>Suggestions for this page? <a href="/contact">Contact the club</a>.</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .wellbeing {
+    padding-block: 1.5rem 3.5rem;
+    max-width: 860px;
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+
+  .block {
+    padding-block: 1.5rem 0.5rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .values,
+  .steps {
+    padding-left: 1.25rem;
+  }
+
+  .values li,
+  .steps li {
+    margin-bottom: 0.4rem;
+  }
+
+  .people {
+    list-style: none;
+    margin: 1rem 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .people li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.8rem 1rem;
+    background: var(--mist);
+    border-radius: var(--radius-m);
+  }
+
+  .people a {
+    overflow-wrap: anywhere;
+  }
+
+  .people__role {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .group h3 {
+    margin-top: 1.25rem;
+  }
+
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .links li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .links a {
+    font-weight: 600;
+  }
+
+  @media (min-width: 680px) {
+    .people {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

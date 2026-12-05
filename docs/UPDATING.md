@@ -120,6 +120,14 @@ The policies page is `/club/policies/`. Files live in `public/documents/`; the l
 - Remove an old version's file when you replace it. `npm test` checks every listed file exists. The page shows each file's type and size automatically.
 - Check new documents contain no personal phone numbers or emails (club role addresses are fine).
 
+## Wellbeing and safeguarding
+
+The Wellbeing page (/club/wellbeing/) is `src/data/wellbeing.json`: the safeguarding team, the safeguarding statement's dates, cardiac screening text and form, first-aid steps, and support links in groups.
+
+- **Safeguarding team changes:** edit `safeguarding.team`. Use the club's role email addresses (e.g. `childrensofficer.lisburnstpatricks.antrim@gaa.ie`), never personal phone numbers or emails; a test checks this.
+- **New safeguarding statement** (due for review by 7 May 2027): update the dates in `safeguarding.statement`.
+- **Support links:** add `{ "title", "url", "note" }` to a group. Check the link opens first; `npm run links:external` checks them all.
+
 ## Committee
 
 Edit `src/data/committee.json` after each AGM or change of officer. For a post nobody holds, leave out `name` and set `"status": "vacant"` or `"status": "tbc"`. Update `asOf` to the date you checked. Names and roles only: never phone numbers or emails (the contact form passes messages on). The page is /club/committee/.
