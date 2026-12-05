@@ -9,8 +9,9 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
-// Social sites block automated checks, so they'd only ever report false alarms.
-const SKIP = /^(https?:\/\/)?(www\.)?(facebook|instagram|x|twitter|youtube)\.com/i;
+// Sites that refuse automated requests (HTTP 403) but work in a browser, so they'd only ever
+// report false alarms: social media, and O'Neills (confirmed working by hand, Dec 2026).
+const SKIP = /^(https?:\/\/)?(www\.)?(facebook\.com|instagram\.com|x\.com|twitter\.com|youtube\.com|oneills\.com)/i;
 // The site's own address (astro.config.mjs "site") isn't an external link.
 const OWN_SITE = new URL(readFileSync(path.join(root, 'astro.config.mjs'), 'utf8').match(/site:\s*'([^']+)'/)![1]).host;
 

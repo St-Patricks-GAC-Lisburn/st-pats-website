@@ -4,6 +4,12 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ---
 
+## Session 3: 2026-12-05
+
+- **PR #1 merged by Johny** (`70fd471`); Netlify deployed it to production.
+- Repo setting **"Automatically delete head branches" turned on** (Johny's rule: never reuse a merged branch; always cut a new branch from an up-to-date `main`). Added to `CONTRIBUTING.md` and `AGENTS.md`. Local clean-up: only `main` remains locally; every old branch is preserved on the `archive` remote (the old private repo). The `public-repo` prep branch was removed after confirming its tree was identical to the public starting commit.
+- **External links:** the Marsden Recovery sponsor link was out of date; it's now https://www.marsdenrecoveryspecialists.co.uk/ (Johny's correction, checked: 200). O'Neills returns 403 to automated checks but works in a browser (Johny confirmed), so it joins social media in the link checker's skip list.
+
 ## C5 quality: tests, CI and contributor docs (2026-12-04)
 
 Branch: `ci-and-tests` (the first pull request on the club repo). Johny (an SDET) chose: required checks for unit, e2e and accessibility; Lighthouse and external links warn only; no visual regression; PRs with protected `main`; fixed test data.
@@ -377,9 +383,9 @@ Notes:
 
 ### Needs Johny
 
-- [ ] Review and merge the first pull request (tests, CI, docs) on the club repo.
+- [x] PR #1 reviewed and merged (2026-12-05).
 - [ ] Approve creating a deploy key for the fixtures bot, so `main` can require pull requests and green checks (see "Protecting main").
-- [ ] Check two external links in a browser: marsdenrecovery.com (sponsor; didn't respond) and the O'Neills team shop (403 to automated checks).
+- [x] External links: Marsden URL corrected; O'Neills works in a browser (2026-12-05).
 - [ ] Later, for handover: consider a club-owned Netlify team and transfer the project into it.
 
 - [ ] Shop: in GoDaddy (Store → Categories) delete Club Holiday, Club Dinner Dance and Juvenile Awards; create Events, Draws, Camps, Golf Day, Club Gear, G4MO and Website photo OK; put G4MO Jersey in G4MO (and Website photo OK if he's happy its photo shows).
