@@ -267,10 +267,11 @@ The club's emails to members go out through **GoDaddy Email Marketing**, part of
 **Add people**
 - **Customers → Add Contacts**: add manually, upload a file (CSV) or paste a list; pick the list; set the permission. Only add people who asked for club emails ("Subscribed"). Never re-add someone who unsubscribed: GoDaddy handles unsubscribes and they must stay off.
 - **People who sign up on the website** (the "Get the club newsletter" form at the bottom of every page): each sign-up is emailed to the club and kept in Netlify. GoDaddy can't take sign-ups from another website directly, so move them across every week or two:
-  1. Netlify → the **stpatsgac** project → **Forms** → **newsletter** → **Download as CSV**.
-  2. GoDaddy → **Email Marketing → Customers → Add Contacts → Upload an existing file**; choose the CSV, match the **name** and **email** columns, pick the list, and set the permission to **Subscribed** (everyone on this form ticked "Yes, send me the St Pats club newsletter").
+  1. Netlify → the **stpatsgac** project → **Forms** → **newsletter** → **Download as CSV**. Open it and delete anything obviously fake (gibberish names, the same address many times).
+  2. GoDaddy → **Email Marketing → Customers → Add Contacts → Upload an existing file**; choose the CSV, match the **name** and **email** columns, pick the list, and set the permission to **Subscribed (Double Opt-In)**. Each person then has to confirm by email before they join, so if someone signs up another person's address as a prank, that person never gets club emails (which also stops "this is spam" reports hurting the club's emails for everyone). Test it once with your own address to see what GoDaddy sends.
   3. Back in Netlify, delete the sign-ups you've uploaded (each one's **⋯ → Delete**), so the next download has only new people and their details don't sit in two places.
   Netlify's free plan takes 100 form messages a month across all the site's forms, plenty for a club.
+- **Spam on the website forms:** every form has a hidden spam trap that bots fill in and people never see; Netlify drops those. Netlify's spam filter (Akismet) also moves suspicious messages to **Forms → Spam submissions** without emailing the club; check there now and then for real people caught by mistake. If bots ever get through in numbers, a "not a robot" check can be added to a form with `data-netlify-recaptcha="true"` and a `<div data-netlify-recaptcha="true"></div>` (ask a developer); it's off for now because it adds a hurdle for real people and loads Google's code.
 
 **Who can use it:** whoever can log in to the club's GoDaddy account. To give someone else access without sharing the password, use **Quick Links → User Permissions** on the Email Marketing page.
 

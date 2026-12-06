@@ -14,6 +14,14 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 4: 2026-12-06
 
+### Newsletter: live, double opt-in against fake sign-ups
+
+Branch: `newsletter-double-opt-in`.
+
+- After PRs #17 and #18 deployed, Netlify lists the **newsletter** form; Johny's test sign-up arrived with name, email and the consent tick (checked by field names only, not the details).
+- Johny asked how to guard against spam. Already in place: the honeypot on every form, and Netlify's Akismet filter (flagged messages go to Spam submissions, no email). Added to UPDATING: upload website sign-ups to GoDaddy as **Subscribed (Double Opt-In)** so each person confirms by email (stops someone signing up other people's addresses, and the spam reports that would follow), a quick look at the CSV before uploading, and how to add reCAPTCHA if bots ever get through (off for now).
+
+
 ### Newsletter sign-up form
 
 Branch: `newsletter-signup`.
