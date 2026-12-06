@@ -245,6 +245,31 @@ Until a club has a crest, its poster shows the club's initials in a badge, so no
 
 Address, social links and shop links live in `src/data/club.json`.
 
+## Club newsletter (GoDaddy Email Marketing)
+
+The club's emails to members go out through **GoDaddy Email Marketing**, part of the club's GoDaddy plan. It replaced Mailchimp in December 2026 (Mailchimp moved to a paid plan). The contact list lives only in GoDaddy: **never put members' email addresses in this repository or on the website** (the repository is public).
+
+**Where:** GoDaddy → **Email Marketing**. Tabs: **Campaigns** (emails), **Customers** (contacts and lists), **Settings** (sender name, from address, the club's postal address, which anti-spam law requires in every email).
+
+**Allowance:** 100,000 email credits a month (one per email sent), shown on the right of every Email Marketing page. Sending to the whole list once uses one credit per contact, so a weekly email is well within it.
+
+**Send an email**
+1. **Campaigns** → open the club template (**St Pats Club News**) → **⋯ → Duplicate**, so the template stays clean.
+2. Edit the copy: subject line, text, pictures, links to the website.
+3. **Send a test** to yourself and check it on your phone.
+4. **Schedule** or **Send**. Results (opens, clicks) appear under **Campaigns → Sent**.
+
+**Weekly club email (suggested routine, Monday):**
+- **Last week:** results from [Fixtures and results](https://stpatsgac.netlify.app/fixtures/) and new stories from [News](https://stpatsgac.netlify.app/news/).
+- **This week:** the fixtures; the "Games this week" picture from `npm run graphics -- week` (see "Social media graphics") can go straight into the email.
+- Keep it short and link to the website for the details.
+
+**Add people**
+- **Customers → Add Contacts**: add manually, upload a file (CSV) or paste a list; pick the list; set the permission. Only add people who asked for club emails ("Subscribed"). Never re-add someone who unsubscribed: GoDaddy handles unsubscribes and they must stay off.
+- People who sign up on the website: see "Newsletter sign-up" in `docs/ROADMAP.md` (not built yet; GoDaddy has no sign-up form or link for other websites, so new sign-ups would be uploaded by hand).
+
+**Who can use it:** whoever can log in to the club's GoDaddy account. To give someone else access without sharing the password, use **Quick Links → User Permissions** on the Email Marketing page.
+
 ## Form emails (contact, volunteer, family membership)
 
 Messages sent through the website's forms are stored in Netlify (**Forms** in the project dashboard) and emailed to whoever is set up under **Forms → Submission notifications**. To change who gets them (for example when a new PRO or registrar takes over), edit or add a notification there. An address outside the Netlify team must click a confirmation link before it receives anything.
