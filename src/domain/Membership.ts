@@ -1,8 +1,8 @@
 export interface MembershipCategory {
   id: string;
   name: string;
-  /** Annual fee in pounds. */
-  price: number;
+  /** Annual fee in pounds, or null until the committee sets it. */
+  price: number | null;
   description?: string;
 }
 
@@ -17,8 +17,6 @@ export interface FamilyRules {
 
 export interface MembershipConfig {
   season: string;
-  /** True while the fees are examples and the committee has not set real prices. */
-  pricesArePlaceholders: boolean;
   categories: MembershipCategory[];
   familyRules: FamilyRules;
   foireannUrl: string;
@@ -35,6 +33,11 @@ export interface FamilyQuoteLine {
   name: string;
   category: string;
   price: number;
+}
+
+/** True once the committee has set every fee for the season. */
+export function feesAreSet(config: MembershipConfig): boolean {
+  return config.categories.length > 0 && config.categories.every((c) => c.price !== null);
 }
 
 export interface FamilyQuote {
@@ -55,9 +58,10 @@ export class FamilyMembershipCalculator {
   constructor(private readonly config: MembershipConfig) {}
 
   quote(members: FamilyMemberInput[]): FamilyQuote {
+    if (!feesAreSet(this.config)) throw new Error(`The ${this.config.season} fees are not set yet`);
     const lines = members.map((m) => {
       const category = this.category(m.categoryId);
-      return { name: m.name.trim() || 'Member', category: category.name, price: category.price };
+      return { name: m.name.trim() || 'Member', category: category.name, price: category.price ?? 0 };
     });
 
     const subtotal = round2(lines.reduce((sum, l) => sum + l.price, 0));
@@ -128,19 +132,31 @@ export class FamilyRegistration {
 
   /** The members and price as plain text for the email, one member per line. */
   summary(): string {
-    const q = this.quote();
     const gbp = (n: number) => `£${n.toFixed(2)}`;
-    const memberLines = this.members.map((m, i) => {
-      const age = this.ageInSeason(m.dateOfBirth);
-      const dob = m.dateOfBirth ? FamilyRegistration.ukDate(m.dateOfBirth) : 'no date of birth';
-      const line = q.lines[i];
-      return `${i + 1}. ${line.name}, born ${dob}${age !== null ? ` (age ${age} on 31 Dec ${this.config.season})` : ''}, ${line.category}, ${gbp(line.price)}`;
-    });
+    if (!feesAreSet(this.config)) {
+      const { minMembers, discountRate, cap } = this.config.familyRules;
+      const memberLines = this.members.map((m, i) => `${i + 1}. ${this.describe(m)}, ${this.categoryName(m.categoryId)}`);
+      const note = `Price: to be confirmed by the registrar (the ${this.config.season} fees aren't set yet; families of ${minMembers} or more get ${Math.round(discountRate * 100)}% off, and no family pays more than ${gbp(cap)}).`;
+      return [...memberLines, '', note].join('\n');
+    }
+    const q = this.quote();
+    const memberLines = this.members.map((m, i) => `${i + 1}. ${this.describe(m)}, ${q.lines[i].category}, ${gbp(q.lines[i].price)}`);
     const priceLines = [`Subtotal: ${gbp(q.subtotal)}`];
     if (q.discountApplied) priceLines.push(`Family discount (${Math.round(this.config.familyRules.discountRate * 100)}%): -${gbp(q.discount)}`);
     if (q.capApplied) priceLines.push(`Family cap of ${gbp(this.config.familyRules.cap)}: -${gbp(q.capReduction)}`);
-    priceLines.push(`Total quoted: ${gbp(q.total)}${this.config.pricesArePlaceholders ? ' (example fees, not yet confirmed by the committee)' : ''}`);
+    priceLines.push(`Total quoted: ${gbp(q.total)}`);
     return [...memberLines, '', ...priceLines].join('\n');
+  }
+
+  /** "Name, born 12/03/2015 (age 12 on 31 Dec 2027)" */
+  private describe(m: FamilyMemberInput): string {
+    const age = this.ageInSeason(m.dateOfBirth);
+    const dob = m.dateOfBirth ? FamilyRegistration.ukDate(m.dateOfBirth) : 'no date of birth';
+    return `${m.name.trim() || 'Member'}, born ${dob}${age !== null ? ` (age ${age} on 31 Dec ${this.config.season})` : ''}`;
+  }
+
+  private categoryName(id: string): string {
+    return this.config.categories.find((c) => c.id === id)?.name ?? id;
   }
 
   private static parseDate(value: string | undefined): Date | null {

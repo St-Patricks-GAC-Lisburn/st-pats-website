@@ -1,13 +1,38 @@
 {
+  "note": "Membership for the season. price: the fee in pounds, or null until the committee sets it (the Join page then shows no prices and says the fees are to be confirmed). familyRules are the club's real rules.",
   "season": "2027",
-  "pricesArePlaceholders": true,
   "foireannUrl": "https://www.foireann.ie/",
-  "familyRules": { "minMembers": 2, "discountRate": 0.2, "cap": 350 },
+  "familyRules": {
+    "minMembers": 2,
+    "discountRate": 0.2,
+    "cap": 350
+  },
   "categories": [
-    { "id": "adult-player", "name": "Adult player", "price": 150, "description": "Senior men and ladies" },
-    { "id": "youth-player", "name": "Youth player (U12 – U21)", "price": 100 },
-    { "id": "juvenile-player", "name": "Juvenile player (U6 – U12)", "price": 80 },
-    { "id": "student", "name": "Student / unemployed", "price": 80 },
-    { "id": "non-playing", "name": "Non-playing member / parent", "price": 30 }
+    {
+      "id": "adult-player",
+      "name": "Adult player",
+      "price": null,
+      "description": "Senior men and ladies"
+    },
+    {
+      "id": "youth-player",
+      "name": "Youth player (U12 – U21)",
+      "price": null
+    },
+    {
+      "id": "juvenile-player",
+      "name": "Juvenile player (U6 – U12)",
+      "price": null
+    },
+    {
+      "id": "student",
+      "name": "Student / unemployed",
+      "price": null
+    },
+    {
+      "id": "non-playing",
+      "name": "Non-playing member / parent",
+      "price": null
+    }
   ]
 }

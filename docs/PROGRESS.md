@@ -7,10 +7,19 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 ## Next session: start here
 
 1. **Shop address before 28 Feb 2027 (Johny).** Every Buy link goes to the GoDaddy store at `naomh-padraig.com/club-online-shop/...`, which stops working there once naomh-padraig.com points at Netlify. Ask GoDaddy chat whether the store can stay on its own address (`stpatricksgac.com`, which redirects today, or `shop.naomh-padraig.com`); then change `shop.storeUrl` in `club.json`. The GoDaddy plan renews that day (£388.66).
-2. **Committee, next meeting:** the pitchside advertising price (the old site said "from £300" in 2021; Johny to find out). Confirm the Children's Officer's email address (the old site had `childrensofficer.stpatrickslisburn...`, the 2025 statement `childrensofficer.lisburnstpatricks...`); until then the page shows no email for the role.
+2. **Committee, next meeting:** the **2027 membership fees** (set each `price` in `src/data/membership.json`; the Join page then shows them and the family calculator comes back); the pitchside advertising price (the old site said "from £300" in 2021; Johny to find out). Confirm the Children's Officer's email address (the old site had `childrensofficer.stpatrickslisburn...`, the 2025 statement `childrensofficer.lisburnstpatricks...`); until then the page shows no email for the role.
 3. **2027 fixtures (about 10 March 2027):** check the sync picks them up and archives 2026.
 4. **Waiting on the club:** newer policy documents; crests for Black Mountain Gaels and Moneyglass Gaels' other clubs; a high-resolution Draynes Farm logo; a second admin on GitHub and Netlify.
 5. **Last:** stpatsgac.com DNS (B3), then naomh-padraig.com once the committee approves.
+
+## Session 4: 2026-12-06
+
+### News: LGFA Level 1 coaches; 2027 fees not set yet
+
+Branch: `news-coaches-and-fees`.
+
+- **Story:** "Congratulations to our new LGFA Level 1 coaches" (Paul, Gavin, Grant, Conor and Christina, course on 5 December), text as Johny posted on Facebook and Instagram, with the photo he supplied (five adult coaches; added at his request, so approved): `public/images/news/2026-12-lgfa-level-1-coaching-course-1080.webp` and `-540.webp` (metadata stripped). Story pictures now take their real size from the file (portrait posters and landscape photos); landscape pictures can be wider (760 px).
+- **2027 membership fees aren't set** (Johny). The example prices (£150, £100, £80, £80, £30) are gone from `src/data/membership.json`: each `price` is `null` until the committee sets it, replacing the old `pricesArePlaceholders` flag. While any fee is unset, the Join page says the 2027 fees haven't been set yet and lists the membership types as "To be confirmed"; the family form still takes registrations with "Price to be confirmed", and the registrar's email says the price is to be confirmed and gives the family rules. Johny confirmed the **20% family discount (2 or more) and the £350 cap are real**, so they stay. The e2e build uses its own test fees (`tests/e2e/data/membership.json`) so the calculator stays tested. 4 new unit tests.
 
 ## Session 3: 2026-12-05
 

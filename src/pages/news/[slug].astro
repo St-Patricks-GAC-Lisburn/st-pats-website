@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import path from 'node:path';
+import sharp from 'sharp';
 import { getNewsService, teamService } from '../../lib/services';
 
 export async function getStaticPaths() {
@@ -17,6 +19,8 @@ const { Content } = await render(entry);
 const pageUrl = new URL(story.url, Astro.site).toString();
 const share = encodeURIComponent(pageUrl);
 const text = encodeURIComponent(story.title);
+// The picture's real size, so the page reserves the right space (portrait posters, landscape photos).
+const imageSize = story.data.image ? await sharp(path.join(process.cwd(), 'public', story.data.image)).metadata() : null;
 ---
 <BaseLayout title={story.title} description={story.data.summary} image={`/og/news/${story.slug}.png`} ogType="article">
   <PageHead title={story.title}>
@@ -29,14 +33,14 @@ const text = encodeURIComponent(story.title);
       <p class="photos"><a class="btn btn--navy" href={story.data.photos} target="_blank" rel="noopener">See the photos on Facebook</a></p>
     )}
     {story.data.image && (
-      <figure class="poster">
+      <figure class:list={["poster", imageSize && imageSize.width! > imageSize.height! && "poster--wide"]}>
         <img
           src={story.data.image.replace('-1080.webp', '-540.webp')}
           srcset={`${story.data.image.replace('-1080.webp', '-540.webp')} 540w, ${story.data.image} 1080w`}
-          sizes="(min-width: 600px) 520px, 100vw"
+          sizes={imageSize && imageSize.width! > imageSize.height! ? "(min-width: 820px) 760px, 100vw" : "(min-width: 600px) 520px, 100vw"}
           alt={story.data.imageAlt ?? ''}
-          width="1080"
-          height="1156"
+          width={imageSize?.width}
+          height={imageSize?.height}
           decoding="async"
         />
       </figure>
@@ -89,6 +93,10 @@ const text = encodeURIComponent(story.title);
   .poster {
     margin: 0 0 1.75rem;
     max-width: 520px;
+  }
+
+  .poster--wide {
+    max-width: 760px;
   }
 
   .poster img {

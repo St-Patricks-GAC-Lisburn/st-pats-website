@@ -6,6 +6,7 @@ import { membershipService } from '../lib/services';
 const m = membershipService;
 const rules = m.familyRules;
 const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
+const feesSet = m.feesSet;
 ---
 <BaseLayout title="Join St Pats" description="Join St Pats Lisburn: membership fees, family discount and how to register." showSponsors={false}>
   <PageHead title="Join St Pats" intro="Players, parents and supporters are all welcome. Here's how to become a member." />
@@ -23,13 +24,13 @@ const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
 
     <section class="block" aria-labelledby="fees">
       <h2 id="fees">Membership fees {m.season}</h2>
-      {m.pricesArePlaceholders && (
-        <div class="notice"><p><strong>Example fees.</strong> The {m.season} fees are set by the committee early in the new year and will be shown here.</p></div>
+      {!feesSet && (
+        <div class="notice"><p><strong>The {m.season} fees haven't been set yet.</strong> They'll be shown here once the committee agrees them. You can still register now: the registrar will confirm your price.</p></div>
       )}
       <table class="fees">
         <tbody>
           {m.categories.map((c) => (
-            <tr><th scope="row">{c.name}{c.description && <span class="muted"> {c.description}</span>}</th><td>{gbp(c.price)}</td></tr>
+            <tr><th scope="row">{c.name}{c.description && <span class="muted"> {c.description}</span>}</th>{c.price === null ? <td class="tbc">To be confirmed</td> : <td>{gbp(c.price)}</td>}</tr>
           ))}
         </tbody>
       </table>
@@ -40,14 +41,14 @@ const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
       <h2 id="how">How to register</h2>
       <ol class="steps">
         <li><strong>Joining on your own?</strong> Register and pay on <a href={m.foireannUrl} target="_blank" rel="noopener">Foireann</a>, the GAA's membership system.</li>
-        <li><strong>Registering a family?</strong> Use the family form below. It works out your discount, and the club registrar adds everyone to Foireann for you.</li>
+        <li><strong>Registering a family?</strong> Use the family form below. {feesSet ? 'It works out your discount, and the' : 'The'} club registrar adds everyone to Foireann for you.</li>
         <li><strong>Come along.</strong> Check your team's page for training times and turn up in boots and gumshields. The coaches will look after the rest.</li>
       </ol>
     </section>
 
     <section class="block family" aria-labelledby="family">
       <h2 id="family">Family registration</h2>
-      <p>Add everyone in your family who's joining, with their date of birth. The form works out the price with the family discount. When you send it, the club registrar will email you to confirm the price and how to pay, then add everyone to Foireann for you.</p>
+      <p>Add everyone in your family who's joining, with their date of birth.{feesSet ? ' The form works out the price with the family discount.' : ''} When you send it, the club registrar will email you to confirm the price and how to pay, then add everyone to Foireann for you.</p>
 
       <form name="family-membership" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company" class="family__form">
         <input type="hidden" name="form-name" value="family-membership" />
@@ -105,7 +106,7 @@ const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
           <div class="field">
             <label>Membership</label>
             <select data-role="category">
-              {m.categories.map((c) => <option value={c.id}>{c.name} ({gbp(c.price)})</option>)}
+              {m.categories.map((c) => <option value={c.id}>{c.price === null ? c.name : `${c.name} (${gbp(c.price)})`}</option>)}
             </select>
           </div>
           <button type="button" class="member__remove" data-role="remove">Remove</button>
@@ -117,7 +118,7 @@ const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
 </BaseLayout>
 
 <script>
-  import { FamilyRegistration, type MembershipConfig } from '../domain/Membership';
+  import { FamilyRegistration, feesAreSet, type MembershipConfig } from '../domain/Membership';
 
   const config: MembershipConfig = JSON.parse(document.getElementById('membership-config')!.textContent!);
   const list = document.getElementById('member-list')!;
@@ -139,6 +140,13 @@ const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
   function render() {
     const current = members();
     const registration = new FamilyRegistration(config, current);
+    list.querySelectorAll<HTMLButtonElement>('[data-role="remove"]').forEach((b) => (b.hidden = current.length <= 1));
+    membersField.value = registration.summary();
+    if (!feesAreSet(config)) {
+      quoteBox.innerHTML = `<p><strong>Price to be confirmed.</strong> The ${config.season} fees haven't been set yet, so the registrar will confirm your family's price.</p>`;
+      quoteField.value = 'To be confirmed (fees not set yet)';
+      return;
+    }
     const q = registration.quote();
     const rows = q.lines.map((l) => `<tr><td>${escapeHtml(l.name)}<span>${l.category}</span></td><td>${gbp(l.price)}</td></tr>`).join('');
     quoteBox.innerHTML = `
@@ -152,9 +160,7 @@ const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
         </tfoot>
       </table>
       ${!q.discountApplied ? `<p>Add ${config.familyRules.minMembers - current.length} more family member${config.familyRules.minMembers - current.length === 1 ? '' : 's'} to get the family discount.</p>` : ''}`;
-    membersField.value = registration.summary();
     quoteField.value = `Subtotal ${gbp(q.subtotal)}, discount ${gbp(q.discount)}, cap reduction ${gbp(q.capReduction)}, total ${gbp(q.total)}`;
-    list.querySelectorAll<HTMLButtonElement>('[data-role="remove"]').forEach((b) => (b.hidden = current.length <= 1));
   }
 
   function addMember(categoryId?: string) {
@@ -224,6 +230,13 @@ const gbp = (n: number) => `£${n % 1 ? n.toFixed(2) : n}`;
     padding-left: 1.2rem;
     display: grid;
     gap: 0.4rem;
+  }
+
+  .fees td.tbc {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink-soft);
   }
 
   .fees {

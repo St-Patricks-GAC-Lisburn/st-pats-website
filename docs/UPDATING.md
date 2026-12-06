@@ -145,7 +145,7 @@ Put the logo in `public/sponsors/` (PNG or JPG, about 160px tall) and add the sp
 
 ## Membership fees
 
-Edit `src/data/membership.json`. Set the season, the categories and prices, then set `"pricesArePlaceholders": false` to remove the "example fees" notice. The family discount rules (`minMembers`, `discountRate`, `cap`) are in the same file.
+Edit `src/data/membership.json`. Set the season and categories. Each `price` is the fee in pounds, or `null` until the committee sets it: while any fee is `null` the Join page shows no prices ("to be confirmed") and the family form still takes registrations, with the registrar confirming the price. Once every fee is set, the prices and the family price calculator appear. The family discount rules (`minMembers`, `discountRate`, `cap`) are in the same file.
 
 ## Family registrations
 
