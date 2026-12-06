@@ -35,7 +35,7 @@ npm run dev            # http://localhost:4321
 | `npm run season:backfill -- 2024 --dry-run` | Preview rebuilding a past season from the county sites |
 | `npm run season:archive` | Archive the live season (the sync does this when a new season starts) |
 | `npm run shop:check` | Compare GoDaddy with the live /shop; rebuild Netlify if they differ |
-| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px (dev server running) |
+| `npm run screenshots -- shop fixtures` | Screenshots at 390px and 1366px into `docs/screenshots/` (dev server running; not committed) |
 | `npm run links:external` | Check links to other websites (warning only) |
 | `npm run crests` | Small web copies of opponents' crests (after adding a crest) |
 | `npm run graphics -- week` | Social media graphics: games this week, match-day posters (also `results`, `changes`, `volunteers`, `logos`) |
@@ -80,9 +80,12 @@ src/
   data/        JSON content; seasons/ holds past seasons
   content/news Markdown news stories
   pages/       Pages; pages/api/ the JSON endpoints
-  components/  Header, footer, fixture row, league table …
-scripts/       Fixture sync, season back-fill and archive, shop check, link check, screenshots, social graphics
-tests/         Unit and data tests; tests/e2e/ Playwright tests and their frozen test data
+  components/  Header, footer, fixture row, crests, league table, hero slideshow …
+  services/graphics/  Social media graphics (posters, results, week, volunteers)
+public/        Published files: images, sponsor logos, documents, small opponent crests
+assets/        Source images that are never published (master crest, full-size opponent crests); see assets/README.md
+scripts/       Fixture sync, season back-fill and archive, shop check, link check, screenshots, crests, social graphics
+tests/         unit/ and data/ (Vitest); e2e/ Playwright: specs/, page objects in pages/ and components/, api/, frozen test data in data/
 ```
 
 ### API endpoints

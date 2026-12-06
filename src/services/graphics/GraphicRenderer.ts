@@ -152,7 +152,7 @@ function badge(ctx: TemplateContext, opponent: string | null, px: number): Node 
   if (logos.length) {
     const inner = Math.round(logos.length === 1 ? px * 0.72 : px * 0.4);
     return disc({ backgroundColor: COLOURS.white, ...glow },
-      logos.map((logo) => el('img', { width: inner, height: inner, objectFit: 'contain', margin: logos.length === 1 ? 0 : 4 }, undefined, { src: ctx.kit.imageData(logo), width: inner, height: inner })));
+      logos.map((logo) => el('img', { width: inner, height: inner, objectFit: 'contain', margin: logos.length === 1 ? 0 : 4 }, undefined, { src: ctx.kit.assetData(logo), width: inner, height: inner })));
   }
   return disc({ backgroundImage: `linear-gradient(160deg, ${COLOURS.navyLight} 0%, ${COLOURS.navyDeep} 100%)`, ...glow },
     [el('div', { ...heavy(px * 0.36), color: COLOURS.white }, OpponentLogoLibrary.initials(opponent))]);

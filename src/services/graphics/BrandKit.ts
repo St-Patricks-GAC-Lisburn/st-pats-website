@@ -45,9 +45,18 @@ export class BrandKit {
 
   /** A file under public/ as a data URI, for use in an image. */
   imageData(publicPath: string): string {
-    const ext = path.extname(publicPath).slice(1).toLowerCase();
+    return this.dataUri(path.join(this.root, 'public', publicPath));
+  }
+
+  /** A source image under assets/ (not published with the site), e.g. a full-size opponent crest. */
+  assetData(assetPath: string): string {
+    return this.dataUri(path.join(this.root, 'assets', assetPath));
+  }
+
+  private dataUri(file: string): string {
+    const ext = path.extname(file).slice(1).toLowerCase();
     const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : ext === 'svg' ? 'image/svg+xml' : 'image/png';
-    return `data:${mime};base64,${readFileSync(path.join(this.root, 'public', publicPath)).toString('base64')}`;
+    return `data:${mime};base64,${readFileSync(file).toString('base64')}`;
   }
 
   /** Draws a tree at the given size and returns a PNG. */

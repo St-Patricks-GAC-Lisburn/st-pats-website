@@ -1,5 +1,5 @@
 {
-  "note": "Other clubs played in 2025-26. Add each crest to public/opponents/ (PNG, square, transparent background if possible) and set logo, e.g. \"/opponents/naomh-seamas.png\". Get crests from the club itself or its official site or social media; check each one by eye. Never use AI-generated crests.",
+  "note": "Opponents' crests for match-day posters and fixture lists. logo = the full-size crest in assets/ (e.g. /opponents/x.png = assets/opponents/x.png, 512px PNG, never published); the website uses the small copy public/opponents/web/x.webp made by npm run crests. null = no crest yet (initials shown). An amalgamation lists its member clubs in clubs. Crests come from the county board club pages or the club itself, checked by eye; never AI-made.",
   "clubs": [
     {
       "name": "Aeracha Uladh",

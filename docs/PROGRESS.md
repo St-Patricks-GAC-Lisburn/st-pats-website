@@ -14,6 +14,16 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 3: 2026-12-05
 
+### Tests restructured: unit/data folders, Page Object Model (2026-12-05)
+
+Branch: `test-page-objects`. Johny (SDET) asked how the tests link together and to use abstraction / the Page Object Model.
+
+- Vitest files moved to `tests/unit/` (logic) and `tests/data/` (content and contract; saved county pages in `tests/data/county-pages/`).
+- Playwright: specs in `tests/e2e/specs/` (journeys split into navigation, fixtures, membership, shop); page objects in `tests/e2e/pages/` (`BasePage` with shared behaviour, one class per page), components (`SiteHeader`, `FixtureRow`, `NetlifyForm`), `SiteApi` for the API and SEO specs, and `fixtures.ts` (`test.extend`) giving specs their page objects plus `desktopOnly()`. `pages.ts` renamed `routes.ts`. No selectors left in specs. Same tests and results as before (97 unit, 213 e2e passed, 9 skipped). TESTING.md has the layout and the rules for adding tests.
+- **Source images moved out of `public/`** into a new `assets/` folder (not published): the 32 full-size opponent crests (6.7 MB, only the poster script uses them) to `assets/opponents/`, and the master crest to `assets/brand/crest.png`. `BrandKit.assetData()` reads them; `npm run crests` makes the web copies from there; a unit test fails if a listed crest has no master. `assets/README.md` says what every image is for, who uses it and where its web copy is.
+- **Docs brought up to date** for the next agent: DESIGN (current hero and page headings, new components, images, test paths), ROADMAP (finished items removed, new ideas from this session), README and AGENTS (folder map with `assets/` and the test layout, reading list with DESIGN, page-object rule, commands), UPDATING (crest steps, test locations), the PR template (routes.ts, photo rule), and a "history" note on the original brief.
+- **Repo tidy (Johny):** removed `docs/screenshots/` (12 stale PNGs, 3 MB, shown nowhere; the e2e tests check every page at 390 and 1366 px) and git-ignored it, so `npm run screenshots` output stays local. Removed the accidentally committed `.vitest/json/output.json` (test-run output) and git-ignored `.vitest/`. Audit: every source file and public file is used (the full-size `public/images/crest.png` is the master for the sized crests, kept). Local ignored clutter cleared.
+
 ### Home hero: correct pitch lines, half the height (2026-12-05)
 
 Branch: `pitch-lines`.

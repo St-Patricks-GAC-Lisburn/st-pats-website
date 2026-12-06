@@ -1,5 +1,7 @@
 # Brief for Claude Code: St Pats Lisburn GAC website
 
+> **History.** This is the original brief from November 2026, kept as it was. Where it differs from `AGENTS.md`, `README.md` or the files in `docs/`, those are current (for example the player photo rule, test folders and where images live).
+
 You are continuing a project planned and started in a separate Claude chat. This file contains everything decided in that chat. Read it in full, then `README.md`, `UPDATING.md` and `CLAUDE.md`, before changing anything.
 
 At the end of each work session, write what you did to `docs/PROGRESS.md` (see "Reporting back"). The PRO will hand that file and the git history back to the planning chat for review.

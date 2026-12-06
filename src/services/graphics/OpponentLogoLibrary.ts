@@ -1,5 +1,5 @@
 /**
- * One club in src/data/opponents.json. `logo` is a path under public/ (e.g. /opponents/naomh-seamas.png), or null until someone adds it.
+ * One club in src/data/opponents.json. `logo` is the full-size crest's path under assets/ (e.g. /opponents/naomh-seamas.png, so assets/opponents/naomh-seamas.png), or null until someone adds it. The website uses a small copy in public/opponents/web/ (see webLogo).
  * An amalgamation lists its member clubs in `clubs` (names as they appear in the same file); posters show their crests together.
  */
 export interface OpponentRecord {
@@ -34,7 +34,7 @@ export class OpponentLogoLibrary {
       .trim();
   }
 
-  /** The logo path under public/, or null. */
+  /** The full-size crest's path under assets/, or null. */
   logoFor(opponent: string): string | null {
     return this.byKey.get(OpponentLogoLibrary.key(opponent))?.logo ?? null;
   }
