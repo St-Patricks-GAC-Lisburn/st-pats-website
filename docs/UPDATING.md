@@ -225,11 +225,11 @@ Club-branded images for Instagram and Facebook, made from the site's fixtures da
 
 Add `--date 2026-06-15` to make the graphics for another week.
 
-**Sponsor on every graphic:** the bottom line of every graphic shows "Supported by" and the logo of the sponsor marked `"onGraphics": true` in `src/data/sponsors.json` (Draynes Farm, by agreement). To change it, move that flag to another sponsor; remove it to show no sponsor. No player photos, ever.
+**Sponsor on every graphic:** the bottom line of every graphic shows "Supported by" and the logo of the sponsor marked `"onGraphics": true` in `src/data/sponsors.json` (Draynes Farm, by agreement). To change it, move that flag to another sponsor; remove it to show no sponsor. The graphics use no photos of people (and if figures are ever added, never men on ladies' or girls' graphics, or the other way round).
 
-**Opponents' crests:** match-day posters show our crest against the opponent's. Crests live in `public/opponents/` and are listed in `src/data/opponents.json` (the clubs played in 2025–26 are already listed with `"logo": null`).
+**Opponents' crests:** match-day posters show our crest against the opponent's, and fixture lists show a small copy. The full-size crests live in `assets/opponents/` (not published; see `assets/README.md`) and are listed in `src/data/opponents.json`.
 1. Get the crest from the county board club pages (https://antrim.gaa.ie/clubs, https://antrimlgfa.ie/clubs; men's and ladies' teams share one crest), or the club itself or its official website or social media (a square PNG, transparent background if possible). Check it by eye: right club, current crest. Never use AI-made or redrawn crests.
-2. Save it as e.g. `public/opponents/naomh-seamas.png` and set `"logo": "/opponents/naomh-seamas.png"` for that club.
+2. Save it as e.g. `assets/opponents/naomh-seamas.png` and set `"logo": "/opponents/naomh-seamas.png"` for that club.
 3. Run `npm run crests`: it makes the small copy the website's fixture lists use (`public/opponents/web/`). Commit both files.
 **Amalgamations** (e.g. "Eire Og / St Agnes"): leave `"logo": null` and list the member clubs, using their names as they appear in the same file: `"clubs": ["Éire Óg", "Naomh Úna CLG / St Agnes' GAC"]`. The poster shows both crests side by side.
 Until a club has a crest, its poster shows the club's initials in a badge, so nothing is ever blocked. The `week` command lists any opponents without one.
@@ -258,5 +258,5 @@ While the new site runs on the test domain (stpatsgac.com) it tells Google not t
 
 - Read `../README.md` for the architecture: model classes in `src/domain`, data sources in `src/providers`, logic in `src/services`, wiring in `src/lib/services.ts`.
 - Keep to that structure: new behaviour goes into a class in `domain/` or `services/`, not into page templates.
-- Add or update tests in `tests/` for any logic change, and run `npm test` and `npm run build` before committing.
+- Add or update tests for any logic change (`tests/unit/`, `tests/data/`, or a spec and page object in `tests/e2e/`; see `docs/TESTING.md`), and run `npx astro check`, `npm test` and `npm run test:e2e` before pushing.
 - Content must be factual: don't invent results, names, prices or quotes.

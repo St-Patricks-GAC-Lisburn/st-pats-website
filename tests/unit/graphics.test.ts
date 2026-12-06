@@ -63,6 +63,8 @@ describe('OpponentLogoLibrary', () => {
   it('maps a crest to its small web version, and every crest has one (npm run crests)', () => {
     expect(OpponentLogoLibrary.webLogo('/opponents/naomh-seamas.png')).toBe('/opponents/web/naomh-seamas.webp');
     const missing = opponentsData.clubs.filter((c) => c.logo && !existsSync(path.join('public', OpponentLogoLibrary.webLogo(c.logo))));
+    const noMaster = opponentsData.clubs.filter((c) => c.logo && !existsSync(path.join('assets', c.logo)));
+    expect(noMaster.map((c) => c.name), 'full-size crest missing from assets/').toEqual([]);
     expect(missing.map((c) => c.name)).toEqual([]);
   });
 

@@ -139,7 +139,7 @@ describe('GoDaddyCommerceShopProvider', () => {
     });
   });
 
-  it('never shows store images unless the product is on the allowlist (no player photos)', async () => {
+  it('never shows store images unless the product is on the allowlist (approved photos only)', async () => {
     const nodes = [group({}), group({ id: 'j', name: 'club-jersey', label: 'Club Jersey' })];
     const products = await live(nodes, ['club-jersey']).products();
     expect(products.find((p) => p.id === 'g1')!.imageUrl).toBeNull();

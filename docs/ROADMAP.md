@@ -8,12 +8,14 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 - [ ] **2027 fixtures** (county releases about 10 March): add the competitions (`docs/UPDATING.md`); 2026 archives itself.
 - [ ] **Launch:** turn off `noindex`, set `site` and the `SITE_URL` variable to naomh-padraig.com, point naomh-padraig.com at Netlify.
 - [ ] Real 2027 membership fees from the committee (`src/data/membership.json`).
-- [ ] Move the remaining old-site pages into this site before launch (they still link to naomh-padraig.com): wellbeing hub and its sub-pages, safeguarding, coaching materials, cardiac screening.
 - [ ] Ask the committee for current versions of older policies (e.g. Positive Behaviour and Anti-Bullying, May 2018), as PDFs.
 
 ## Next
-- Accountant's report: check GoDaddy's Product Sales Report (Reports) gives sales by product by month; document it, or script it (C2).
-- Collect opponents' crests for match-day posters (`npm run graphics -- logos` lists them).
+- Opponents' crests: one still missing (Black Mountain Gaels); `npm run graphics -- logos` lists them.
+- **More from the drone photos:** a labelled ground guide (pitches, car park, clubhouse, entrance) for away teams and new parents; a pitchside-boards photo on Sponsors; a darkened aerial behind the posters.
+- **News photos:** approved photos uploaded to stories as a tap-to-enlarge grid (thumbnails lazy-loaded).
+- **Result graphic** in the match-day poster style (big "FULL TIME", scores on the split bar).
+- **County draw:** a story when the 2027 Club & County Draw launches; maybe a permanent "County draw" card in Get involved.
 - **Facebook posts as Latest news.** Show the club's sport and club posts on the home page and the news page, not personal ones such as death notices. Reading the club's own Page needs a Meta app and a Page access token from a Page admin (read-only, `pages_read_engagement`); the site would read the posts at build time (and on the scheduled rebuild), so nothing loads from Facebook in visitors' browsers. Choosing posts, safest first: (1) **opt in**: only posts with a tag such as #news or #stpats; (2) opt out: hide posts with words such as RIP, condolences, funeral, passed away, sympathy, plus a hide list of post IDs in a data file for anything missed. Recommendation: opt in, so nothing sensitive appears by mistake. The Facebook "Page plugin" embed can't filter posts, so it doesn't fit.
 - **Post the graphics automatically** instead of downloading and posting by hand. Facebook and Instagram: Meta Graph API (the club's Instagram must be a Business account linked to the Facebook Page; a Meta app with posting permission, which may need Meta's review; Instagram needs each image at a public URL, so the site would host them). X: its API allows posting, with a monthly limit on the free tier. Plan: a scheduled GitHub Action makes the week's graphics on Monday and queues them for a person to approve before posting. A no-code step first: schedule the downloaded images in Meta Business Suite.
 - Installable app (PWA): home-screen icon, offline fixtures. Preferred over reviving the old Expo app.

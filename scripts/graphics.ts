@@ -1,13 +1,13 @@
 /**
  * Club-branded social media graphics from the site's own fixtures data, saved as PNGs
- * in graphics/ (git-ignored) for posting on Instagram and Facebook. No player photos.
+ * in graphics/ (git-ignored) for posting on Instagram and Facebook. No photos of people.
  *
  *   npm run graphics -- week                      Monday post (all teams) + a match-day poster per game, this week
  *   npm run graphics -- week --date 2026-06-15    the week containing that date
  *   npm run graphics -- results [--date ...]      a result graphic for each game in the 7 days up to the date
  *   npm run graphics -- changes                   moved / new / off games from the last fixtures sync
  *   npm run graphics -- volunteers                "Volunteers wanted"
- *   npm run graphics -- logos                     which opponents still need a crest in public/opponents/
+ *   npm run graphics -- logos                     which opponents still need a crest (assets/opponents/)
  *
  * Every graphic is made at feed (1080x1350) and story (1080x1920) size.
  */
@@ -111,7 +111,7 @@ async function main() {
       const all = opponents.clubs.map((c) => c.name);
       const missing = logos.missing(all);
       console.log(`${all.length - missing.length} of ${all.length} clubs have a crest.`);
-      if (missing.length) console.log(`Still needed (add to public/opponents/ and set "logo" in src/data/opponents.json):\n- ${missing.join('\n- ')}`);
+      if (missing.length) console.log(`Still needed (add the PNG to assets/opponents/, set "logo" in src/data/opponents.json, then npm run crests):\n- ${missing.join('\n- ')}`);
       break;
     }
     default:

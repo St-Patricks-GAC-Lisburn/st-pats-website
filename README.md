@@ -80,9 +80,12 @@ src/
   data/        JSON content; seasons/ holds past seasons
   content/news Markdown news stories
   pages/       Pages; pages/api/ the JSON endpoints
-  components/  Header, footer, fixture row, league table …
-scripts/       Fixture sync, season back-fill and archive, shop check, link check, screenshots, social graphics
-tests/         Unit and data tests; tests/e2e/ Playwright tests and their frozen test data
+  components/  Header, footer, fixture row, crests, league table, hero slideshow …
+  services/graphics/  Social media graphics (posters, results, week, volunteers)
+public/        Published files: images, sponsor logos, documents, small opponent crests
+assets/        Source images that are never published (master crest, full-size opponent crests); see assets/README.md
+scripts/       Fixture sync, season back-fill and archive, shop check, link check, screenshots, crests, social graphics
+tests/         unit/ and data/ (Vitest); e2e/ Playwright: specs/, page objects in pages/ and components/, api/, frozen test data in data/
 ```
 
 ### API endpoints

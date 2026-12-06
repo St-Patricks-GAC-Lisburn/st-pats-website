@@ -4,8 +4,8 @@ How the site looks, and where to change it. Agents: change tokens and components
 
 ## Principles
 - **Mobile first.** Most visitors come from Facebook and Instagram on phones. Check every change at 390px; no sideways scrolling; tap targets at least 44px.
-- **One bold element:** the hero (faint Gaelic pitch markings, a yellow sash, the crest) and scoreboard-style scores. Everything else stays quiet.
-- **Avoid:** all-caps eyebrow labels, arrows on buttons, identical shadowed cards, scattered entrance animations. The only continuous motion is the sponsor strip (right to left, pauses on hover, stops for reduced motion).
+- **One bold element:** the home page hero (drone photos of Kirkwoods Road under a navy tint) and scoreboard-style scores. Page headings use faint pitch markings drawn to scale with the crest faded in the centre. Everything else stays quiet.
+- **Avoid:** all-caps eyebrow labels, arrows on buttons, identical shadowed cards, scattered entrance animations. The only continuous motion is the home hero slideshow (slow drift and dissolve every 7 s) and the sponsor strip (right to left, pauses on hover); both stop for reduced motion.
 - **Player photos only with the PRO's approval** (already on the club's Facebook with parents' permission). Product photos only when approved (the "Website photo OK" category in GoDaddy).
 - **Accessible:** WCAG 2.1 AA. The e2e suite runs axe on every page; contrast ratios are noted next to the tokens.
 
@@ -31,19 +31,23 @@ How the site looks, and where to change it. Agents: change tokens and components
 | Component | Where |
 | --- | --- |
 | `SiteHeader`, `SiteFooter`, `SponsorMarquee` | Every page (via `src/layouts/BaseLayout.astro`) |
-| `PageHead`, `PitchLines` | Page title band with pitch markings |
+| `PageHead`, `PitchLines` | Page title band: pitch markings to scale (145 x 90 m) with the crest faded in the centre |
+| `GroundSlideshow` | Home hero: drone photos, CSS-only drift and dissolve |
+| `TeamCrest` | Our crest or the opponent's (or initials) beside each team in fixture rows |
 | `FixtureRow`, `LeagueTableView`, `FixturesSeason` | Fixtures, results, tables, season pages |
 | `StoryCard` | News lists |
 | `TeamGroups` | Teams list |
 
 ## Images
-- **Crest:** `public/images/crest.png` is the master. Sized copies are used on pages: `crest-104.png` (header), `crest-144.png` (footer), `crest-275.png` (home, share images, phone icon), `favicon-64.png` (browser tab). Remake them from the master if the crest changes.
+- **Source images that aren't published** live in `assets/` (see `assets/README.md`): the master crest and the full-size opponent crests.
+- **Crest:** `assets/brand/crest.png` is the master. Sized copies are used on pages: `crest-104.png` (header), `crest-144.png` (footer), `crest-275.png` (home, share images, phone icon), `favicon-64.png` (browser tab). Remake them from the master if the crest changes.
 - **Share images** (1200×630) are drawn at build time by `ShareImageRenderer`: `/og/site.png` for most pages, `/og/news/<slug>.png` per story. No photos of people.
+- **Photos:** home slideshow in `public/images/ground/`, story pictures in `public/images/news/` (WebP, two sizes, metadata stripped). Player photos only with the PRO's approval.
 - Give every `<img>` its `width` and `height` so the page doesn't jump while it loads (sponsor logos: `width`/`height` in `sponsors.json`).
 - The two fonts used at the top of every page (Inter 400, Barlow Condensed 700) are preloaded in `BaseLayout`.
 
 ## Changing the look
 1. Colours, fonts, sizes: edit the tokens in `global.css`. Keep the contrast notes true (check with `npm run test:a11y`).
 2. A component's look: edit its `<style>` block (scoped to that component).
-3. A new page: use `BaseLayout` and `PageHead`, and add it to `tests/e2e/pages.ts`.
-4. Check at 390px and 1366px: `npm run screenshots -- <page>` and `npm run test:pages`.
+3. A new page: use `BaseLayout` and `PageHead`, and add it to `tests/e2e/routes.ts`.
+4. Check at 390px and 1366px: `npm run test:pages` (and `npm run screenshots -- <page>` to look by eye; the output isn't committed).

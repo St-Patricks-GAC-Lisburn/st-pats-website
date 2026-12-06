@@ -38,7 +38,7 @@ export interface ProductRecord {
   storeCategories: StoreCategory[];
   /** The product's page on the GoDaddy store, where it is bought. */
   url: string;
-  /** Only set when the photo is approved for the website (no player photos on the site). */
+  /** Only set when the photo is approved for the website (store photos only when approved). */
   imageUrl: string | null;
   /** Sizes and other choices; empty for a single-variant product. */
   options: ProductOption[];

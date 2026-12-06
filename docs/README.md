@@ -9,4 +9,6 @@
 | [PROGRESS.md](PROGRESS.md) | Maintainers | What was built and decided, newest first; open items |
 | [CLAUDE_CODE_BRIEF.md](CLAUDE_CODE_BRIEF.md) | History | The original project brief |
 
+Source images that aren't published: [assets/README.md](../assets/README.md).
+
 Top-level files stay where tools expect them: [README.md](../README.md) (stack, architecture), [CONTRIBUTING.md](../CONTRIBUTING.md) (branches and pull requests), [AGENTS.md](../AGENTS.md) and [CLAUDE.md](../CLAUDE.md) (AI agents).
