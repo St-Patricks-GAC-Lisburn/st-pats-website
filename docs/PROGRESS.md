@@ -14,6 +14,15 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 4: 2026-12-06
 
+### Newsletter on GoDaddy Email Marketing; member login options (docs only)
+
+Branch: `docs-newsletter-login`.
+
+- Johny moved the club's emails from Mailchimp (now a paid plan) to **GoDaddy Email Marketing**, part of the club's GoDaddy plan: 100,000 email credits a month, the contacts imported (1,246 on 6 Dec 2026) and a "St Pats Club News" template, set up with Claude in Chrome. Looked at read-only: GoDaddy adds contacts only by hand, file upload or paste; there's **no sign-up form code or connection for another website**.
+- **UPDATING.md, "Club newsletter":** where it is, the allowance, sending (duplicate the template, test, schedule), a Monday routine (last week's results and news, this week's fixtures, the "Games this week" picture), adding people (only those who asked; never re-add unsubscribes), access (User Permissions). The contact list never goes in this repository: the repository is **public** (anyone can read it; only the organisation's two members can change it), so the docs hold how-tos only.
+- **ROADMAP:** newsletter sign-up on the website (Netlify form with consent → PRO uploads to GoDaddy); a weekly club email put together by the site from the API, ready to paste (sending stays a person's click); member login expanded with free database/login options (Supabase free and its pausing, Neon + Better Auth, Firebase, Clerk + Neon), a recommendation and ground rules; the shop-address item now notes the alternative of launching on stpatsgac.com and leaving GoDaddy (shop, checkout, Email Marketing) on naomh-padraig.com.
+
+
 ### News: LGFA Level 1 coaches; 2027 fees not set yet
 
 Branch: `news-coaches-and-fees`.
