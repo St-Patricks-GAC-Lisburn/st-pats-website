@@ -14,6 +14,15 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 4: 2026-12-06
 
+### Newsletter sign-up form
+
+Branch: `newsletter-signup`.
+
+- **"Get the club newsletter"** at the top of the footer on every page (`NewsletterSignup.astro`): name, email and a required tick ("Yes, send me the St Pats club newsletter"), a Netlify form named `newsletter` with the honeypot, sending people to a new thank-you page, **/thanks/newsletter/** ("You're signed up"; left out of the sitemap like /thanks/). Sign-ups are emailed to the club (the existing all-forms notification) and kept in Netlify; GoDaddy can't take sign-ups from another site, so the PRO downloads them as a CSV and uploads them to GoDaddy Email Marketing every week or two, then deletes them from Netlify (`docs/UPDATING.md`, "Club newsletter").
+- The **Monday email builder is on hold** (Johny): much of the news goes on Facebook and Instagram, not the website, so the content stays partly manual for now; a fully automatic news workflow is the longer-term goal (ROADMAP).
+- Every page now has two Netlify forms (its own and the footer's), so the e2e `NetlifyForm` component finds a form by name and `JoinPage` works inside the family form. New `newsletter.spec.ts` (form on every page, required fields, thank-you page). Checked at 390 and 1366 px. Before relying on it, check in Netlify that the **newsletter** form appears under Forms after the first deploy.
+
+
 ### Newsletter on GoDaddy Email Marketing; member login options (docs only)
 
 Branch: `docs-newsletter-login`.
