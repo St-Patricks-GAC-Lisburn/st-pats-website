@@ -14,6 +14,13 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 4: 2026-12-06
 
+### Shop empty on GoDaddy and on the site; "Your orders" idea
+
+- Johny noticed GoDaddy has no products on sale and the new site shows the same: `/api/shop.json` on the live site reads `godaddy-commerce`, 2 sections, 0 products, so "show only what's on sale" works against the real store.
+- Idea for member login: a "Your orders" page. Checked the GoDaddy reference: `filterOrders` can filter by email, so a Netlify Function could show a verified member their GoDaddy orders. Written into ROADMAP (member login), with the safety rules and the free shortcut (GoDaddy's own shop accounts). No code.
+- **Next session (Johny): the privacy page**, based on the club's "Website: individual privacy rights" document.
+
+
 ### Newsletter: live, double opt-in against fake sign-ups
 
 Branch: `newsletter-double-opt-in`.
