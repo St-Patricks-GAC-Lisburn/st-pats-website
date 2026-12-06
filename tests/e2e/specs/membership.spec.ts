@@ -28,11 +28,11 @@ test.describe('family membership form', () => {
   });
 
   test('the forms post to the thank-you page and carry the Netlify markers', async ({ sitePage, netlifyForm }) => {
-    for (const path of ['/contact/', '/volunteer/', '/join/']) {
+    for (const [path, name] of [['/contact/', 'contact'], ['/volunteer/', 'volunteer'], ['/join/', 'family-membership']]) {
       await sitePage.open(path);
-      await expect(netlifyForm.root).toHaveAttribute('action', '/thanks/');
-      await expect(netlifyForm.formNameField).toHaveCount(1);
-      await expect(netlifyForm.subjectField).toHaveCount(1);
+      await expect(netlifyForm.form(name)).toHaveAttribute('action', '/thanks/');
+      await expect(netlifyForm.formNameField(name)).toHaveCount(1);
+      await expect(netlifyForm.subjectField(name)).toHaveCount(1);
     }
   });
 });

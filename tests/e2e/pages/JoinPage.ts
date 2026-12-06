@@ -56,13 +56,18 @@ export class JoinPage extends BasePage {
     for (let i = 0; i < count; i++) await this.page.locator('#add-member').click();
   }
 
+  /** The family registration form (the footer has its own newsletter form with similar fields). */
+  get form(): Locator {
+    return this.page.locator('form[name="family-membership"]');
+  }
+
   async fillContact(name: string, email: string): Promise<void> {
-    await this.page.locator('input[name="contact-name"]').fill(name);
-    await this.page.locator('input[name="email"]').fill(email);
-    await this.page.locator('input[name="consent"]').check();
+    await this.form.locator('input[name="contact-name"]').fill(name);
+    await this.form.locator('input[name="email"]').fill(email);
+    await this.form.locator('input[name="consent"]').check();
   }
 
   async submit(): Promise<void> {
-    await this.page.locator('.family__form button[type="submit"]').click();
+    await this.form.locator('button[type="submit"]').click();
   }
 }
