@@ -5,6 +5,7 @@
 import { getCollection } from 'astro:content';
 import club from '../data/club.json';
 import teams from '../data/teams.json';
+import teamFilterConfig from '../data/team-filter.json';
 import sponsors from '../data/sponsors.json';
 import opponents from '../data/opponents.json';
 import liveFixtures from '../data/fixtures.json';
@@ -23,6 +24,7 @@ import type { TeamRecord } from '../domain/Team';
 import type { MembershipConfig } from '../domain/Membership';
 import type { StoryData } from '../domain/Story';
 import { TeamService } from '../services/TeamService';
+import { TeamFilter } from '../services/TeamFilter';
 import { FixtureService, type FixturesFile } from '../services/FixtureService';
 import { SeasonArchive } from '../services/SeasonArchive';
 import type { FixtureOverrides } from '../services/FixtureOverrideApplier';
@@ -56,6 +58,9 @@ export const clubInfo: Club = club;
 export const searchIndexing = new SearchIndexing(site);
 
 export const teamService = new TeamService(teams as TeamRecord[]);
+
+/** The "Select team" dropdown on the fixtures pages (src/data/team-filter.json). */
+export const teamFilter = new TeamFilter(teamFilterConfig, (slug) => teamService.nameFor(slug));
 
 export const fixtureService = new FixtureService(
   fixtures as FixturesFile,

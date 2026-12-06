@@ -12,6 +12,17 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 4. **Waiting on the club:** newer policy documents; crests for Black Mountain Gaels and Moneyglass Gaels' other clubs; a high-resolution Draynes Farm logo; a second admin on GitHub and Netlify.
 5. **Last:** stpatsgac.com DNS (B3), then naomh-padraig.com once the committee approves.
 
+## Session 4: 2026-12-06
+
+### Fixtures: "Select team" dropdown, Senior Reserves on their own
+
+Branch: `fixtures-team-select`.
+
+- Johny asked for the Senior Men's reserves to have their own section, and the dropdown ordered men first (Senior Men, then U21, Minor, U16, U14, U12), a divider, then ladies (Senior Ladies, Minor (U18), U16, U14, U12), with "Select team" instead of "Show".
+- New `TeamFilter` service and `src/data/team-filter.json` (groups, order, labels). The dropdown uses native option groups ("Men and boys", "Ladies and girls"); only teams with games that season appear; unlisted teams go under "Other teams". Labels say boys/girls so the closed dropdown is never ambiguous (e.g. "Boys U16", "Minor Girls (U18)"). Senior Reserves sit straight after Senior Men.
+- **Reserves rule** (no data changes): a Senior Men game or table is reserves when our team is "… II" (2026) or the competition name has "Res"/"Reserve" (2023 to 2025 used "ACFL Div 2 Res", "Res Football Shield", "Reserve F Shield"). Checked: 2026 and 2024 show reserves separately, 2019 (none) leaves the choice out. Fixture rows on all-team lists say "Senior Reserves"; the reserves league table is headed "Senior Reserves: …". The Senior Men team page still shows both teams' games.
+- Tests: 7 unit (`tests/unit/teamFilter.test.ts`), 2 e2e × 2 sizes (dropdown label and order; reserves separate from Senior Men in results and tables). Checked at 390 and 1366 px.
+
 ## Session 3: 2026-12-05
 
 ### Tests restructured: unit/data folders, Page Object Model (2026-12-05)
