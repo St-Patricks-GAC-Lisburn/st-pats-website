@@ -1,0 +1,38 @@
+{
+  "note": "Test data for the e2e build (E2E_DATA=1): made-up fees so the family calculator can be tested. Never shown on the real site.",
+  "season": "2027",
+  "foireannUrl": "https://www.foireann.ie/",
+  "familyRules": {
+    "minMembers": 2,
+    "discountRate": 0.2,
+    "cap": 350
+  },
+  "categories": [
+    {
+      "id": "adult-player",
+      "name": "Adult player",
+      "price": 150,
+      "description": "Senior men and ladies"
+    },
+    {
+      "id": "youth-player",
+      "name": "Youth player (U12 – U21)",
+      "price": 100
+    },
+    {
+      "id": "juvenile-player",
+      "name": "Juvenile player (U6 – U12)",
+      "price": 80
+    },
+    {
+      "id": "student",
+      "name": "Student / unemployed",
+      "price": 80
+    },
+    {
+      "id": "non-playing",
+      "name": "Non-playing member / parent",
+      "price": 30
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import opponents from '../data/opponents.json';
 import liveFixtures from '../data/fixtures.json';
 import e2eFixtures from '../../tests/e2e/data/fixtures.json';
 import e2eShop from '../../tests/e2e/data/shop.json';
+import e2eMembership from '../../tests/e2e/data/membership.json';
 import overrides from '../data/fixture-overrides.json';
 import membership from '../data/membership.json';
 import site from '../data/site.json';
@@ -101,7 +102,8 @@ export const documentService = new DocumentService(documents as DocumentsRecord,
   return existsSync(full) ? statSync(full).size : null;
 });
 
-export const membershipService = new MembershipService(membership as MembershipConfig);
+/** Live fees (null until the committee sets them); the e2e build uses fixed test fees. */
+export const membershipService = new MembershipService((E2E ? e2eMembership : membership) as MembershipConfig);
 
 /** Shop: live GoDaddy products when GODADDY_PAT is set (.env locally, Netlify env in production). */
 export const shopService = createShopService({

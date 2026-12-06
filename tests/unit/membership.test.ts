@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FamilyMembershipCalculator, FamilyRegistration, type MembershipConfig } from '../../src/domain/Membership';
+import { FamilyMembershipCalculator, FamilyRegistration, feesAreSet, type MembershipConfig } from '../../src/domain/Membership';
+import liveMembership from '../../src/data/membership.json';
 
 const config: MembershipConfig = {
-  season: '2027', pricesArePlaceholders: true, foireannUrl: '',
+  season: '2027', foireannUrl: '',
   familyRules: { minMembers: 2, discountRate: 0.2, cap: 350 },
   categories: [
     { id: 'adult', name: 'Adult', price: 150 },
@@ -31,6 +32,37 @@ describe('FamilyMembershipCalculator', () => {
   });
 });
 
+describe('fees not set yet', () => {
+  const unset: MembershipConfig = { ...config, categories: config.categories.map((c) => ({ ...c, price: null })) };
+
+  it('knows the fees are not set until every category has a price', () => {
+    expect(feesAreSet(config)).toBe(true);
+    expect(feesAreSet(unset)).toBe(false);
+    expect(feesAreSet({ ...config, categories: [config.categories[0], { ...config.categories[1], price: null }] })).toBe(false);
+  });
+
+  it('never quotes a price', () => {
+    expect(() => new FamilyMembershipCalculator(unset).quote([{ name: 'A', categoryId: 'adult' }])).toThrow(/not set/);
+  });
+
+  it('tells the registrar the price is to be confirmed, with the family rules', () => {
+    const r = new FamilyRegistration(unset, [
+      { name: 'Aoife Murphy', categoryId: 'youth', dateOfBirth: '2015-03-12' },
+      { name: 'Seán Murphy', categoryId: 'adult', dateOfBirth: '1984-11-02' },
+    ]);
+    expect(r.summary()).toBe([
+      '1. Aoife Murphy, born 12/03/2015 (age 12 on 31 Dec 2027), Youth',
+      '2. Seán Murphy, born 02/11/1984 (age 43 on 31 Dec 2027), Adult',
+      '',
+      "Price: to be confirmed by the registrar (the 2027 fees aren't set yet; families of 2 or more get 20% off, and no family pays more than £350.00).",
+    ].join('\n'));
+  });
+
+  it('the live data has no made-up prices: each fee is either set by the committee or null', () => {
+    for (const c of liveMembership.categories) expect(c.price === null || typeof c.price === 'number', c.id).toBe(true);
+  });
+});
+
 describe('FamilyRegistration', () => {
   const today = new Date(2027, 0, 15);
   const reg = (members: { name: string; categoryId: string; dateOfBirth?: string }[]) => new FamilyRegistration(config, members);
@@ -46,7 +78,7 @@ describe('FamilyRegistration', () => {
       '',
       'Subtotal: £250.00',
       'Family discount (20%): -£50.00',
-      'Total quoted: £200.00 (example fees, not yet confirmed by the committee)',
+      'Total quoted: £200.00',
     ].join('\n'));
   });
 

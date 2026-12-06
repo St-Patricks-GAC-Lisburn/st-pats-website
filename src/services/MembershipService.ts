@@ -1,4 +1,4 @@
-import { FamilyMembershipCalculator, type MembershipConfig } from '../domain/Membership';
+import { FamilyMembershipCalculator, feesAreSet, type MembershipConfig } from '../domain/Membership';
 
 export class MembershipService {
   constructor(private readonly config: MembershipConfig) {}
@@ -15,8 +15,9 @@ export class MembershipService {
     return this.config.familyRules;
   }
 
-  get pricesArePlaceholders(): boolean {
-    return this.config.pricesArePlaceholders;
+  /** False until the committee sets every fee for the season; the site then shows no prices. */
+  get feesSet(): boolean {
+    return feesAreSet(this.config);
   }
 
   get foireannUrl(): string {
