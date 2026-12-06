@@ -62,7 +62,7 @@ Not tested: GoDaddy's checkout and Netlify Forms delivery (third-party services;
 
 | Feature | Unit / data | End-to-end | API |
 | --- | --- | --- | --- |
-| Fixtures and results | Parser, walkover/postponed/bye rules, records, overrides, change detection, sync file builder, league tables vs results | Team filter, season switch keeps team, walkover display, previous-season links | `/api/fixtures.json` (state on every fixture) and all season endpoints |
+| Fixtures and results | Team filter groups and reserves rule (`teamFilter.test.ts`), parser, walkover/postponed/bye rules, records, overrides, change detection, sync file builder, league tables vs results | "Select team" dropdown (label, men then ladies, seniors first), Senior Reserves separate from Senior Men (results and tables), team filter, season switch keeps team, walkover display, previous-season links | `/api/fixtures.json` (state on every fixture) and all season endpoints |
 | Seasons | Archive rule, season archive, competition → team mapping | `/fixtures/<year>/` pages | – |
 | Shop | GoDaddy client (headers, paging, 429, errors), provider (on sale only, photos, options in store order with prices), fallback, categories, sections, product by slug, change check (incl. options) | Sections and order, coming soon, list links to product pages, product page (options, price per choice, Buy link to GoDaddy), approved photo only, home "on sale" line | `/api/shop.json` shape |
 | Membership / join | Discount, £350 cap, registration checks, date of birth, email summary | Cap shown, form blocks missing date of birth, summary text, Netlify form markup | `/api/membership.json` |

@@ -1,7 +1,8 @@
 ---
 import type { Fixture } from '../domain/Fixture';
 import { Format } from '../lib/format';
-import { teamService } from '../lib/services';
+import { teamFilter, teamService } from '../lib/services';
+import { SENIOR_RESERVES } from '../services/TeamFilter';
 import TeamCrest from './TeamCrest.astro';
 
 interface Props {
@@ -12,13 +13,17 @@ interface Props {
 
 const { fixture: f, showTeam = false } = Astro.props;
 const r = f.record;
-const teamName = teamService.nameFor(f.teamSlug) + (f.clubTeamSuffix ? ` ${f.clubTeamSuffix}` : '');
+/** Which "Select team" choice this game belongs to (the reserves have their own). */
+const filterKey = teamFilter.keyForFixture(f);
+const teamName = filterKey === SENIOR_RESERVES
+  ? teamFilter.labelFor(SENIOR_RESERVES)
+  : teamService.nameFor(f.teamSlug) + (f.clubTeamSuffix ? ` ${f.clubTeamSuffix}` : '');
 const outcomeLabel = { win: 'Won', loss: 'Lost', draw: 'Drew' } as const;
 const homeIsUs = f.isHome;
 const played = f.state === 'played';
 const walkover = f.state === 'conceded';
 ---
-<li class:list={['fx', f.hasResult ? 'fx--result' : 'fx--upcoming', f.outcome && `fx--${f.outcome}`, f.isCancelled && 'fx--cancelled']} data-team={f.teamSlug}>
+<li class:list={['fx', f.hasResult ? 'fx--result' : 'fx--upcoming', f.outcome && `fx--${f.outcome}`, f.isCancelled && 'fx--cancelled']} data-team={filterKey}>
   <div class="fx__when">
     <span class="fx__date">{Format.date(r.date)}</span>
     {!f.hasResult && <span class="fx__time">{f.isCancelled ? 'Off' : f.isPostponed ? 'P–P' : Format.time(r.time)}</span>}

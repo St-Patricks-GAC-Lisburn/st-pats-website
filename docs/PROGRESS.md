@@ -21,6 +21,15 @@ Branch: `news-coaches-and-fees`.
 - **Story:** "Congratulations to our new LGFA Level 1 coaches" (Paul, Gavin, Grant, Conor and Christina, course on 5 December), text as Johny posted on Facebook and Instagram, with the photo he supplied (five adult coaches; added at his request, so approved): `public/images/news/2026-12-lgfa-level-1-coaching-course-1080.webp` and `-540.webp` (metadata stripped). Story pictures now take their real size from the file (portrait posters and landscape photos); landscape pictures can be wider (760 px).
 - **2027 membership fees aren't set** (Johny). The example prices (£150, £100, £80, £80, £30) are gone from `src/data/membership.json`: each `price` is `null` until the committee sets it, replacing the old `pricesArePlaceholders` flag. While any fee is unset, the Join page says the 2027 fees haven't been set yet and lists the membership types as "To be confirmed"; the family form still takes registrations with "Price to be confirmed", and the registrar's email says the price is to be confirmed and gives the family rules. Johny confirmed the **20% family discount (2 or more) and the £350 cap are real**, so they stay. The e2e build uses its own test fees (`tests/e2e/data/membership.json`) so the calculator stays tested. 4 new unit tests.
 
+### Fixtures: "Select team" dropdown, Senior Reserves on their own
+
+Branch: `fixtures-team-select`.
+
+- Johny asked for the Senior Men's reserves to have their own section, and the dropdown ordered men first (Senior Men, then U21, Minor, U16, U14, U12), a divider, then ladies (Senior Ladies, Minor (U18), U16, U14, U12), with "Select team" instead of "Show".
+- New `TeamFilter` service and `src/data/team-filter.json` (groups, order, labels). The dropdown uses native option groups ("Men and boys", "Ladies and girls"); only teams with games that season appear; unlisted teams go under "Other teams". Labels say boys/girls so the closed dropdown is never ambiguous (e.g. "Boys U16", "Minor Girls (U18)"). Senior Reserves sit straight after Senior Men.
+- **Reserves rule** (no data changes): a Senior Men game or table is reserves when our team is "… II" (2026) or the competition name has "Res"/"Reserve" (2023 to 2025 used "ACFL Div 2 Res", "Res Football Shield", "Reserve F Shield"). Checked: 2026 and 2024 show reserves separately, 2019 (none) leaves the choice out. Fixture rows on all-team lists say "Senior Reserves"; the reserves league table is headed "Senior Reserves: …". The Senior Men team page still shows both teams' games.
+- Tests: 7 unit (`tests/unit/teamFilter.test.ts`), 2 e2e × 2 sizes (dropdown label and order; reserves separate from Senior Men in results and tables). Checked at 390 and 1366 px.
+
 ## Session 3: 2026-12-05
 
 ### Tests restructured: unit/data folders, Page Object Model (2026-12-05)
