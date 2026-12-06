@@ -1,9 +1,13 @@
 ---
 import { clubInfo } from '../lib/services';
+import NewsletterSignup from './NewsletterSignup.astro';
 const year = new Date().getFullYear();
 const a = clubInfo.address;
 ---
 <footer class="site-footer">
+  <div class="wrap">
+    <NewsletterSignup />
+  </div>
   <div class="wrap site-footer__grid">
     <div class="site-footer__club">
       <img src="/images/crest-144.png" alt="Naomh Pádraig GAC crest" width="72" height="69" loading="lazy" />

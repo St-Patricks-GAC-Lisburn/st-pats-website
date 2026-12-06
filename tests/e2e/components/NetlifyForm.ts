@@ -1,18 +1,22 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** A form handled by Netlify Forms (contact, volunteer, family membership). */
+/** A form handled by Netlify Forms (contact, volunteer, family membership, newsletter), found by its name. */
 export class NetlifyForm {
-  readonly root: Locator;
+  constructor(private readonly page: Page) {}
 
-  constructor(page: Page) {
-    this.root = page.locator('form[data-netlify="true"]');
+  form(name: string): Locator {
+    return this.page.locator(`form[data-netlify="true"][name="${name}"]`);
   }
 
-  get formNameField(): Locator {
-    return this.root.locator('input[name="form-name"]');
+  formNameField(name: string): Locator {
+    return this.form(name).locator('input[name="form-name"]');
   }
 
-  get subjectField(): Locator {
-    return this.root.locator('input[name="subject"]');
+  subjectField(name: string): Locator {
+    return this.form(name).locator('input[name="subject"]');
+  }
+
+  field(formName: string, label: string): Locator {
+    return this.form(formName).getByLabel(label, { exact: true });
   }
 }

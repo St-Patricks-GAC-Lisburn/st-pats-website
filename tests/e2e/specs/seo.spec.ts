@@ -5,10 +5,11 @@ import { ROUTES } from '../routes';
 test.describe('search and sharing', () => {
   test.beforeEach(() => desktopOnly());
 
-  test('the sitemap lists every page except the thank-you page', async ({ api }) => {
+  test('the sitemap lists every page except the thank-you pages', async ({ api }) => {
     const paths = await api.sitemapPaths();
-    for (const page of ROUTES.filter((p) => p !== '/thanks/')) expect(paths, page).toContain(page);
+    for (const page of ROUTES.filter((p) => !p.startsWith('/thanks/'))) expect(paths, page).toContain(page);
     expect(paths).not.toContain('/thanks/');
+    expect(paths).not.toContain('/thanks/newsletter/');
     expect(paths).toContain('/shop/club-jersey/');
   });
 
