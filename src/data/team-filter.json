@@ -1,0 +1,27 @@
+{
+  "note": "The 'Select team' dropdown on the fixtures pages: groups in this order, teams in this order, with these labels. A team only appears when it has games that season. senior-reserves is the Senior Men's second team (games where our team is 'II', or the competition is a reserve one). Teams not listed here go in 'Other teams' at the end.",
+  "groups": [
+    {
+      "label": "Men and boys",
+      "options": [
+        { "value": "senior-men", "label": "Senior Men" },
+        { "value": "senior-reserves", "label": "Senior Reserves" },
+        { "value": "boys-u18-u21", "label": "Boys U21" },
+        { "value": "boys-u16-u18", "label": "Minor Boys (U18)" },
+        { "value": "boys-u14-u16", "label": "Boys U16" },
+        { "value": "boys-u12-u14", "label": "Boys U14" },
+        { "value": "boys-u10-u12", "label": "Boys U12" }
+      ]
+    },
+    {
+      "label": "Ladies and girls",
+      "options": [
+        { "value": "senior-ladies", "label": "Senior Ladies" },
+        { "value": "girls-u16-u18", "label": "Minor Girls (U18)" },
+        { "value": "girls-u14-u16", "label": "Girls U16" },
+        { "value": "girls-u12-u14", "label": "Girls U14" },
+        { "value": "girls-u10-u12", "label": "Girls U12" }
+      ]
+    }
+  ]
+}

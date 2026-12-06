@@ -10,6 +10,31 @@ test.describe('fixtures', () => {
     expect(new Set(teams)).toEqual(new Set(['senior-ladies']));
   });
 
+  test('the dropdown is labelled "Select team" and lists men and boys, then ladies and girls, seniors first', async ({ fixturesPage }) => {
+    await fixturesPage.open();
+    await expect(fixturesPage.teamFilterLabel).toHaveText('Select team');
+    const groups = await fixturesPage.teamGroups();
+    expect(groups.map((g) => g.label)).toEqual(['Men and boys', 'Ladies and girls']);
+    expect(groups[0].options.slice(0, 2)).toEqual(['Senior Men', 'Senior Reserves']);
+    expect(groups[1].options[0]).toBe('Senior Ladies');
+  });
+
+  test('Senior Reserves have their own results and table, separate from Senior Men', async ({ fixturesPage }) => {
+    await fixturesPage.open();
+    await fixturesPage.showTeam('senior-reserves');
+    await expect(fixturesPage.page).toHaveURL(/team=senior-reserves/);
+    const reserves = await fixturesPage.visibleResultTeams();
+    expect(reserves.length).toBeGreaterThan(0);
+    expect(new Set(reserves)).toEqual(new Set(['senior-reserves']));
+    expect(await fixturesPage.visibleTableHeadings()).toEqual([expect.stringMatching(/^Senior Reserves: .*Reserves/)]);
+
+    await fixturesPage.showTeam('senior-men');
+    const firstTeam = await fixturesPage.visibleResultTeams();
+    expect(firstTeam.length).toBeGreaterThan(0);
+    expect(new Set(firstTeam)).toEqual(new Set(['senior-men']));
+    for (const heading of await fixturesPage.visibleTableHeadings()) expect(heading).not.toMatch(/Reserves/);
+  });
+
   test('switching season keeps the chosen team', async ({ fixturesPage }) => {
     await fixturesPage.open('/fixtures/?team=senior-men');
     await fixturesPage.chooseSeason('2025');
