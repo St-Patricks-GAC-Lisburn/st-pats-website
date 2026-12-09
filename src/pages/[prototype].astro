@@ -36,6 +36,7 @@ export function getStaticPaths() {
         <button class="btn btn--navy" type="button" data-action="pass-deadline">Clock: pass Friday 12 noon</button>
         <button class="btn btn--navy" type="button" data-action="play">Matches: play 15 minutes</button>
         <button class="btn btn--navy" type="button" data-action="play-full">Matches: play to full time</button>
+        <button class="btn btn--yellow" type="button" data-action="scenario">Scenario: 35 entered, 8 weeks in</button>
         <button class="btn btn--ghost-dark" type="button" data-action="reset">Start again</button>
       </div>
     </section>
@@ -58,6 +59,10 @@ export function getStaticPaths() {
     display: grid;
     gap: 1rem;
     max-width: 960px;
+  }
+
+  .lms > * {
+    min-width: 0;
   }
 
   .lms-card {
@@ -374,6 +379,84 @@ export function getStaticPaths() {
 
   .score-row select {
     width: auto;
+  }
+
+  .lms-history-wrap {
+    /* Keeps the cells' screen-reader labels (position: absolute) inside the scrolling box. */
+    position: relative;
+    overflow-x: auto;
+    margin-top: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+  }
+
+  .lms-history {
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    white-space: nowrap;
+  }
+
+  .lms-history th,
+  .lms-history td {
+    padding: 0.3rem 0.45rem;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .lms-history tbody th {
+    text-align: left;
+    position: sticky;
+    left: 0;
+    background: var(--white);
+  }
+
+  .lms-history thead th {
+    background: var(--mist);
+  }
+
+  .lms-history tr[data-status='out'] tbody th,
+  .lms-history tr[data-status='out'] .lms-history__status {
+    color: var(--ink-soft);
+  }
+
+  .lms-history__status {
+    text-align: left !important;
+  }
+
+  .lms-history td[data-result='won'],
+  .lms-history td[data-result='through'] {
+    background: #e3f3ea;
+  }
+
+  .lms-history td[data-result='out'] {
+    background: #fbe4e1;
+  }
+
+  .lms-history td[data-result='current'] {
+    background: #fff8e4;
+  }
+
+  .lms-history sup {
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-left: 1px;
+  }
+
+  .lms-survivors {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .lms-survivors li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .lms-survivors__mw {
+    width: 3.2em;
+    font-size: var(--step--1);
+    font-weight: 600;
   }
 
   .lms-organiser summary {

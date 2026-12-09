@@ -25,7 +25,18 @@ export type LmsView =
       mine: { entry: LmsEntry; pick?: LmsPick; available: string[]; used: string[] }[];
       board: BoardRow[];
       fixtures: PlFixture[];
+      /** Every matchweek so far, start to current. */
+      matchweeks: number[];
+      history: HistoryRow[];
+      /** Entries still in after each confirmed matchweek. */
+      survivors: { matchweek: number; left: number }[];
     };
+
+/** One entry's picks, matchweek by matchweek: past ones for everyone, the current one once revealed. */
+export interface HistoryRow {
+  entry: LmsEntry;
+  cells: { matchweek: number; team?: string; result: 'won' | 'out' | 'through' | 'current' | 'hidden' | 'none'; autoAssigned: boolean }[];
+}
 
 export interface BoardRow {
   entry: LmsEntry;
@@ -303,7 +314,41 @@ export class LmsGame {
       })),
       board,
       fixtures: this.fixturesOf(s.matchweek),
+      ...this.history(viewerEmail, organiser),
     };
+  }
+
+  private history(viewerEmail: string | null, organiser: boolean): { matchweeks: number[]; history: HistoryRow[]; survivors: { matchweek: number; left: number }[] } {
+    const s = this.state;
+    const matchweeks: number[] = [];
+    for (let mw = s.startMatchweek; mw <= s.matchweek; mw++) matchweeks.push(mw);
+    const viewer = viewerEmail?.trim().toLowerCase();
+    // The current matchweek still counts as played once the competition is over.
+    const current = s.phase === 'finished' ? undefined : s.matchweek;
+    const history: HistoryRow[] = s.entries.map((entry) => ({
+      entry,
+      cells: matchweeks.map((mw) => {
+        const pick = this.pickOf(entry.id, mw);
+        const wentOut = entry.outInMatchweek === mw;
+        if (entry.outInMatchweek !== undefined && mw > entry.outInMatchweek) return { matchweek: mw, result: 'none' as const, autoAssigned: false };
+        if (mw === current) {
+          const visible = s.phase !== 'picking' || organiser || entry.email === viewer;
+          if (!pick) return { matchweek: mw, result: 'none' as const, autoAssigned: false };
+          return visible ? { matchweek: mw, team: pick.team, result: 'current' as const, autoAssigned: pick.autoAssigned } : { matchweek: mw, result: 'hidden' as const, autoAssigned: false };
+        }
+        if (!pick) return { matchweek: mw, result: wentOut ? ('out' as const) : ('none' as const), autoAssigned: false };
+        const outcome = pickOutcome(this.fixtureFor(pick.team, mw), pick.team);
+        const result = wentOut ? 'out' : outcome === 'postponed' ? 'through' : 'won';
+        return { matchweek: mw, team: pick.team, result, autoAssigned: pick.autoAssigned };
+      }),
+    }));
+    // Still in first, then by how long they lasted.
+    const lasted = (e: LmsEntry) => (e.status === 'out' ? e.outInMatchweek! : Infinity);
+    history.sort((a, b) => lasted(b.entry) - lasted(a.entry) || this.label(a.entry).localeCompare(this.label(b.entry)));
+    const survivors = matchweeks
+      .filter((mw) => mw !== current)
+      .map((mw) => ({ matchweek: mw, left: s.entries.filter((e) => e.outInMatchweek === undefined || e.outInMatchweek > mw).length }));
+    return { matchweeks, history, survivors };
   }
 
   private inEntries(): LmsEntry[] {

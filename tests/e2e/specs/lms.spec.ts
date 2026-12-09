@@ -94,3 +94,20 @@ test.describe('Last Man Standing prototype', () => {
   });
 
 });
+
+test.describe('Last Man Standing prototype: 35 entered, 8 weeks in', () => {
+  test('everyone sees every past pick and where each entry went out', async ({ lmsPage }) => {
+    await lmsPage.open();
+    await lmsPage.press('Scenario: 35 entered, 8 weeks in');
+    await lmsPage.signInAs('Aoife K');
+    await expect(lmsPage.page.locator('#status-title')).toHaveText('Matchweek 29');
+    await expect(lmsPage.counts).toContainText('10 in · 25 out · 35 entered');
+    await expect(lmsPage.historyRows).toHaveCount(35);
+    await expect(lmsPage.historyRows.filter({ hasText: 'Still in' })).toHaveCount(10);
+    await expect(lmsPage.historyRows.filter({ hasText: 'Out MW21' })).toHaveCount(6);
+    await expect(lmsPage.historyRows.filter({ hasText: 'Out MW28' })).toHaveCount(1);
+    await expect(lmsPage.page.locator('.lms-survivors li')).toHaveCount(8);
+    expect(await lmsPage.sidewaysScroll()).toBe(0);
+    expect(await lmsPage.accessibilityProblems()).toEqual([]);
+  });
+});

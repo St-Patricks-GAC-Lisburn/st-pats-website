@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fridayNoonBefore, pickOutcome, roundDownToFifty, type LmsOrder, type PlFixture } from '../../src/domain/lms/LastManStanding';
 import { LmsGame } from '../../src/services/LmsGame';
 import { mockFixtures, mockOrders, playMinutes, seededRandom } from '../../src/providers/lms/MockLmsData';
+import { eightWeeksIn } from '../../src/providers/lms/MockScenario';
 
 const order = (id: string, name: string, quantity = 1): LmsOrder => ({ orderId: id, name, email: `${name.toLowerCase()}@example.com`, quantity, paid: true });
 
@@ -181,5 +182,43 @@ describe('Last Man Standing rules', () => {
     const played = playMinutes(f, 90, seededRandom(1));
     expect(played).toMatchObject({ status: 'finished', minute: 90 });
     expect(playMinutes(f, 90, seededRandom(1))).toEqual(played);
+  });
+});
+
+describe('the "35 entered, 8 weeks in" scenario', () => {
+  const { game } = eightWeeksIn();
+
+  it('has 35 entries, 25 out over matchweeks 21 to 28, 10 left, matchweek 29 open', () => {
+    expect(game.state.entries).toHaveLength(35);
+    expect(game.state.entries.filter((e) => e.status === 'out')).toHaveLength(25);
+    expect(game.state.entries.filter((e) => e.status === 'in')).toHaveLength(10);
+    expect(game.state).toMatchObject({ matchweek: 29, phase: 'picking' });
+    const outBy = (mw: number) => game.state.entries.filter((e) => e.outInMatchweek === mw).length;
+    expect([21, 22, 23, 24, 25, 26, 27, 28].map(outBy)).toEqual([6, 4, 4, 3, 2, 3, 2, 1]);
+  });
+
+  it('follows the rules: no entry used a team twice', () => {
+    for (const e of game.state.entries) {
+      const teams = game.state.picks.filter((p) => p.entryId === e.id).map((p) => p.team);
+      expect(new Set(teams).size).toBe(teams.length);
+    }
+  });
+
+  it('shows everyone every past pick, but this week only your own until the deadline', () => {
+    const someone = game.state.entries.find((e) => e.status === 'in' && game.pickOf(e.id))!;
+    const other = game.state.entries.find((e) => e.status === 'in' && e.email !== someone.email)!;
+    const view = game.view(other.email);
+    if (view.access === 'none') throw new Error('entrant');
+    expect(view.matchweeks).toEqual([21, 22, 23, 24, 25, 26, 27, 28, 29]);
+    const row = view.history.find((r) => r.entry.id === someone.id)!;
+    expect(row.cells.slice(0, 8).every((c) => c.result === 'won' && c.team)).toBe(true);
+    expect(row.cells[8]!.result).toBe('hidden');
+    expect(row.cells[8]!.team).toBeUndefined();
+    const own = game.view(someone.email);
+    if (own.access === 'none') throw new Error('entrant');
+    expect(own.history.find((r) => r.entry.id === someone.id)!.cells[8]).toMatchObject({ result: 'current' });
+    // Still in first, then by how long they lasted; survivors after each matchweek.
+    expect(view.history.slice(0, 10).every((r) => r.entry.status === 'in')).toBe(true);
+    expect(view.survivors.map((s) => s.left)).toEqual([29, 25, 21, 18, 16, 13, 11, 10]);
   });
 });

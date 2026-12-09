@@ -2,6 +2,7 @@ import type { PickOutcome, PlFixture } from '../../domain/lms/LastManStanding';
 import { LmsError, LmsGame, type BoardRow, type LmsView } from '../../services/LmsGame';
 import { LocalLmsStore, type PrototypeSave } from '../../providers/lms/LocalLmsStore';
 import { mockFixtures, mockOrders, playMinutes, seededRandom, teamById } from '../../providers/lms/MockLmsData';
+import { eightWeeksIn } from '../../providers/lms/MockScenario';
 
 const START_MATCHWEEK = 21;
 const ORGANISER = 'organiser';
@@ -148,6 +149,13 @@ export class LmsPrototypeApp {
           this.say(`Matchweek ${mw} confirmed.`);
           break;
         }
+        case 'scenario': {
+          const { game, now } = eightWeeksIn();
+          this.game = game;
+          this.data = { game: game.state, now, seed: 2027, viewer: this.data.viewer };
+          this.say('Loaded: 35 entered, 8 matchweeks played, 25 out, 10 left; matchweek 29 picks open.');
+          break;
+        }
         case 'reset':
           this.store.clear();
           this.data = newSave();
@@ -188,7 +196,7 @@ export class LmsPrototypeApp {
         </section>`;
       return;
     }
-    this.root.innerHTML = `${clock}${this.status(view)}${this.mine(view)}${this.board(view)}${view.access === 'organiser' ? this.organiser(view) : ''}`;
+    this.root.innerHTML = `${clock}${this.status(view)}${this.mine(view)}${this.board(view)}${this.historySection(view)}${view.access === 'organiser' ? this.organiser(view) : ''}`;
   }
 
   private renderViewerOptions(): void {
@@ -302,6 +310,35 @@ export class LmsPrototypeApp {
     const f = r.fixture;
     const score = f && f.status !== 'scheduled' && f.status !== 'postponed' ? ` ${f.homeScore}–${f.awayScore} ${f.status === 'finished' ? 'FT' : `${f.minute}'`}` : '';
     return `<li class="lms-row" data-outcome="${r.outcome}">${label} ${chip(r.team)}<span>${OUTCOME_LABEL[r.outcome!]}${score}</span></li>`;
+  }
+
+  /** Everyone's picks, matchweek by matchweek, and where each went out. */
+  private historySection(v: Extract<LmsView, { access: 'entrant' | 'organiser' }>): string {
+    if (v.matchweeks.length < 2 && v.phase === 'picking') return '';
+    const head = v.matchweeks.map((mw) => `<th scope="col">MW${mw}</th>`).join('');
+    const cell = (c: (typeof v.history)[number]['cells'][number]) => {
+      if (c.result === 'hidden') return '<td data-result="hidden"><span aria-label="picked, hidden until the deadline">✓</span></td>';
+      if (c.result === 'none') return '<td data-result="none"></td>';
+      const label = c.result === 'out' ? 'out' : c.result === 'current' ? 'this week' : 'won';
+      return `<td data-result="${c.result}">${c.team ? chip(c.team) : '–'}<span class="visually-hidden"> ${label}${c.autoAssigned ? ', auto-assigned' : ''}</span>${c.autoAssigned ? '<sup aria-hidden="true">A</sup>' : ''}</td>`;
+    };
+    const rows = v.history
+      .map((r) => {
+        const status = r.entry.status === 'winner' ? 'Winner' : r.entry.status === 'out' ? `Out MW${r.entry.outInMatchweek}` : 'Still in';
+        return `<tr data-status="${r.entry.status}"><th scope="row">${esc(this.game.label(r.entry))}</th><td class="lms-history__status">${status}</td>${r.cells.map(cell).join('')}</tr>`;
+      })
+      .join('');
+    const max = Math.max(1, v.counts.entered);
+    const bars = v.survivors
+      .map((s) => `<li><span class="lms-survivors__mw">MW${s.matchweek}</span><span class="lms-teambar"><span style="width:${(s.left / max) * 100}%"></span></span><span>${s.left}</span></li>`)
+      .join('');
+    return `<section class="lms-card" aria-labelledby="history-title"><h2 id="history-title">Every pick so far</h2>
+      <p class="muted">Green: won, through. Red: the week they went out. <sup>A</sup> = auto-assigned. This week's picks show after the deadline.</p>
+      <div class="lms-history-wrap" tabindex="0" role="region" aria-label="Every pick so far, scrolls sideways">
+        <table class="lms-history"><thead><tr><th scope="col">Entry</th><th scope="col">Status</th>${head}</tr></thead><tbody>${rows}</tbody></table>
+      </div>
+      ${bars ? `<h3>Still in after each matchweek</h3><ul class="lms-survivors">${bars}</ul>` : ''}
+    </section>`;
   }
 
   private byTeam(board: BoardRow[]): string {

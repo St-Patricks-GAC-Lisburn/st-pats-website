@@ -37,6 +37,11 @@ export class LmsPrototypePage extends BasePage {
     return this.page.locator('.lms-picked li');
   }
 
+  /** Rows of the "Every pick so far" table, one per entry. */
+  get historyRows(): Locator {
+    return this.page.locator('.lms-history tbody tr');
+  }
+
   get scoreRows(): Locator {
     return this.page.locator('.score-row');
   }
