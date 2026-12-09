@@ -152,7 +152,7 @@ Put the logo in `public/sponsors/` (PNG or JPG, about 160px tall) and add the sp
 
 ## Membership fees
 
-Edit `src/data/membership.json`. Set the season and categories. Each `price` is the fee in pounds, or `null` until the committee sets it: while any fee is `null` the Join page shows no prices ("to be confirmed") and the family form still takes registrations, with the registrar confirming the price. Once every fee is set, the prices and the family price calculator appear. The family discount rules (`minMembers`, `discountRate`, `cap`) are in the same file.
+Edit `src/data/membership.json`. The membership types match the club's packages on Foireann (U10 Player, Juvenile Player, Men's Senior Player, Ladies Senior Player, G4MO, Dad & Lads, Non-Playing Adult); keep them in step if Foireann's packages change. Each type has an `ageGroup` (`u10`, `juvenile` or `adult`): the Join page and the family form use Foireann's rule, by age on 1 January of the season (U10 if under 10; juvenile if the 10th birthday is before 1 January and the 18th on or after it; otherwise adult), so changing `season` each year moves the birth years by itself. Set the season and categories. Each `price` is the fee in pounds, or `null` until the committee sets it: while any fee is `null` the Join page shows no prices ("to be confirmed") and the family form still takes registrations, with the registrar confirming the price. Once every fee is set, the prices and the family price calculator appear. The family discount rules (`minMembers`, `discountRate`, `cap`) are in the same file.
 
 ## Family registrations
 

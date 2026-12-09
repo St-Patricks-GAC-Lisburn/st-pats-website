@@ -1,6 +1,21 @@
+/**
+ * Foireann's age rule, by age on 1 January of the season: under 10 is U10 (Fundamentals to
+ * U10); 10th birthday before 1 January and 18th birthday on or after it is juvenile (U12 to
+ * U18); otherwise adult.
+ */
+export type AgeGroup = 'u10' | 'juvenile' | 'adult';
+
+export const AGE_GROUP_LABEL: Record<AgeGroup, string> = {
+  u10: 'U10',
+  juvenile: 'Juvenile (U12 – U18)',
+  adult: 'Adult',
+};
+
 export interface MembershipCategory {
   id: string;
   name: string;
+  /** Which members this type is for, by Foireann's 1 January age rule. */
+  ageGroup: AgeGroup;
   /** Annual fee in pounds, or null until the committee sets it. */
   price: number | null;
   description?: string;
@@ -33,6 +48,30 @@ export interface FamilyQuoteLine {
   name: string;
   category: string;
   price: number;
+}
+
+/** The age group for a date of birth (yyyy-mm-dd) in a season, or null for a missing or impossible date. */
+export function ageGroupFor(dateOfBirth: string | undefined, season: string): AgeGroup | null {
+  const match = dateOfBirth?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const year = Number.parseInt(season, 10);
+  if (!match || !Number.isFinite(year)) return null;
+  const [y, m, d] = match.slice(1).map(Number);
+  const birthday = (age: number) => new Date(y + age, m - 1, d);
+  if (new Date(y, m - 1, d).getMonth() !== m - 1) return null;
+  const jan1 = new Date(year, 0, 1);
+  if (birthday(10) > jan1) return 'u10';
+  if (birthday(18) < jan1) return 'adult';
+  return 'juvenile';
+}
+
+/** Birth years for each age group in a season, e.g. 2027: U10 2017 or later, juvenile 2009 to 2016, adult 2008 or earlier. */
+export function birthYears(season: string): Record<AgeGroup, string> {
+  const year = Number.parseInt(season, 10);
+  return {
+    u10: `born ${year - 10} or later`,
+    juvenile: `born ${year - 18} to ${year - 11}`,
+    adult: `born ${year - 19} or earlier`,
+  };
 }
 
 /** True once the committee has set every fee for the season. */
@@ -118,6 +157,13 @@ export class FamilyRegistration {
       if (!dob) issues.push(`Enter a date of birth for ${who}.`);
       else if (dob > today) issues.push(`${who}'s date of birth is in the future.`);
       else if (today.getFullYear() - dob.getFullYear() > 110) issues.push(`Check ${who}'s date of birth.`);
+      else {
+        const group = ageGroupFor(m.dateOfBirth, this.config.season);
+        const category = this.config.categories.find((c) => c.id === m.categoryId);
+        if (group && category && category.ageGroup !== group) {
+          issues.push(`${who} is a${group === 'adult' ? 'n' : ''} ${AGE_GROUP_LABEL[group]} member for ${this.config.season}: choose a matching membership.`);
+        }
+      }
     });
     return issues;
   }

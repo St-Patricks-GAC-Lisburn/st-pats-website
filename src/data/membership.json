@@ -1,5 +1,5 @@
 {
-  "note": "Membership for the season. price: the fee in pounds, or null until the committee sets it (the Join page then shows no prices and says the fees are to be confirmed). familyRules are the club's real rules.",
+  "note": "Membership for the season, matching the club's Foireann packages. price: the fee in pounds, or null until the committee sets it (the Join page then shows no prices and says the fees are to be confirmed). ageGroup follows Foireann's rule, by age on 1 January of the season: u10 (under 10), juvenile (10th birthday before 1 January and 18th on or after it), adult. familyRules are the club's real rules.",
   "season": "2027",
   "foireannUrl": "https://www.foireann.ie/",
   "familyRules": {
@@ -9,30 +9,53 @@
   },
   "categories": [
     {
-      "id": "adult-player",
-      "name": "Adult player",
+      "id": "u10-player",
+      "name": "U10 Player",
+      "ageGroup": "u10",
       "price": null,
-      "description": "Senior men and ladies"
-    },
-    {
-      "id": "youth-player",
-      "name": "Youth player (U12 – U21)",
-      "price": null
+      "description": "Boys and girls under 10 on 1 January: Fundamentals, U6, U8 and U10."
     },
     {
       "id": "juvenile-player",
-      "name": "Juvenile player (U6 – U12)",
-      "price": null
+      "name": "Juvenile Player",
+      "ageGroup": "juvenile",
+      "price": null,
+      "description": "Boys and girls from U12 to U18: 10th birthday before 1 January and 18th birthday on or after it."
     },
     {
-      "id": "student",
-      "name": "Student / unemployed",
-      "price": null
+      "id": "mens-senior-player",
+      "name": "Men's Senior Player",
+      "ageGroup": "adult",
+      "price": null,
+      "description": "GAA playing membership."
     },
     {
-      "id": "non-playing",
-      "name": "Non-playing member / parent",
-      "price": null
+      "id": "ladies-senior-player",
+      "name": "Ladies Senior Player",
+      "ageGroup": "adult",
+      "price": null,
+      "description": "LGFA playing membership and GAA non-playing membership."
+    },
+    {
+      "id": "g4mo",
+      "name": "G4MO (Gaelic for Mothers and Others)",
+      "ageGroup": "adult",
+      "price": null,
+      "description": "Social LGFA membership and full GAA non-playing membership."
+    },
+    {
+      "id": "dads-and-lads",
+      "name": "Dad & Lads",
+      "ageGroup": "adult",
+      "price": null,
+      "description": "Full GAA membership."
+    },
+    {
+      "id": "non-playing-adult",
+      "name": "Non-Playing Adult",
+      "ageGroup": "adult",
+      "price": null,
+      "description": "Full GAA membership for parents, volunteers and supporters."
     }
   ]
 }
