@@ -8,6 +8,8 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 **Decide before 28 Feb 2027 (committee):** the shop: A (keep GoDaddy, the default), B (GoDaddy checkout inside our site, needs GoDaddy Payments) or C (Shopify, alongside GoDaddy for the newsletter); see ROADMAP "Shop decision" and Session 5 "Shop options".
 
+**Last Man Standing plan:** for the committee: [docs/plans/last-man-standing.md](plans/last-man-standing.md) (prize split, NI legal check, organisers).
+
 **Privacy page (/privacy/):** built; Johny to confirm the contact address for privacy requests (the communications email) and the "kept only as long as needed" wording for contact and volunteer forms.
 
 1. **New site live on stpatsgac.com (9 Dec 2026).** The GoDaddy site, shop, checkout and Email Marketing stay on naomh-padraig.com, so the Buy links keep working and nothing has to move before the GoDaddy renewal on 28 Feb 2027. Moving naomh-padraig.com itself is optional and later (it needs the shop moved first: ROADMAP). Still to do: decide about the "Powered by Netlify" badge (Session 5); let search engines in when the club is happy (`docs/UPDATING.md`, "Search engines"); a "Visit our new website" link on the naomh-padraig.com GoDaddy site; the new address on Facebook and Instagram; the club-owned Netlify account (ROADMAP).
@@ -17,6 +19,14 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 5. **Later, optional:** naomh-padraig.com to the new site, once the committee approves and the shop has its own address.
 
 ## Session 5: 2026-12-09
+
+### Plan: Last Man Standing (docs only)
+
+Branch: `plan-last-man-standing`.
+
+- Johny wants LMS on the site: entrants-only page, live board during matches, no manual downloading of orders, and maybe no WhatsApp group. Rules agreed with Johny: Premier League only, by matchweek; win = through, draw or loss = out; no team twice per entry; Friday 12 noon deadline, picks hidden until then; no pick = auto-assigned; postponed = pick another; 2 entries bought = 2 entries; all out together = share the prize; the club keeps a percentage (60/40 suggested from Johny's £100 example).
+- Live scores: the Fantasy Premier League data is free, has no key, and has the 2026-27 season with live score, minute and full-time flags (checked 9 Dec 2026); unofficial, so the organiser confirms each matchweek. API-Football's free plan (100 requests a day) is too small for minute-by-minute; football-data.org's free plan is delayed.
+- Written up in [docs/plans/last-man-standing.md](plans/last-man-standing.md); linked from ROADMAP and docs/README. Committee decisions listed at the end of the plan.
 
 ### Privacy page
 

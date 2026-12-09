@@ -6,6 +6,7 @@
 | [TESTING.md](TESTING.md) | Developers, agents | Test levels, what is tested and how, commands |
 | [DESIGN.md](DESIGN.md) | Developers, agents | Colours, fonts, components, how to change the look |
 | [ROADMAP.md](ROADMAP.md) | Everyone | Plans and ideas |
+| [plans/](plans/) | Everyone | Detailed plans for bigger features: [Last Man Standing](plans/last-man-standing.md) |
 | [PROGRESS.md](PROGRESS.md) | Maintainers | What was built and decided, newest first; open items |
 | [CLAUDE_CODE_BRIEF.md](CLAUDE_CODE_BRIEF.md) | History | The original project brief |
 
