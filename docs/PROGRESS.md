@@ -6,11 +6,29 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Next session: start here
 
-1. **Shop address before 28 Feb 2027 (Johny).** Every Buy link goes to the GoDaddy store at `naomh-padraig.com/club-online-shop/...`, which stops working there once naomh-padraig.com points at Netlify. Ask GoDaddy chat whether the store can stay on its own address (`stpatricksgac.com`, which redirects today, or `shop.naomh-padraig.com`); then change `shop.storeUrl` in `club.json`. The GoDaddy plan renews that day (£388.66).
+**Next build: the privacy page**, based on the club's "Website: individual privacy rights" document (four forms now collect personal details, including children's dates of birth).
+
+1. **New site live on stpatsgac.com (9 Dec 2026).** The GoDaddy site, shop, checkout and Email Marketing stay on naomh-padraig.com, so the Buy links keep working and nothing has to move before the GoDaddy renewal on 28 Feb 2027. Moving naomh-padraig.com itself is optional and later (it needs the shop moved first: ROADMAP). Still to do: decide about the "Powered by Netlify" badge (Session 5); let search engines in when the club is happy (`docs/UPDATING.md`, "Search engines"); a "Visit our new website" link on the naomh-padraig.com GoDaddy site; the new address on Facebook and Instagram; the club-owned Netlify account (ROADMAP).
 2. **Committee, next meeting:** the **2027 membership fees** (set each `price` in `src/data/membership.json`; the Join page then shows them and the family calculator comes back); the pitchside advertising price (the old site said "from £300" in 2021; Johny to find out). Confirm the Children's Officer's email address (the old site had `childrensofficer.stpatrickslisburn...`, the 2025 statement `childrensofficer.lisburnstpatricks...`); until then the page shows no email for the role.
 3. **2027 fixtures (about 10 March 2027):** check the sync picks them up and archives 2026.
 4. **Waiting on the club:** newer policy documents; crests for Black Mountain Gaels and Moneyglass Gaels' other clubs; a high-resolution Draynes Farm logo; a second admin on GitHub and Netlify.
-5. **Last:** stpatsgac.com DNS (B3), then naomh-padraig.com once the committee approves.
+5. **Later, optional:** naomh-padraig.com to the new site, once the committee approves and the shop has its own address.
+
+## Session 5: 2026-12-09
+
+### B3 done: the new site is live on stpatsgac.com
+
+Branch: `launch-stpatsgac`.
+
+- Johny chose to launch on **stpatsgac.com** and leave GoDaddy on naomh-padraig.com (shop, checkout, customer accounts, Email Marketing untouched). He asked me to make the changes.
+- **Netlify:** custom domain `stpatsgac.com` with alias `www.stpatsgac.com` added to the stpatsgac project (API). stpatsgac.netlify.app keeps working.
+- **GoDaddy DNS for stpatsgac.com** (in Johny's signed-in Chrome, with his OK; "before" screenshot taken): the A record `@` "WebsiteBuilder Site" (13.248.243.5 and 76.223.105.230, the unused free "coming soon" page) edited to **75.2.60.5**; the CNAME `www` changed from `@` to **stpatsgac.netlify.app**. NS, SOA and the `_domainconnect` record untouched; no MX/TXT on the domain. naomh-padraig.com and stpatricksgac.com not touched.
+- **To undo:** set the A record `@` back to the GoDaddy website builder (or 13.248.243.5 and 76.223.105.230) and the `www` CNAME back to `@`.
+- Checked straight after: GoDaddy's nameserver and Google DNS answered 75.2.60.5; http://stpatsgac.com served the site from Netlify; HTTPS waited on Netlify's Let's Encrypt certificate.
+- **HTTPS live at 10:41** (Let's Encrypt via Netlify). http://, www and http://www all redirect to https://stpatsgac.com. Live checks: home, fixtures, a team page, news, shop, join, wellbeing, contact, sponsors and /api/shop.json all 200; shop links go out only to naomh-padraig.com (GoDaddy) and oneills.com; contact and newsletter forms published and registered; share images use stpatsgac.com; no page errors; checked at 390 px.
+- **Netlify badge:** Netlify injects a "Powered by Netlify" badge (bottom-right, `/.netlify/scripts/hud`, `built_with_badge_enabled`) on free-plan projects created after 19 Aug 2026, ours included; it was on stpatsgac.netlify.app too, unnoticed because tests run locally. Only a paid plan can switch it off; hiding it with CSS would get round a free-plan condition, so not done. Johny to decide: live with it, a paid Netlify plan, or another free host.
+- Still `noindex` until the club is happy; the hourly shop check stays on stpatsgac.netlify.app (same deploy). UPDATING "Search engines" rewritten for stpatsgac.com; ROADMAP: B3 ticked, search engines and the club-owned Netlify account added.
+- Answered: updates stay the same (branch, pull request with a Netlify deploy preview, merge → live on stpatsgac.com in a few minutes), including future features such as a login or Last Man Standing (Netlify Functions, a database and secrets added, same workflow). Products are added once in GoDaddy: there is one store, on the naomh-padraig.com site; the new site reads it through the API wherever it's hosted.
 
 ## Session 4: 2026-12-06
 
