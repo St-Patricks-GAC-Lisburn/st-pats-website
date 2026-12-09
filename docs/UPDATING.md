@@ -283,11 +283,12 @@ Each email comes from `formresponses@netlify.com` with a subject saying which fo
 
 ## Search engines (turn on at launch)
 
-While the new site runs on the test domain (stpatsgac.com) it tells Google not to list it, so it doesn't compete with naomh-padraig.com. When the committee approves the switch and naomh-padraig.com points at the new site:
+The new site is live at **https://stpatsgac.com** (since 9 December 2026), but still tells Google not to list it. To let search engines in:
 
-1. In `src/data/site.json`, change `"allowSearchIndexing": false` to `true`.
-2. Change `site` in `astro.config.mjs` to `https://naomh-padraig.com`, so page links and share images use the real address. Also set the GitHub repository variable `SITE_URL` to the new address (Settings → Secrets and variables → Actions → Variables), so the hourly shop check compares against the live site.
-3. Commit and push. This one setting removes both the `noindex` meta tag and the `X-Robots-Tag` header.
+1. In `src/data/site.json`, change `"allowSearchIndexing": false` to `true`. This one setting removes both the `noindex` meta tag and the `X-Robots-Tag` header.
+2. Commit, open a pull request and merge. `site` in `astro.config.mjs` is already `https://stpatsgac.com`, so page links and share images use the real address.
+
+If naomh-padraig.com ever moves to the new site too, change `site` to that address, and set the GitHub repository variable `SITE_URL` (Settings → Secrets and variables → Actions → Variables) so the hourly shop check uses it. Until then the shop check uses `stpatsgac.netlify.app`, which serves the same site and keeps working.
 
 ---
 

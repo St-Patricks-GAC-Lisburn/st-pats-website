@@ -4,7 +4,9 @@ Plans and ideas, not commitments. Done work and decisions are in `PROGRESS.md`. 
 
 ## Before launch on naomh-padraig.com (target March 2027)
 - [ ] **Shop address after the switch** (decide before the GoDaddy renewal on 28 Feb 2027): move the GoDaddy site and store to stpatricksgac.com, change `shop.storeUrl` and `existingSite` in `src/data/club.json`, test a real purchase. See PROGRESS, "where the GoDaddy store lives". **Simpler alternative:** launch the new site on **stpatsgac.com** and leave GoDaddy on naomh-padraig.com, so the shop, checkout and Email Marketing carry on untouched (the GoDaddy site would be trimmed to the shop and point visitors to the new site). The trade-off: the club's best-known address stays on GoDaddy.
-- [ ] **stpatsgac.com → Netlify** (DNS records prepared, step B3).
+- [x] **stpatsgac.com → Netlify** (done 9 Dec 2026; the GoDaddy shop, checkout and Email Marketing stay on naomh-padraig.com).
+- [ ] **Let search engines in on stpatsgac.com** once the club is happy with it (`docs/UPDATING.md`, "Search engines").
+- [ ] **Club-owned Netlify account:** move the stpatsgac project from the PRO's personal Netlify account to one on a club email (Project configuration → General → Transfer project; domain, deploys, forms and secrets move with it). Check how many team members the free plan allows.
 - [ ] **2027 fixtures** (county releases about 10 March): add the competitions (`docs/UPDATING.md`); 2026 archives itself.
 - [ ] **Launch:** turn off `noindex`, set `site` and the `SITE_URL` variable to naomh-padraig.com, point naomh-padraig.com at Netlify.
 - [ ] Real 2027 membership fees from the committee (`src/data/membership.json`).
