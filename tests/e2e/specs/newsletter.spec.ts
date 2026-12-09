@@ -22,4 +22,11 @@ test.describe('newsletter sign-up', () => {
     await sitePage.open('/thanks/newsletter/');
     await expect(sitePage.heading).toHaveText("You're signed up");
   });
+
+  test('every form links to the privacy page', async ({ sitePage, netlifyForm }) => {
+    for (const [path, name] of [['/contact/', 'contact'], ['/volunteer/', 'volunteer'], ['/join/', 'family-membership'], ['/', 'newsletter']]) {
+      await sitePage.open(path);
+      await expect(netlifyForm.form(name).locator('a[href="/privacy/"]'), name).toHaveCount(1);
+    }
+  });
 });

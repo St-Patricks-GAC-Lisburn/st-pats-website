@@ -156,6 +156,11 @@ p {
   color: var(--ink-soft);
 }
 
+.privacy-note {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;
