@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { clubInfo } from '../lib/services';
+
+const a = clubInfo.address;
+const clubEmail = 'communications.lisburnstpatricks.antrim@gaa.ie';
+const forms = [
+  {
+    name: 'Contact form',
+    collect: 'Your name, email, what your message is about, the team (if any) and your message.',
+    why: 'To answer you.',
+  },
+  {
+    name: 'Volunteer form',
+    collect: 'Your name, email, phone (optional), the areas you could help with and any notes.',
+    why: 'To get in touch about volunteering.',
+  },
+  {
+    name: 'Family registration (Join page)',
+    collect: "The parent or guardian's name, email and mobile; each family member's name, date of birth and membership type.",
+    why: "To register your family on Foireann, the GAA's membership system, and confirm the price and payment. Dates of birth decide each person's age grade. A parent or guardian must tick to confirm they can register any children listed.",
+  },
+  {
+    name: 'Newsletter sign-up (every page)',
+    collect: 'Your name and email, and your yes to club emails.',
+    why: 'To send you the club newsletter.',
+  },
+];
+---
+<BaseLayout title="Privacy" description="How St Pats Lisburn GAC uses the personal details you give us on this website, and your rights.">
+  <PageHead title="Privacy" intro="How the club uses the details you give us on this website, and your rights over them." />
+
+  <div class="wrap privacy">
+    <section class="block" aria-labelledby="who-title">
+      <h2 id="who-title">Who we are</h2>
+      <p>This website belongs to {clubInfo.fullName} (Naomh Pádraig CLG), {a.line1}, {a.town}, {a.county}, {a.postcode}. The club is responsible for the personal details collected here. Membership details are also used by the club's County Board, Provincial Council and the GAA centrally to run Gaelic games, as the GAA's <a href="/documents/website-individual-privacy-rights.pdf">Individual Privacy Rights</a> explains.</p>
+    </section>
+
+    <section class="block" aria-labelledby="collect-title">
+      <h2 id="collect-title">What we collect and why</h2>
+      <p>We only collect what you type into a form. The website has no accounts or logins.</p>
+      <ul class="forms">
+        {forms.map((f) => (
+          <li>
+            <h3>{f.name}</h3>
+            <p><strong>What:</strong> {f.collect}</p>
+            <p><strong>Why:</strong> {f.why}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="where-title">
+      <h2 id="where-title">Where your details go</h2>
+      <ul>
+        <li><strong>Netlify</strong>, the company that hosts this website, receives each form and keeps a copy. To stop spam it also records the device's internet address and browser details with each form.</li>
+        <li>Each form is <strong>emailed to the club</strong> at {clubEmail}, and only the club officers who deal with it see it.</li>
+        <li><strong>Family registrations</strong> go to the club registrar, who adds everyone to <strong>Foireann</strong>.</li>
+        <li><strong>Newsletter sign-ups</strong> are added to the club's mailing list in <strong>GoDaddy Email Marketing</strong>, which sends the newsletter. Every newsletter has an unsubscribe link.</li>
+        <li><strong>The club shop</strong> runs on GoDaddy at naomh-padraig.com, and card payments are taken by its payment provider. This website never sees your card details; GoDaddy's own privacy terms apply there.</li>
+      </ul>
+      <p>We never sell your details or share them for anyone else's marketing.</p>
+    </section>
+
+    <section class="block" aria-labelledby="keep-title">
+      <h2 id="keep-title">How long we keep them</h2>
+      <ul>
+        <li><strong>Family registrations:</strong> the copy held by the website's form service is deleted once you're registered on Foireann.</li>
+        <li><strong>Newsletter:</strong> the copy held by the website's form service is deleted once you're added to the mailing list; you stay on the list until you unsubscribe.</li>
+        <li><strong>Contact and volunteer forms:</strong> kept only as long as needed to reply or arrange things, then deleted from the website's form service.</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="cookies-title">
+      <h2 id="cookies-title">Cookies and tracking</h2>
+      <p>This website sets no cookies and uses no tracking or advertising tools. Its fonts are served from the website itself. Links to Facebook, Instagram, the club shop, Foireann and other websites take you to sites with their own privacy terms.</p>
+    </section>
+
+    <section class="block" aria-labelledby="rights-title">
+      <h2 id="rights-title">Your rights</h2>
+      <p>Under data protection law you can:</p>
+      <ul>
+        <li>be told how your details are used (this page);</li>
+        <li>get a copy of the details we hold about you;</li>
+        <li>have wrong or incomplete details corrected;</li>
+        <li>have your details deleted, in some circumstances;</li>
+        <li>object to or limit how we use them, including stopping club emails at any time;</li>
+        <li>get your details in a form you can take elsewhere, in some circumstances;</li>
+        <li>not be subject to decisions made only by a computer that significantly affect you.</li>
+      </ul>
+      <p>To use any of these, <a href="/contact/">contact the club</a> or email {clubEmail}. You can also contact the GAA's Data Protection Officer at <a href="mailto:dataprotection@gaa.ie">dataprotection@gaa.ie</a>. More detail is in the GAA's <a href="/documents/website-individual-privacy-rights.pdf">Individual Privacy Rights</a>.</p>
+    </section>
+
+    <section class="block" aria-labelledby="complain-title">
+      <h2 id="complain-title">Complaints</h2>
+      <p>If you're unhappy with how we've used your details, please tell us first. You can also complain to the Information Commissioner's Office (ICO), the UK's data protection regulator, at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a>.</p>
+    </section>
+
+    <p class="muted small">Last updated: December 2026.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .privacy {
+    padding-block: 1.5rem 3.5rem;
+    max-width: 860px;
+    overflow-wrap: anywhere;
+  }
+
+  .block {
+    padding-block: 1.25rem 0.25rem;
+  }
+
+  .privacy ul {
+    padding-left: 1.25rem;
+  }
+
+  .privacy li {
+    margin-bottom: 0.45rem;
+  }
+
+  .forms {
+    list-style: none;
+    padding: 0 !important;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .forms li {
+    padding: 0.9rem 1rem;
+    background: var(--mist);
+    border-radius: var(--radius-m);
+  }
+
+  .forms h3 {
+    margin: 0 0 0.35rem;
+  }
+
+  .forms p {
+    margin: 0.2rem 0;
+  }
+
+  @media (min-width: 760px) {
+    .forms {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

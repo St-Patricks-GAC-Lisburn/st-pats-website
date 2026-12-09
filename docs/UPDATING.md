@@ -275,6 +275,10 @@ The club's emails to members go out through **GoDaddy Email Marketing**, part of
 
 **Who can use it:** whoever can log in to the club's GoDaddy account. To give someone else access without sharing the password, use **Quick Links → User Permissions** on the Email Marketing page.
 
+## Privacy page
+
+`src/pages/privacy.astro` explains what each form collects and where it goes. If you add a form, change a form's fields, start using a new service (for example a new mailing tool or shop) or change how long details are kept, update this page and its "Last updated" date in the same change. Every form should show the "How we use your details: Privacy" line.
+
 ## Form emails (contact, volunteer, family membership)
 
 Messages sent through the website's forms are stored in Netlify (**Forms** in the project dashboard) and emailed to whoever is set up under **Forms → Submission notifications**. To change who gets them (for example when a new PRO or registrar takes over), edit or add a notification there. An address outside the Netlify team must click a confirmation link before it receives anything.
