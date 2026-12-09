@@ -1,0 +1,383 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+
+/**
+ * Last Man Standing prototype (docs/plans/last-man-standing.md): made-up data, runs in the
+ * browser only. Built for `astro dev` and the e2e build (E2E_DATA=1), never for the live site.
+ */
+export function getStaticPaths() {
+  const enabled = import.meta.env.DEV || process.env.E2E_DATA === '1';
+  return enabled ? [{ params: { prototype: 'lms-prototype' } }] : [];
+}
+---
+<BaseLayout title="Last Man Standing (prototype)" description="Prototype of the club's Last Man Standing page, with made-up data." showSponsors={false}>
+  <PageHead title="Last Man Standing" intro="Prototype with made-up entrants and fixtures. Nothing here is real or saved anywhere but this browser." />
+
+  <div class="wrap lms">
+    <section class="lms-card lms-controls" aria-labelledby="signin-title">
+      <h2 id="signin-title">Pretend sign-in</h2>
+      <p class="muted">The real page signs people in with a link emailed to the address they bought their entry with.</p>
+      <label for="lms-viewer">Signed in as</label>
+      <select id="lms-viewer"></select>
+    </section>
+
+    <p id="lms-message" class="lms-message" role="status" aria-live="polite"></p>
+
+    <div id="lms-app"></div>
+
+    <section class="lms-card lms-sim" aria-labelledby="sim-title">
+      <h2 id="sim-title">Simulator</h2>
+      <p class="muted">Stands in for the GoDaddy shop, the clock and the live scores feed. For the demo, every match in a matchweek plays at the same time.</p>
+      <div class="lms-sim__buttons">
+        <button class="btn btn--navy" type="button" data-action="sync-orders">Shop: bring in 16 paid orders</button>
+        <button class="btn btn--navy" type="button" data-action="late-order">Shop: one more order</button>
+        <button class="btn btn--navy" type="button" data-action="random-picks">Entrants: everyone else picks</button>
+        <button class="btn btn--navy" type="button" data-action="pass-deadline">Clock: pass Friday 12 noon</button>
+        <button class="btn btn--navy" type="button" data-action="play">Matches: play 15 minutes</button>
+        <button class="btn btn--navy" type="button" data-action="play-full">Matches: play to full time</button>
+        <button class="btn btn--ghost-dark" type="button" data-action="reset">Start again</button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { LmsPrototypeApp } from '../lib/lms/LmsPrototypeApp';
+
+  new LmsPrototypeApp(
+    document.getElementById('lms-app')!,
+    document.getElementById('lms-viewer') as HTMLSelectElement,
+    document.getElementById('lms-message')!,
+  ).start();
+</script>
+
+<style is:global>
+  .lms {
+    padding-block: 1.5rem 3.5rem;
+    display: grid;
+    gap: 1rem;
+    max-width: 960px;
+  }
+
+  .lms-card {
+    background: var(--white);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-m);
+    padding: 1rem;
+  }
+
+  .lms-card h2 {
+    font-size: var(--step-2);
+  }
+
+  .lms-card h3 {
+    font-size: var(--step-1);
+    margin-top: 1rem;
+  }
+
+  .lms ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .lms-controls select,
+  .lms-pick select {
+    margin-top: 0.35rem;
+  }
+
+  .lms-pick {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .lms-pick label {
+    font-weight: 600;
+  }
+
+  .lms-message {
+    margin: 0;
+    min-height: 1.6em;
+    font-weight: 600;
+    color: var(--win);
+  }
+
+  .lms-message--problem {
+    color: var(--loss);
+  }
+
+  .lms-clock {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .lms-sim {
+    background: var(--mist);
+  }
+
+  .lms-sim__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .btn--ghost-dark {
+    border-color: var(--navy);
+    color: var(--navy);
+    background: transparent;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .lms-counts {
+    margin: 0 0 0.4rem;
+  }
+
+  .lms-bar,
+  .lms-teambar {
+    display: block;
+    height: 12px;
+    border-radius: 999px;
+    background: #f3d3cf;
+    overflow: hidden;
+  }
+
+  .lms-bar span,
+  .lms-teambar span {
+    display: block;
+    height: 100%;
+    background: var(--win);
+  }
+
+  .lms-teambar {
+    background: var(--mist);
+    flex: 1;
+  }
+
+  .lms-teambar span {
+    background: var(--navy);
+  }
+
+  .lms-prize {
+    margin: 0.6rem 0 0;
+  }
+
+  .lms-winners {
+    margin: 0.6rem 0 0;
+    padding: 0.6rem 0.8rem;
+    background: #e3f3ea;
+    border-radius: var(--radius-s);
+  }
+
+  .lms-entries {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .lms-entry {
+    padding: 0.75rem;
+    background: var(--mist);
+    border-radius: var(--radius-s);
+  }
+
+  .lms-entry h3 {
+    margin: 0 0 0.25rem;
+  }
+
+  .lms-entry p {
+    margin: 0 0 0.5rem;
+  }
+
+  .team-chip {
+    display: inline-block;
+    min-width: 3.2em;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font: 700 0.8rem/1.4 var(--font-body);
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  .lms-picked {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.25rem 1rem;
+  }
+
+  .tick {
+    color: var(--win);
+    font-weight: 700;
+  }
+
+  .tick--no {
+    color: var(--ink-soft);
+  }
+
+  .lms-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+  }
+
+  .lms-key span,
+  .lms-name,
+  .lms-row {
+    border-left: 6px solid var(--line);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    background: var(--mist);
+  }
+
+  [data-outcome='winning'],
+  [data-outcome='won'] {
+    border-left-color: var(--win) !important;
+    background: #e3f3ea !important;
+  }
+
+  [data-outcome='losing'],
+  [data-outcome='lost'] {
+    border-left-color: var(--loss) !important;
+    background: #fbe4e1 !important;
+  }
+
+  [data-outcome='postponed'] {
+    border-left-color: var(--yellow-deep) !important;
+    background: #fff8e4 !important;
+  }
+
+  [data-outcome='out'] {
+    border-left-color: var(--ink) !important;
+    background: #e6e9ed !important;
+    color: var(--ink-soft);
+  }
+
+  .lms-matches {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem !important;
+  }
+
+  @media (min-width: 760px) {
+    .lms-matches {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .lms-matches {
+    align-items: start;
+  }
+
+  .lms-others {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .lms-others li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .lms-match {
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-s);
+    padding: 0.6rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .lms-match__head {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .lms-side {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .lms-side ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .lms-minute {
+    color: var(--loss);
+    font-weight: 700;
+  }
+
+  .lms-all {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .lms-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+  }
+
+  .lms-row > span:last-child {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .lms-byteam {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .lms-byteam li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .lms-scores {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem !important;
+  }
+
+  .score-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .score-row__teams {
+    flex-basis: 100%;
+  }
+
+  .score-row label {
+    display: grid;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .score-row input {
+    width: 4.5rem;
+  }
+
+  .score-row select {
+    width: auto;
+  }
+
+  .lms-organiser summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+</style>

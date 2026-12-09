@@ -1,0 +1,96 @@
+import { expect, test } from '../fixtures';
+
+/** Arsenal win their match; every other match is a home win. */
+const arsenalWin = (home: string, away: string): [number, number] => (away === 'ARS' ? [0, 1] : [1, 0]);
+
+test.describe('Last Man Standing prototype', () => {
+  test('only entrants see the board', async ({ lmsPage }) => {
+    await lmsPage.open();
+    await expect(lmsPage.app).toContainText('Enter Last Man Standing');
+    await lmsPage.press('Shop: bring in 16 paid orders');
+    await expect(lmsPage.message).toHaveText('17 entries added from the shop orders.');
+    await lmsPage.signInAs('Someone who has not entered');
+    await expect(lmsPage.app).toContainText("you haven't entered this competition");
+    await expect(lmsPage.app).not.toContainText('Aoife K');
+    await lmsPage.signInAs('Aoife K');
+    await expect(lmsPage.entry('Aoife K')).toBeVisible();
+  });
+
+  test('a whole competition: picks, deadline, live board, results, shared prize', async ({ lmsPage }) => {
+    const errors = lmsPage.watchForErrors();
+    await lmsPage.open();
+    await lmsPage.press('Shop: bring in 16 paid orders');
+
+    // Two entries bought by one person.
+    await lmsPage.signInAs('Eoin F');
+    await expect(lmsPage.entry('Eoin F #1')).toBeVisible();
+    await expect(lmsPage.entry('Eoin F #2')).toBeVisible();
+
+    // Aoife picks Arsenal; Brendan sees that she has picked, but not the team.
+    await lmsPage.signInAs('Aoife K');
+    await lmsPage.pick('Aoife K', 'ARS');
+    await expect(lmsPage.message).toHaveText('Saved: Arsenal.');
+    await lmsPage.signInAs('Brendan M');
+    await expect(lmsPage.pickedList.filter({ hasText: 'Aoife K' })).toContainText('has picked');
+    await expect(lmsPage.pickedList.filter({ hasText: 'Brendan M' })).toContainText('not picked yet');
+    await expect(lmsPage.app.locator('.team-chip', { hasText: 'ARS' })).toHaveCount(0);
+
+    // Friday 12 noon: picks lock, everyone else gets a team, all picks show.
+    await lmsPage.signInAs('Organiser');
+    await lmsPage.press('Clock: pass Friday 12 noon');
+    await expect(lmsPage.phase).toContainText('Picks locked');
+    await expect(lmsPage.boardRows).toHaveCount(17);
+    await expect(lmsPage.boardRows.filter({ hasText: 'no pick' })).toHaveCount(0);
+    await expect(lmsPage.boardRow('Aoife K')).toContainText('ARS');
+    await expect(lmsPage.page.locator('.lms-name small', { hasText: '(auto)' })).toHaveCount(16);
+
+    // Kick-off: 0-0 shows red (a draw is out); the minute shows.
+    await lmsPage.press('Matches: play 15 minutes');
+    await expect(lmsPage.page.locator('.lms-minute').first()).toHaveText("15'");
+    await expect(lmsPage.boardRows.filter({ hasText: /Winning|Drawing or losing/ })).toHaveCount(17);
+    await expect(lmsPage.page.locator('button', { hasText: 'Confirm matchweek 21' })).toBeDisabled();
+
+    // Organiser types the final scores and confirms.
+    await lmsPage.finishEveryMatch(arsenalWin);
+    await expect(lmsPage.phase).toContainText('waiting for the organiser');
+    await lmsPage.press('Confirm matchweek 21');
+    await expect(lmsPage.message).toHaveText('Matchweek 21 confirmed.');
+    // Picks are hidden again for matchweek 22; Aoife (Arsenal won) is still in.
+    await expect(lmsPage.pickedList.filter({ hasText: 'Aoife K' })).toHaveCount(1);
+
+    // Matchweek 22: Arsenal can't be picked again by Aoife.
+    await lmsPage.signInAs('Aoife K');
+    await expect(lmsPage.page.locator('#status-title')).toHaveText('Matchweek 22');
+    const aoife = lmsPage.entry('Aoife K');
+    await expect(aoife).toContainText('Used: ARS');
+    await expect(aoife.locator('option[value="ARS"]')).toHaveCount(0);
+
+    // Every match a draw: everyone left goes out together and shares the prize.
+    await lmsPage.signInAs('Organiser');
+    await lmsPage.press('Clock: pass Friday 12 noon');
+    await lmsPage.finishEveryMatch(() => [0, 0]);
+    await lmsPage.press('Confirm matchweek 22');
+    await expect(lmsPage.phase).toContainText('Competition over');
+    await expect(lmsPage.winners).toContainText('Winners, sharing the prize');
+    await expect(lmsPage.winners).toContainText('Aoife K');
+    // 17 entries x £10 x 60% = £102.
+    await expect(lmsPage.prize).toContainText('Prize pot £102');
+
+    // A late order after entries closed waits for the organiser.
+    await lmsPage.press('Shop: one more order');
+    await expect(lmsPage.app).toContainText('entries closed: refund in GoDaddy');
+    expect(errors).toEqual([]);
+  });
+
+  test('the board is accessible and fits a phone', async ({ lmsPage }) => {
+    await lmsPage.open();
+    await lmsPage.press('Shop: bring in 16 paid orders');
+    await lmsPage.signInAs('Organiser');
+    await lmsPage.press('Clock: pass Friday 12 noon');
+    await lmsPage.press('Matches: play 15 minutes');
+    await lmsPage.page.getByText('Type a score by hand').click();
+    expect(await lmsPage.sidewaysScroll()).toBe(0);
+    expect(await lmsPage.accessibilityProblems()).toEqual([]);
+  });
+
+});

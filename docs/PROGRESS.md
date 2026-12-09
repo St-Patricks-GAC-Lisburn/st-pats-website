@@ -27,6 +27,7 @@ Branch: `plan-last-man-standing`.
 - Johny wants LMS on the site: entrants-only page, live board during matches, no manual downloading of orders, and maybe no WhatsApp group. Rules agreed with Johny: Premier League only, by matchweek; win = through, draw or loss = out; no team twice per entry; Friday 12 noon deadline, picks hidden until then; no pick = auto-assigned; postponed = pick another; 2 entries bought = 2 entries; all out together = share the prize; the club keeps a percentage (60/40 suggested from Johny's £100 example).
 - Live scores: the Fantasy Premier League data is free, has no key, and has the 2026-27 season with live score, minute and full-time flags (checked 9 Dec 2026); unofficial, so the organiser confirms each matchweek. API-Football's free plan (100 requests a day) is too small for minute-by-minute; football-data.org's free plan is delayed.
 - Written up in [docs/plans/last-man-standing.md](plans/last-man-standing.md); linked from ROADMAP and docs/README. Committee decisions listed at the end of the plan.
+- **Prototype** at /lms-prototype/ (local and e2e only, never on the live site): the real rules (LmsGame) on made-up data, with a simulator for shop orders, the Friday deadline, picks and live scores, and the organiser's confirm and manual scores. 13 unit tests and a browser test that plays a whole competition (picks hidden until the deadline, auto-assign, live red and green, no team twice, shared prize, late orders).
 
 ### Privacy page
 

@@ -5,6 +5,7 @@ import { SitePage } from './pages/BasePage';
 import { FixturesPage } from './pages/FixturesPage';
 import { HomePage } from './pages/HomePage';
 import { JoinPage } from './pages/JoinPage';
+import { LmsPrototypePage } from './pages/LmsPrototypePage';
 import { NewsPage } from './pages/NewsPage';
 import { ProductPage, ShopPage } from './pages/ShopPage';
 import { TeamPage } from './pages/TeamPage';
@@ -19,6 +20,7 @@ type SiteFixtures = {
   fixturesPage: FixturesPage;
   teamPage: TeamPage;
   joinPage: JoinPage;
+  lmsPage: LmsPrototypePage;
   shopPage: ShopPage;
   productPage: ProductPage;
   newsPage: NewsPage;
@@ -32,6 +34,7 @@ export const test = base.extend<SiteFixtures>({
   fixturesPage: async ({ page }, use) => use(new FixturesPage(page)),
   teamPage: async ({ page }, use) => use(new TeamPage(page)),
   joinPage: async ({ page }, use) => use(new JoinPage(page)),
+  lmsPage: async ({ page }, use) => use(new LmsPrototypePage(page)),
   shopPage: async ({ page }, use) => use(new ShopPage(page)),
   productPage: async ({ page }, use) => use(new ProductPage(page)),
   newsPage: async ({ page }, use) => use(new NewsPage(page)),

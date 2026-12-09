@@ -94,6 +94,16 @@ The scores feed can't be read from the browser (it blocks other websites), which
 - Adults only (18+), as it involves money and prizes.
 - Entrant data lives only in Supabase, never in the repo (the repo is public).
 
+## Prototype (made-up data)
+
+A working prototype runs locally at **/lms-prototype/** (`npm run dev`), with the real rules on made-up entrants and fixtures, a pretend sign-in, a pretend clock and a match simulator in place of GoDaddy and the live feed. It is saved only in the browser and is **never built for the live site** (the page only exists for `astro dev` and the e2e build).
+
+- Rules: `src/domain/lms/LastManStanding.ts` and `src/services/LmsGame.ts` (the same code the real build will use).
+- Made-up data and simulator: `src/providers/lms/MockLmsData.ts`; browser storage: `src/providers/lms/LocalLmsStore.ts`; page: `src/pages/[prototype].astro` and `src/lib/lms/LmsPrototypeApp.ts`.
+- Tests: `tests/unit/lms.test.ts` (every rule) and `tests/e2e/specs/lms.spec.ts` (a whole competition in the browser, accessibility, phone width).
+
+For the real build, Supabase replaces the browser store, the FPL feed replaces the simulator, GoDaddy orders replace the "bring in orders" button and email sign-in replaces the "Signed in as" list.
+
 ## Building it in stages
 
 1. **Sign-in and entries:** Supabase, the GoDaddy order sync, entrant-only page, entry emails.
