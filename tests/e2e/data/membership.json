@@ -9,30 +9,53 @@
   },
   "categories": [
     {
-      "id": "adult-player",
-      "name": "Adult player",
-      "price": 150,
-      "description": "Senior men and ladies"
-    },
-    {
-      "id": "youth-player",
-      "name": "Youth player (U12 – U21)",
-      "price": 100
+      "id": "u10-player",
+      "name": "U10 Player",
+      "ageGroup": "u10",
+      "price": 100,
+      "description": "Boys and girls under 10 on 1 January: Fundamentals, U6, U8 and U10."
     },
     {
       "id": "juvenile-player",
-      "name": "Juvenile player (U6 – U12)",
-      "price": 80
+      "name": "Juvenile Player",
+      "ageGroup": "juvenile",
+      "price": 110,
+      "description": "Boys and girls from U12 to U18: 10th birthday before 1 January and 18th birthday on or after it."
     },
     {
-      "id": "student",
-      "name": "Student / unemployed",
-      "price": 80
+      "id": "mens-senior-player",
+      "name": "Men's Senior Player",
+      "ageGroup": "adult",
+      "price": 150,
+      "description": "GAA playing membership."
     },
     {
-      "id": "non-playing",
-      "name": "Non-playing member / parent",
-      "price": 30
+      "id": "ladies-senior-player",
+      "name": "Ladies Senior Player",
+      "ageGroup": "adult",
+      "price": 150,
+      "description": "LGFA playing membership and GAA non-playing membership."
+    },
+    {
+      "id": "g4mo",
+      "name": "G4MO (Gaelic for Mothers and Others)",
+      "ageGroup": "adult",
+      "price": 80,
+      "description": "Social LGFA membership and full GAA non-playing membership."
+    },
+    {
+      "id": "dads-and-lads",
+      "name": "Dad & Lads",
+      "ageGroup": "adult",
+      "price": 80,
+      "description": "Full GAA membership."
+    },
+    {
+      "id": "non-playing-adult",
+      "name": "Non-Playing Adult",
+      "ageGroup": "adult",
+      "price": 50,
+      "description": "Full GAA membership for parents, volunteers and supporters."
     }
   ]
 }

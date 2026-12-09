@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { FamilyMembershipCalculator, FamilyRegistration, feesAreSet, type MembershipConfig } from '../../src/domain/Membership';
+import { ageGroupFor, birthYears, FamilyMembershipCalculator, FamilyRegistration, feesAreSet, type MembershipConfig } from '../../src/domain/Membership';
 import liveMembership from '../../src/data/membership.json';
 
 const config: MembershipConfig = {
   season: '2027', foireannUrl: '',
   familyRules: { minMembers: 2, discountRate: 0.2, cap: 350 },
   categories: [
-    { id: 'adult', name: 'Adult', price: 150 },
-    { id: 'youth', name: 'Youth', price: 100 },
+    { id: 'adult', name: 'Adult', ageGroup: 'adult', price: 150 },
+    { id: 'youth', name: 'Youth', ageGroup: 'juvenile', price: 100 },
+    { id: 'u10', name: 'U10', ageGroup: 'u10', price: 40 },
   ],
 };
 const calc = new FamilyMembershipCalculator(config);
@@ -29,6 +30,39 @@ describe('FamilyMembershipCalculator', () => {
     expect(q.discount).toBe(120);
     expect(q.total).toBe(350);
     expect(q.capReduction).toBe(130);
+  });
+});
+
+describe('age group (Foireann: age on 1 January of the season)', () => {
+  it('sorts members into U10, juvenile and adult for 2027', () => {
+    expect(ageGroupFor('2017-06-01', '2027')).toBe('u10');
+    expect(ageGroupFor('2023-01-01', '2027')).toBe('u10');
+    expect(ageGroupFor('2016-12-31', '2027')).toBe('juvenile');
+    expect(ageGroupFor('2009-01-01', '2027')).toBe('juvenile');
+    expect(ageGroupFor('2008-12-31', '2027')).toBe('adult');
+  });
+
+  it('someone who turned 18 in December 2026 is an adult in 2027; someone turning 18 during 2027 is still juvenile (U18)', () => {
+    expect(ageGroupFor('2008-12-20', '2027')).toBe('adult');
+    expect(ageGroupFor('2009-11-15', '2027')).toBe('juvenile');
+  });
+
+  it('a 10th birthday on 1 January counts as juvenile (not under 10 that day)', () => {
+    expect(ageGroupFor('2017-01-01', '2027')).toBe('juvenile');
+  });
+
+  it('ignores missing or impossible dates', () => {
+    expect(ageGroupFor(undefined, '2027')).toBeNull();
+    expect(ageGroupFor('2015-02-30', '2027')).toBeNull();
+  });
+
+  it('gives the birth years for the season', () => {
+    expect(birthYears('2027')).toEqual({ u10: 'born 2017 or later', juvenile: 'born 2009 to 2016', adult: 'born 2008 or earlier' });
+  });
+
+  it('asks for a membership that matches the date of birth', () => {
+    const r = new FamilyRegistration(config, [{ name: 'Aoife', categoryId: 'adult', dateOfBirth: '2015-03-12' }]);
+    expect(r.problems(new Date(2027, 0, 15))).toEqual(['Aoife is a Juvenile (U12 – U18) member for 2027: choose a matching membership.']);
   });
 });
 

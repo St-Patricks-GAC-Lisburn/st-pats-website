@@ -16,6 +16,18 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 5: 2026-12-09
 
+### Join page: membership types match Foireann; type from the date of birth
+
+Branch: `membership-foireann-types`.
+
+- Johny shared the club's 2026 Foireann packages (screenshots): U10 Boy/Girl Player £40 (under 10 on 1 Jan: Fundamentals, U6, U8, U10), Juvenile Boy/Girl Player £110 (10th birthday before 1 Jan, 18th on or after: U12 to U18), Non-Playing Adult £50, Men's Senior Player £150, Ladies Senior Player £150 (LGFA playing, GAA non-playing), G4MAO £80, Dad & Lads £80. No family package. Adults should register before 17 March to keep membership and AGM voting rights.
+- The Join page's placeholder types (Adult, Youth U12–U21, Juvenile U6–U12, Student/unemployed) are replaced by these seven, boys and girls sharing a type, each with `ageGroup`. **2027 prices stay "to be confirmed"** (Johny); the 2026 fees aren't shown.
+- `ageGroupFor()` and `birthYears()` in `src/domain/Membership.ts` apply Foireann's 1 January rule: for 2027, U10 born 2017 or later, juvenile born 2009 to 2016, adult born 2008 or earlier. Someone who turned 18 in December 2026 is an adult in 2027 (can't play U18); someone turning 18 during 2027 is still juvenile. A 10th birthday exactly on 1 January counts as juvenile.
+- Join page: "Which type?" with the season's birth years; "Adults: register before 17 March"; in the family form a date of birth selects the matching type and disables the others (adults choose among the five adult types); sending is blocked if a type doesn't match the age. Registrar's email unchanged apart from the type names.
+- Tests: 6 new unit tests (age rule incl. the turning-18 case, birth years, mismatch message), 1 new e2e test (date of birth picks the type). e2e test fees updated to the new types. 114 unit, 233 e2e passing. Checked at 390 px.
+- **Worth a coach or the registrar confirming** the age rule wording against GAA/LGFA competition rules before announcing it; it follows Foireann's package descriptions.
+
+
 ### B3 done: the new site is live on stpatsgac.com
 
 Branch: `launch-stpatsgac`.

@@ -27,6 +27,20 @@ test.describe('family membership form', () => {
     await expect(joinPage.membersField).toHaveValue(/2\. Second Member, born 12\/03\/2015/);
   });
 
+  test('the date of birth picks the membership type (age on 1 January, as on Foireann)', async ({ joinPage }) => {
+    await joinPage.open();
+    const member = joinPage.member(0);
+    await member.dateOfBirth.fill('2015-03-12');
+    await expect(member.membershipType.locator('option:checked')).toHaveText(/Juvenile Player/);
+    await expect(member.membershipType.locator('option:not([disabled])')).toHaveCount(1);
+    await member.dateOfBirth.fill('2020-05-01');
+    await expect(member.membershipType.locator('option:checked')).toHaveText(/U10 Player/);
+    // Turned 18 before 1 January 2027: an adult member, choosing which adult type.
+    await member.dateOfBirth.fill('2008-12-20');
+    await expect(member.membershipType.locator('option:checked')).toHaveText(/Men's Senior Player/);
+    await expect(member.membershipType.locator('option:not([disabled])')).toHaveCount(5);
+  });
+
   test('the forms post to the thank-you page and carry the Netlify markers', async ({ sitePage, netlifyForm }) => {
     for (const [path, name] of [['/contact/', 'contact'], ['/volunteer/', 'volunteer'], ['/join/', 'family-membership']]) {
       await sitePage.open(path);
