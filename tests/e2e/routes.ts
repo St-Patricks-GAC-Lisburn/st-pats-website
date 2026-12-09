@@ -23,6 +23,7 @@ export const ROUTES: string[] = [
   '/club/wellbeing/',
   '/sponsors/',
   '/contact/',
+  '/privacy/',
   '/volunteer/',
   '/thanks/',
   '/thanks/newsletter/',

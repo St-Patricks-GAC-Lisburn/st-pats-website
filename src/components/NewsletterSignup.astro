@@ -29,6 +29,7 @@
       <input type="checkbox" name="consent" value="yes" required />
       <span>Yes, send me the St Pats club newsletter.</span>
     </label>
+    <p class="privacy-note">How we use your details: <a href="/privacy/">Privacy</a>.</p>
     <button class="btn btn--yellow" type="submit">Sign up</button>
   </form>
 </section>
@@ -90,6 +91,16 @@
     height: 1.35rem;
     flex: none;
     accent-color: var(--yellow);
+  }
+
+  .newsletter .privacy-note {
+    margin: 0;
+    font-size: var(--step--1);
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .newsletter .privacy-note a {
+    color: var(--yellow);
   }
 
   .newsletter button {

@@ -6,7 +6,7 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Next session: start here
 
-**Next build: the privacy page**, based on the club's "Website: individual privacy rights" document (four forms now collect personal details, including children's dates of birth).
+**Privacy page (/privacy/):** built; Johny to confirm the contact address for privacy requests (the communications email) and the "kept only as long as needed" wording for contact and volunteer forms.
 
 1. **New site live on stpatsgac.com (9 Dec 2026).** The GoDaddy site, shop, checkout and Email Marketing stay on naomh-padraig.com, so the Buy links keep working and nothing has to move before the GoDaddy renewal on 28 Feb 2027. Moving naomh-padraig.com itself is optional and later (it needs the shop moved first: ROADMAP). Still to do: decide about the "Powered by Netlify" badge (Session 5); let search engines in when the club is happy (`docs/UPDATING.md`, "Search engines"); a "Visit our new website" link on the naomh-padraig.com GoDaddy site; the new address on Facebook and Instagram; the club-owned Netlify account (ROADMAP).
 2. **Committee, next meeting:** the **2027 membership fees** (set each `price` in `src/data/membership.json`; the Join page then shows them and the family calculator comes back); the pitchside advertising price (the old site said "from £300" in 2021; Johny to find out). Confirm the Children's Officer's email address (the old site had `childrensofficer.stpatrickslisburn...`, the 2025 statement `childrensofficer.lisburnstpatricks...`); until then the page shows no email for the role.
@@ -15,6 +15,14 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 5. **Later, optional:** naomh-padraig.com to the new site, once the committee approves and the shop has its own address.
 
 ## Session 5: 2026-12-09
+
+### Privacy page
+
+Branch: `privacy-page`.
+
+- New page **/privacy/**: who the data controller is (the club), what each of the four forms collects and why (contact, volunteer, family registration, newsletter), where details go (Netlify, the club's email, the registrar and Foireann, GoDaddy Email Marketing; the shop on GoDaddy), how long they're kept, no cookies or tracking, your rights (in plain English from the GAA's "Individual Privacy Rights" PDF, with the GAA Data Protection Officer), and complaints to the ICO.
+- Linked from the footer (after Club policies), a small "How we use your details: Privacy" line on the contact, volunteer and newsletter forms, and the Join page's privacy note. Added to the sitemap and e2e routes; a new e2e test checks every form links to it.
+- Fixes found by the tests: the footer link is yellow on navy (contrast), and long email addresses wrap at 390px.
 
 ### Join page: membership types match Foireann; type from the date of birth
 
