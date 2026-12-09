@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fridayNoonBefore, pickOutcome, roundDownToFifty, type LmsOrder, type PlFixture } from '../../src/domain/lms/LastManStanding';
 import { LmsGame } from '../../src/services/LmsGame';
 import { mockFixtures, mockOrders, playMinutes, seededRandom } from '../../src/providers/lms/MockLmsData';
-import { eightWeeksIn } from '../../src/providers/lms/MockScenario';
+import { eightWeeksIn, tenWeeksToAWinner } from '../../src/providers/lms/MockScenario';
 
 const order = (id: string, name: string, quantity = 1): LmsOrder => ({ orderId: id, name, email: `${name.toLowerCase()}@example.com`, quantity, paid: true });
 
@@ -220,5 +220,28 @@ describe('the "35 entered, 8 weeks in" scenario', () => {
     // Still in first, then by how long they lasted; survivors after each matchweek.
     expect(view.history.slice(0, 10).every((r) => r.entry.status === 'in')).toBe(true);
     expect(view.survivors.map((s) => s.left)).toEqual([29, 25, 21, 18, 16, 13, 11, 10]);
+  });
+});
+
+describe('the "35 entered, 10 weeks, a winner" scenario', () => {
+  const { game } = tenWeeksToAWinner();
+
+  it('ends after matchweek 30 with one winner, who takes the whole prize', () => {
+    expect(game.state).toMatchObject({ matchweek: 30, phase: 'finished' });
+    const outBy = (mw: number) => game.state.entries.filter((e) => e.outInMatchweek === mw).length;
+    expect([21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map(outBy)).toEqual([6, 5, 4, 4, 3, 3, 3, 2, 2, 2]);
+    const winners = game.state.entries.filter((e) => e.status === 'winner');
+    expect(winners).toHaveLength(1);
+    // 35 x £10 x 60% = £210 to the winner, £140 to the club.
+    expect(game.prize()).toMatchObject({ pot: 210, club: 140, perWinner: 210 });
+  });
+
+  it("shows the winner first, with all ten matchweeks' picks won", () => {
+    const view = game.view(game.state.entries[0]!.email);
+    if (view.access === 'none') throw new Error('entrant');
+    const top = view.history[0]!;
+    expect(top.entry.status).toBe('winner');
+    expect(top.cells.map((c) => c.result)).toEqual(Array(10).fill('won'));
+    expect(view.survivors.map((s) => s.left)).toEqual([29, 24, 20, 16, 13, 10, 7, 5, 3, 1]);
   });
 });

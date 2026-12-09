@@ -113,6 +113,23 @@ test.describe('Last Man Standing prototype', () => {
 
 });
 
+test.describe('Last Man Standing prototype: 35 entered, 10 weeks, a winner', () => {
+  test('shows the winner and every pick to the end', async ({ lmsPage }) => {
+    await lmsPage.open();
+    await lmsPage.press('Scenario: 35 entered, 10 weeks, a winner');
+    await lmsPage.signInAs('Aoife K');
+    await expect(lmsPage.phase).toContainText('Competition over');
+    await expect(lmsPage.winners).toContainText('Winner:');
+    await expect(lmsPage.winners).toHaveText(/^Winner: .+: £210.$/);
+    await lmsPage.openTab('Every pick');
+    await expect(lmsPage.historyRows.first()).toContainText('Winner');
+    await expect(lmsPage.historyRows.filter({ hasText: 'Out MW30' })).toHaveCount(2);
+    await expect(lmsPage.page.locator('.lms-survivors li').last()).toContainText('MW30');
+    expect(await lmsPage.sidewaysScroll()).toBe(0);
+    expect(await lmsPage.accessibilityProblems()).toEqual([]);
+  });
+});
+
 test.describe('Last Man Standing prototype: 35 entered, 8 weeks in', () => {
   test('everyone sees every past pick and where each entry went out', async ({ lmsPage }) => {
     await lmsPage.open();

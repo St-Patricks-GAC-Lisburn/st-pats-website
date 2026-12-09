@@ -37,6 +37,7 @@ export function getStaticPaths() {
         <button class="btn btn--navy" type="button" data-action="play">Matches: play 15 minutes</button>
         <button class="btn btn--navy" type="button" data-action="play-full">Matches: play to full time</button>
         <button class="btn btn--yellow" type="button" data-action="scenario">Scenario: 35 entered, 8 weeks in</button>
+        <button class="btn btn--yellow" type="button" data-action="scenario-winner">Scenario: 35 entered, 10 weeks, a winner</button>
         <button class="btn btn--ghost-dark" type="button" data-action="reset">Start again</button>
       </div>
     </section>
@@ -417,6 +418,12 @@ export function getStaticPaths() {
   .lms-history tr[data-status='out'] tbody th,
   .lms-history tr[data-status='out'] .lms-history__status {
     color: var(--ink-soft);
+  }
+
+  .lms-history tr[data-status='winner'] th,
+  .lms-history tr[data-status='winner'] .lms-history__status {
+    background: var(--yellow);
+    font-weight: 700;
   }
 
   .lms-history__status {

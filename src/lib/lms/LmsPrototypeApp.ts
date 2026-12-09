@@ -2,7 +2,7 @@ import type { PickOutcome, PlFixture } from '../../domain/lms/LastManStanding';
 import { LmsError, LmsGame, type BoardRow, type LmsView } from '../../services/LmsGame';
 import { LocalLmsStore, type PrototypeSave } from '../../providers/lms/LocalLmsStore';
 import { mockFixtures, mockOrders, playMinutes, seededRandom, teamById } from '../../providers/lms/MockLmsData';
-import { eightWeeksIn } from '../../providers/lms/MockScenario';
+import { eightWeeksIn, tenWeeksToAWinner } from '../../providers/lms/MockScenario';
 
 const START_MATCHWEEK = 21;
 const ORGANISER = 'organiser';
@@ -169,11 +169,16 @@ export class LmsPrototypeApp {
           this.say(`Matchweek ${mw} confirmed.`);
           break;
         }
-        case 'scenario': {
-          const { game, now } = eightWeeksIn();
+        case 'scenario':
+        case 'scenario-winner': {
+          const { game, now } = action === 'scenario' ? eightWeeksIn() : tenWeeksToAWinner();
           this.game = game;
           this.data = { game: game.state, now, seed: 2027, viewer: this.data.viewer };
-          this.say('Loaded: 35 entered, 8 matchweeks played, 25 out, 10 left; matchweek 29 picks open.');
+          this.say(
+            action === 'scenario'
+              ? 'Loaded: 35 entered, 8 matchweeks played, 25 out, 10 left; matchweek 29 picks open.'
+              : `Loaded: 35 entered, 10 matchweeks played, one winner: ${game.prize().winners.join(', ')}.`,
+          );
           break;
         }
         case 'reset':
@@ -246,7 +251,7 @@ export class LmsPrototypeApp {
   private status(v: Extract<LmsView, { access: 'entrant' | 'organiser' }>): string {
     const pct = Math.round(this.game.state.settings.prizeShare * 100);
     const winners = v.prize.winners.length
-      ? `<p class="lms-winners"><strong>${v.prize.winners.length > 1 ? 'Winners, sharing the prize' : 'Winner'}:</strong> ${v.prize.winners.map(esc).join(', ')}: ${gbp(v.prize.perWinner)} each.</p>`
+      ? `<p class="lms-winners"><strong>${v.prize.winners.length > 1 ? 'Winners, sharing the prize' : 'Winner'}:</strong> ${v.prize.winners.map(esc).join(', ')}: ${gbp(v.prize.perWinner)}${v.prize.winners.length > 1 ? ' each' : ''}.</p>`
       : '';
     const inShare = v.counts.entered ? (v.counts.in / v.counts.entered) * 100 : 0;
     return `<section class="lms-card lms-status" aria-labelledby="status-title">
@@ -352,7 +357,7 @@ export class LmsPrototypeApp {
     };
     const rows = v.history
       .map((r) => {
-        const status = r.entry.status === 'winner' ? 'Winner' : r.entry.status === 'out' ? `Out MW${r.entry.outInMatchweek}` : 'Still in';
+        const status = r.entry.status === 'winner' ? '🏆 Winner' : r.entry.status === 'out' ? `Out MW${r.entry.outInMatchweek}` : 'Still in';
         return `<tr data-status="${r.entry.status}"><th scope="row">${esc(this.game.label(r.entry))}</th><td class="lms-history__status">${status}</td>${r.cells.map(cell).join('')}</tr>`;
       })
       .join('');

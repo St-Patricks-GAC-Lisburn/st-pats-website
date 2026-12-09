@@ -24,7 +24,9 @@ export function scenarioOrders(): LmsOrder[] {
 }
 
 /** How many go out each matchweek: 25 over 8 matchweeks, leaving 10. */
-const OUT_PER_WEEK = [6, 4, 4, 3, 2, 3, 2, 1];
+const EIGHT_WEEKS = [6, 4, 4, 3, 2, 3, 2, 1];
+/** 34 over 10 matchweeks, leaving 1 winner. */
+const TEN_WEEKS_TO_A_WINNER = [6, 5, 4, 4, 3, 3, 3, 2, 2, 2];
 
 /** Final scores for a matchweek: mostly wins for the stronger side, a few draws. */
 function results(fixtures: PlFixture[], random: () => number): Map<string, [number, number]> {
@@ -50,13 +52,13 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 }
 
 /** One attempt at playing the scenario; undefined if the random picks paint themselves into a corner. */
-function attempt(seed: number): LmsGame | undefined {
+function attempt(seed: number, outPerWeek: number[]): LmsGame | undefined {
   const random = seededRandom(seed);
   const start = 21;
   const game = LmsGame.start({ entryFee: 10, prizeShare: 0.6 }, start, mockFixtures(start, 12));
   game.syncOrders(scenarioOrders());
 
-  for (const outCount of OUT_PER_WEEK) {
+  for (const outCount of outPerWeek) {
     const mw = game.state.matchweek;
     const before = new Date(new Date(game.state.deadline).getTime() - 3_600_000);
     const fixtures = game.fixturesOf(mw);
@@ -89,7 +91,8 @@ function attempt(seed: number): LmsGame | undefined {
     game.confirmMatchweek();
   }
 
-  // Matchweek 29 is open: six of the ten have picked so far.
+  if (game.state.phase === 'finished') return game;
+  // The next matchweek is open: six of those left have picked so far.
   const before = new Date(new Date(game.state.deadline).getTime() - 2 * 86_400_000);
   for (const entry of game.state.entries.filter((e) => e.status === 'in').slice(0, 6)) {
     const teams = game.availableTeams(entry.id);
@@ -104,9 +107,25 @@ function attempt(seed: number): LmsGame | undefined {
  * the real rules (LmsGame), so the history is one the rules allow.
  */
 export function eightWeeksIn(): { game: LmsGame; now: string } {
+  return play(EIGHT_WEEKS);
+}
+
+/**
+ * The "35 entered, 10 weeks, a winner" scenario: 34 out over matchweeks 21 to 30
+ * (6, 5, 4, 4, 3, 3, 3, 2, 2, 2), one entry left, who wins the prize.
+ */
+export function tenWeeksToAWinner(): { game: LmsGame; now: string } {
+  return play(TEN_WEEKS_TO_A_WINNER);
+}
+
+function play(outPerWeek: number[]): { game: LmsGame; now: string } {
   for (let seed = 35; seed < 1035; seed++) {
-    const game = attempt(seed);
-    if (game) return { game, now: new Date(new Date(game.state.deadline).getTime() - 2 * 86_400_000).toISOString() };
+    const game = attempt(seed, outPerWeek);
+    if (!game) continue;
+    // Finished: the clock is just after the last match; otherwise two days before the deadline.
+    const last = game.fixturesOf(game.state.matchweek).map((f) => f.kickoff).sort().at(-1)!;
+    const now = game.state.phase === 'finished' ? new Date(new Date(last).getTime() + 3 * 3_600_000) : new Date(new Date(game.state.deadline).getTime() - 2 * 86_400_000);
+    return { game, now: now.toISOString() };
   }
   throw new Error('Could not build the scenario.');
 }
