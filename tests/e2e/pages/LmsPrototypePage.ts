@@ -51,6 +51,12 @@ export class LmsPrototypePage extends BasePage {
     await this.page.getByRole('tab', { name }).click();
   }
 
+  /** The organiser opens the competition (the page starts with none running). */
+  async startCompetition(): Promise<void> {
+    await this.signInAs('Organiser');
+    await this.press('Start Last Man Standing');
+  }
+
   async signInAs(label: string): Promise<void> {
     await this.page.getByLabel('Signed in as').selectOption({ label });
   }

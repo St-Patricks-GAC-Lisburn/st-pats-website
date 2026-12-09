@@ -1,6 +1,6 @@
 import type { PickOutcome, PlFixture } from '../../domain/lms/LastManStanding';
 import { LmsError, LmsGame, type BoardRow, type LmsView } from '../../services/LmsGame';
-import { LocalLmsStore, type PrototypeSave } from '../../providers/lms/LocalLmsStore';
+import { LocalLmsStore, type PastCompetition, type PrototypeSave } from '../../providers/lms/LocalLmsStore';
 import { mockFixtures, mockOrders, playMinutes, seededRandom, teamById } from '../../providers/lms/MockLmsData';
 import { eightWeeksIn, tenWeeksToAWinner } from '../../providers/lms/MockScenario';
 
@@ -45,7 +45,7 @@ function chip(team: string): string {
 
 function newSave(): PrototypeSave {
   const game = LmsGame.start({ entryFee: 10, prizeShare: 0.6 }, START_MATCHWEEK, mockFixtures(START_MATCHWEEK, 8));
-  return { game: game.state, now: '2027-01-04T10:00:00.000Z', seed: 2027, viewer: null };
+  return { game: game.state, now: '2027-01-04T10:00:00.000Z', seed: 2027, viewer: null, closed: true, past: [] };
 }
 
 /**
@@ -103,7 +103,35 @@ export class LmsPrototypeApp {
     const action = button.dataset.action!;
     const g = this.game;
     try {
+      const organiserOnly = ['start', 'start-next', 'close'];
+      if (this.data.closed && !organiserOnly.includes(action) && !action.startsWith('scenario') && action !== 'reset') {
+        throw new LmsError("Last Man Standing isn't running: the organiser starts it first.");
+      }
       switch (action) {
+        case 'start':
+          // Opens the competition prepared on load (or after "Hide"): entries and picks from now.
+          this.data.closed = false;
+          this.say(`Last Man Standing is open: starts matchweek ${g.state.startMatchweek}, picks close ${when(g.state.deadline)}.`);
+          break;
+        case 'start-next': {
+          // Archive the finished competition and set up the next one from the following matchweek.
+          this.archive();
+          const start = g.state.matchweek + 1;
+          this.game = LmsGame.start(g.state.settings, start, mockFixtures(start, 12));
+          this.data.now = new Date(new Date(this.game.state.deadline).getTime() - 5 * 86_400_000).toISOString();
+          this.data.closed = false;
+          this.say(`New competition open from matchweek ${start}. Entries come in from the shop again.`);
+          break;
+        }
+        case 'close': {
+          // Finished and hidden: the page says "not running" until the organiser starts the next one.
+          this.archive();
+          const start = g.state.matchweek + 1;
+          this.game = LmsGame.start(g.state.settings, start, mockFixtures(start, 12));
+          this.data.closed = true;
+          this.say('Hidden until the next competition.');
+          break;
+        }
         case 'sync-orders': {
           const added = g.syncOrders(mockOrders());
           this.say(added.length ? `${added.length} entries added from the shop orders.` : 'No new shop orders.');
@@ -173,7 +201,7 @@ export class LmsPrototypeApp {
         case 'scenario-winner': {
           const { game, now } = action === 'scenario' ? eightWeeksIn() : tenWeeksToAWinner();
           this.game = game;
-          this.data = { game: game.state, now, seed: 2027, viewer: this.data.viewer };
+          this.data = { game: game.state, now, seed: 2027, viewer: this.data.viewer, closed: false, past: this.data.past ?? [] };
           this.say(
             action === 'scenario'
               ? 'Loaded: 35 entered, 8 matchweeks played, 25 out, 10 left; matchweek 29 picks open.'
@@ -194,6 +222,14 @@ export class LmsPrototypeApp {
     this.saveAndRender();
   }
 
+  private archive(): void {
+    const s = this.game.state;
+    if (s.phase !== 'finished') throw new LmsError('Only a finished competition can be closed.');
+    const prize = this.game.prize();
+    const past: PastCompetition = { startMatchweek: s.startMatchweek, endMatchweek: s.matchweek, entered: s.entries.length, winners: prize.winners, prizePerWinner: prize.perWinner };
+    this.data.past = [past, ...(this.data.past ?? [])];
+  }
+
   private say(text: string, problem = false): void {
     this.message.textContent = text;
     this.message.classList.toggle('lms-message--problem', problem);
@@ -209,8 +245,13 @@ export class LmsPrototypeApp {
     const g = this.game;
     const viewer = this.data.viewer;
     this.renderViewerOptions();
+    const clockLine = `<p class="lms-clock">Prototype clock: <strong>${when(this.data.now)}</strong></p>`;
+    if (this.data.closed) {
+      this.root.innerHTML = clockLine + this.closedView(viewer === ORGANISER);
+      return;
+    }
     const view = g.view(viewer === ORGANISER ? null : viewer, viewer === ORGANISER);
-    const clock = `<p class="lms-clock">Prototype clock: <strong>${when(this.data.now)}</strong></p>`;
+    const clock = clockLine;
     if (view.access === 'none') {
       this.root.innerHTML = `${clock}
         <section class="lms-card" aria-labelledby="enter-title">
@@ -248,8 +289,29 @@ export class LmsPrototypeApp {
     this.viewerSelect.value = this.data.viewer ?? '';
   }
 
+  /** No competition running: a short notice, the last winners, and for the organiser a Start button. */
+  private closedView(organiser: boolean): string {
+    const s = this.game.state;
+    const past = this.data.past ?? [];
+    const pastList = past.length
+      ? `<h3>Past competitions</h3><ul class="lms-past">${past
+          .map((p) => `<li>Matchweeks ${p.startMatchweek} to ${p.endMatchweek}, ${p.entered} entered: ${p.winners.length > 1 ? 'winners' : 'winner'} ${p.winners.map(esc).join(', ')} (${gbp(p.prizePerWinner)}${p.winners.length > 1 ? ' each' : ''})</li>`)
+          .join('')}</ul>`
+      : '';
+    const start = organiser
+      ? `<section class="lms-card lms-organiser" aria-labelledby="org-title"><h2 id="org-title">Organiser</h2>
+          <p>Nobody can see or enter Last Man Standing until you start it. Put the entry product on the club shop first.</p>
+          <p>Next competition: starts <strong>matchweek ${s.startMatchweek}</strong>, picks close <strong>${when(s.deadline)}</strong>.</p>
+          <p><button class="btn btn--yellow" type="button" data-action="start">Start Last Man Standing</button></p>
+        </section>`
+      : '';
+    return `<section class="lms-card" aria-labelledby="closed-title"><h2 id="closed-title">Last Man Standing isn't running right now</h2>
+        <p>The next competition will be announced on the club's news and social media. Entry will be on the club shop.</p>
+        ${pastList}
+      </section>${start}`;
+  }
+
   private status(v: Extract<LmsView, { access: 'entrant' | 'organiser' }>): string {
-    const pct = Math.round(this.game.state.settings.prizeShare * 100);
     const winners = v.prize.winners.length
       ? `<p class="lms-winners"><strong>${v.prize.winners.length > 1 ? 'Winners, sharing the prize' : 'Winner'}:</strong> ${v.prize.winners.map(esc).join(', ')}: ${gbp(v.prize.perWinner)}${v.prize.winners.length > 1 ? ' each' : ''}.</p>`
       : '';
@@ -259,7 +321,7 @@ export class LmsPrototypeApp {
       <p class="lms-phase" data-phase="${v.phase}">${esc(PHASE_LABEL[v.phase] ?? v.phase)}${v.phase === 'picking' ? `: picks close <strong>${when(v.deadline)}</strong>` : ''}</p>
       <p class="lms-counts"><strong>${v.counts.in}</strong> in · <strong>${v.counts.out}</strong> out · ${v.counts.entered} entered</p>
       <div class="lms-bar" role="img" aria-label="${v.counts.in} of ${v.counts.entered} still in"><span style="width:${inShare}%"></span></div>
-      <p class="lms-prize">Prize pot <strong>${gbp(v.prize.pot)}</strong> (${pct}% of entries) · club ${gbp(v.prize.club)}</p>
+      <p class="lms-prize">Prize pot <strong>${gbp(v.prize.pot)}</strong></p>
       ${winners}
     </section>`;
   }
@@ -408,7 +470,13 @@ export class LmsPrototypeApp {
       .join('');
     return `<section class="lms-card lms-organiser" aria-labelledby="org-title"><h2 id="org-title">Organiser</h2>
       <p>${s.entries.length} entries from ${s.ordersSeen.length} shop orders. Entries ${this.game.isOpenForEntries() ? 'open' : 'closed'}.</p>
-      <p><button class="btn btn--yellow" type="button" data-action="confirm"${v.phase === 'awaiting-confirm' ? '' : ' disabled'}>Confirm matchweek ${v.matchweek}</button></p>
+      ${
+        v.phase === 'finished'
+          ? `<p>The competition is over. Start the next one straight away, or hide Last Man Standing until you're ready.</p>
+             <p class="lms-buttons"><button class="btn btn--yellow" type="button" data-action="start-next">Start the next competition (from matchweek ${v.matchweek + 1})</button>
+             <button class="btn btn--ghost-dark" type="button" data-action="close">Hide until the next one</button></p>`
+          : `<p><button class="btn btn--yellow" type="button" data-action="confirm"${v.phase === 'awaiting-confirm' ? '' : ' disabled'}>Confirm matchweek ${v.matchweek}</button></p>`
+      }
       ${late}
       <details><summary>Type a score by hand (if the feed is wrong or down)</summary><ul class="lms-scores">${scores}</ul></details>
     </section>`;

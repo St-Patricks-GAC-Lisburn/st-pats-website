@@ -9,6 +9,18 @@ export interface PrototypeSave {
   seed: number;
   /** Email of the pretend signed-in person, "organiser", or null. */
   viewer: string | null;
+  /** True while no competition is running: the page shows nothing but "not running". */
+  closed?: boolean;
+  /** Finished competitions, newest first. */
+  past?: PastCompetition[];
+}
+
+export interface PastCompetition {
+  startMatchweek: number;
+  endMatchweek: number;
+  entered: number;
+  winners: string[];
+  prizePerWinner: number;
 }
 
 /**

@@ -18,9 +18,16 @@ Today the club sells a £10 "LMS entry" product on the GoDaddy shop, collects na
 - **Postponed match** (rare): that entry picks another team from the games still to be played that matchweek; if none are left, it is treated as through.
 - **More entries, more picks:** buy 2 entries and you have 2 separate entries (shown as "Seán M #1" and "Seán M #2"), each with its own picks and its own used teams.
 - **Winner:** the last entry standing. **If everyone left goes out in the same matchweek, they share the prize equally.**
-- **Prize and club share:** a set percentage of the entry money is the prize; the rest goes to the club (it's a fundraiser). **Suggested: 60% prize, 40% club** (Johny's example: £100 in entries, 4 left who all go out together, £15 each = £60 prize). 50/50 is the other common split. Suggested: shares rounded down to the nearest 50p with anything left over to the club, and shop and card fees taken from the club's share. The committee sets the figure; the app reads it from a setting and shows "Prize pot: £X" on the page.
+- **Prize pot:** decided by the committee before each competition (a share of the entry money or a set amount; the rest goes to the club, as it's a fundraiser). Johny's example: £100 in entries, 4 left who all go out together, £15 each = £60 prize. The organiser sets it; **the page shows only "Prize pot £X"**, never the club's share. A **second-place prize** may be added later (to decide). Suggested: shares rounded down to the nearest 50p.
 
 ## How it works
+
+### 0. Switching it on and off
+
+- **Off until the organiser starts it.** With no competition running, /lms/ only says "Last Man Standing isn't running right now", with past winners; the menu link is hidden. Nobody can enter or pick, and shop orders for the product aren't turned into entries.
+- **To start one (organiser):** agree the prize pot and start matchweek with the committee, put the entry product on the shop, then **Organiser → Start Last Man Standing**. The page, menu link and entries switch on straight away; no website update needed.
+- **When someone wins:** the result stays on the page. The organiser then either presses **Start the next competition** (opens from the next matchweek; the shop product goes back on sale) or **Hide until the next one**. The finished competition is kept under "Past competitions" with its winner(s).
+- The only admin jobs are those buttons and the shop product; everything else (entries, deadlines, auto-picks, results from the feed, emails) runs itself, apart from **Confirm matchweek**.
 
 ### 1. Entering (automatic)
 
@@ -96,7 +103,7 @@ The scores feed can't be read from the browser (it blocks other websites), which
 
 ## Prototype (made-up data)
 
-A working prototype runs locally at **/lms-prototype/** (`npm run dev`), with the real rules on made-up entrants and fixtures, a pretend sign-in, a pretend clock and a match simulator in place of GoDaddy and the live feed. It is saved only in the browser and is **never built for the live site** (the page only exists for `astro dev` and the e2e build).
+A working prototype (starts with no competition running: sign in as Organiser and press Start; or load a scenario) runs locally at **/lms-prototype/** (`npm run dev`), with the real rules on made-up entrants and fixtures, a pretend sign-in, a pretend clock and a match simulator in place of GoDaddy and the live feed. It is saved only in the browser and is **never built for the live site** (the page only exists for `astro dev` and the e2e build).
 
 - Rules: `src/domain/lms/LastManStanding.ts` and `src/services/LmsGame.ts` (the same code the real build will use).
 - Made-up data and simulator: `src/providers/lms/MockLmsData.ts`; browser storage: `src/providers/lms/LocalLmsStore.ts`; page: `src/pages/[prototype].astro` and `src/lib/lms/LmsPrototypeApp.ts`.
@@ -115,9 +122,9 @@ Each stage is tested (unit tests for the rules: win/draw/loss, no team twice, au
 
 ## Decisions for the committee
 
-1. Prize percentage: 60/40 (suggested) or 50/50.
+1. The prize pot for each competition (share or set amount), and whether there's a second-place prize.
 2. The legal check (registration or licence).
 3. The organisers (one or two people).
 4. Team crests or club colours on the board.
 5. How long entrant records are kept after a competition.
-6. The suggestions marked above: rounding and fees, adults only.
+6. The suggestions marked above: rounding, adults only.

@@ -4,8 +4,20 @@ import { expect, test } from '../fixtures';
 const arsenalWin = (home: string, away: string): [number, number] => (away === 'ARS' ? [0, 1] : [1, 0]);
 
 test.describe('Last Man Standing prototype', () => {
+  test('hidden until the organiser starts it', async ({ lmsPage }) => {
+    await lmsPage.open();
+    await expect(lmsPage.app).toContainText("Last Man Standing isn't running right now");
+    await lmsPage.press('Shop: bring in 16 paid orders');
+    await expect(lmsPage.message).toContainText("isn't running");
+    await lmsPage.signInAs('Organiser');
+    await lmsPage.press('Start Last Man Standing');
+    await expect(lmsPage.message).toContainText('Last Man Standing is open');
+  });
+
   test('only entrants see the board', async ({ lmsPage }) => {
     await lmsPage.open();
+    await lmsPage.startCompetition();
+    await lmsPage.signInAs('Not signed in');
     await expect(lmsPage.app).toContainText('Enter Last Man Standing');
     await lmsPage.press('Shop: bring in 16 paid orders');
     await expect(lmsPage.message).toHaveText('17 entries added from the shop orders.');
@@ -19,6 +31,7 @@ test.describe('Last Man Standing prototype', () => {
   test('a whole competition: picks, deadline, live board, results, shared prize', async ({ lmsPage }) => {
     const errors = lmsPage.watchForErrors();
     await lmsPage.open();
+    await lmsPage.startCompetition();
     await lmsPage.press('Shop: bring in 16 paid orders');
 
     // Two entries bought by one person.
@@ -87,6 +100,7 @@ test.describe('Last Man Standing prototype', () => {
 
   test('the tabs work with the arrow keys', async ({ lmsPage }) => {
     await lmsPage.open();
+    await lmsPage.startCompetition();
     await lmsPage.press('Shop: bring in 16 paid orders');
     await lmsPage.signInAs('Organiser');
     await lmsPage.page.getByRole('tab', { name: 'This week' }).focus();
@@ -99,6 +113,7 @@ test.describe('Last Man Standing prototype', () => {
 
   test('the board is accessible and fits a phone', async ({ lmsPage }) => {
     await lmsPage.open();
+    await lmsPage.startCompetition();
     await lmsPage.press('Shop: bring in 16 paid orders');
     await lmsPage.signInAs('Organiser');
     await lmsPage.press('Clock: pass Friday 12 noon');
@@ -127,6 +142,22 @@ test.describe('Last Man Standing prototype: 35 entered, 10 weeks, a winner', () 
     await expect(lmsPage.page.locator('.lms-survivors li').last()).toContainText('MW30');
     expect(await lmsPage.sidewaysScroll()).toBe(0);
     expect(await lmsPage.accessibilityProblems()).toEqual([]);
+    await expect(lmsPage.prize).toHaveText('Prize pot £210');
+  });
+
+  test('after a winner, the organiser hides it or starts the next one', async ({ lmsPage }) => {
+    await lmsPage.open();
+    await lmsPage.press('Scenario: 35 entered, 10 weeks, a winner');
+    await lmsPage.signInAs('Organiser');
+    await lmsPage.openTab('Organiser');
+    await lmsPage.press('Hide until the next one');
+    await lmsPage.signInAs('Not signed in');
+    await expect(lmsPage.app).toContainText("Last Man Standing isn't running right now");
+    await expect(lmsPage.app).toContainText('Matchweeks 21 to 30, 35 entered: winner');
+    await lmsPage.startCompetition();
+    await expect(lmsPage.message).toContainText('Last Man Standing is open: starts matchweek 31');
+    await lmsPage.press('Shop: bring in 16 paid orders');
+    await expect(lmsPage.counts).toContainText('17 in · 0 out · 17 entered');
   });
 });
 
