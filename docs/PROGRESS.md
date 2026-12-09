@@ -6,6 +6,8 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Next session: start here
 
+**Decide before 28 Feb 2027 (committee):** the shop: A (keep GoDaddy, the default), B (GoDaddy checkout inside our site, needs GoDaddy Payments) or C (Shopify, alongside GoDaddy for the newsletter); see ROADMAP "Shop decision" and Session 5 "Shop options".
+
 **Privacy page (/privacy/):** built; Johny to confirm the contact address for privacy requests (the communications email) and the "kept only as long as needed" wording for contact and volunteer forms.
 
 1. **New site live on stpatsgac.com (9 Dec 2026).** The GoDaddy site, shop, checkout and Email Marketing stay on naomh-padraig.com, so the Buy links keep working and nothing has to move before the GoDaddy renewal on 28 Feb 2027. Moving naomh-padraig.com itself is optional and later (it needs the shop moved first: ROADMAP). Still to do: decide about the "Powered by Netlify" badge (Session 5); let search engines in when the club is happy (`docs/UPDATING.md`, "Search engines"); a "Visit our new website" link on the naomh-padraig.com GoDaddy site; the new address on Facebook and Instagram; the club-owned Netlify account (ROADMAP).
@@ -23,6 +25,27 @@ Branch: `privacy-page`.
 - New page **/privacy/**: who the data controller is (the club), what each of the four forms collects and why (contact, volunteer, family registration, newsletter), where details go (Netlify, the club's email, the registrar and Foireann, GoDaddy Email Marketing; the shop on GoDaddy), how long they're kept, no cookies or tracking, your rights (in plain English from the GAA's "Individual Privacy Rights" PDF, with the GAA Data Protection Officer), and complaints to the ICO.
 - Linked from the footer (after Club policies), a small "How we use your details: Privacy" line on the contact, volunteer and newsletter forms, and the Join page's privacy note. Added to the sitemap and e2e routes; a new e2e test checks every form links to it.
 - Fixes found by the tests: the footer link is yellow on navy (contrast), and long email addresses wrap at 390px.
+
+### Shop options: checkout on our own domain? (research, docs only)
+
+Branch: `roadmap-shop-options`.
+
+Johny asked whether people could buy on stpatsgac.com without going to GoDaddy, and whether Shopify embedded in our site would be cheaper; the aim is one shop for all the club's domains, with reports. Prices checked 9 Dec 2026 (public list prices; check again before deciding):
+
+| Option | Yearly cost | Card fee per sale | Checkout on our domain |
+| --- | --- | --- | --- |
+| A. GoDaddy as now | the current plan (£388.66 a year, includes Email Marketing) | Stripe, about 1.5% + 20p for UK cards | naomh-padraig.com (club domain, GoDaddy pages) |
+| B. GoDaddy embedded checkout | same plan | GoDaddy Payments 1.5% + 25p (UK Card Acquirer Index 2026) | yes, inside stpatsgac.com |
+| C. Shopify Basic | £19 a month on yearly billing (£25 monthly) | Shopify Payments 2% + 25p | yes, e.g. shop.stpatsgac.com |
+| Shopify Starter | £5 a month | 5% | no: checkout on Shopify's own domain |
+
+- Shopify Email: 10,000 free emails a month on Basic and above, then about $1 per 1,000; a weekly email to the 1,246 contacts is about 5,400 a month.
+- Rough comparison: C costs about £160 a year less than the GoDaddy plan but about 0.5% + 5p more per sale; on £9,000 of sales a year, roughly £60 more in fees, so C comes out about £100 a year cheaper. The treasurer's real yearly sales decide it.
+- GoDaddy's embedded checkout (Unified Checkout) needs a GoDaddy Payments account: "Without the GoDaddy Payments account, you can still create a session, but the payment fails." The club uses Stripe today.
+- Recommendation given: keep A for now (works, paid to February, nothing on sale); decide A or C before the 28 Feb 2027 renewal; skip B.
+- Follow-up: Johny wants to **keep GoDaddy for the newsletter**, so the GoDaddy plan stays whatever the shop does; Shopify (C) becomes an extra cost rather than a saving. Checked whether the GoDaddy shop could sit on **shop.stpatsgac.com**: GoDaddy's help (connecting a domain you own picks from the account's domains; external domains set only `@` and `www`) only covers whole domains, and a GoDaddy help result says "A sub-domain can't be used as your domain name". GoDaddy didn't reply, so the idea is dropped. The committee will choose; the site waits on that decision.
+- Johny suggested a **club history page** around *The GAA in Lisburn* (2016). Waterstones (read in Chrome): Clovercorry, 3 June 2016, paperback, 232 pages, ISBN 9780993131110, "currently unavailable", no description. The book isn't online, so I couldn't read or summarise it; content would come from the club's copy, the cover and long quotes only with permission. Added to ROADMAP (Next). All four options (and the own Stripe shop) are in ROADMAP under "Shop decision". The old "move the GoDaddy store to stpatricksgac.com" plan is now part of the naomh-padraig.com item (only needed if the shop leaves naomh-padraig.com).
+
 
 ### Join page: membership types match Foireann; type from the date of birth
 
