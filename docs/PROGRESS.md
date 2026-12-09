@@ -6,6 +6,8 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Next session: start here
 
+**Decide before 28 Feb 2027 (committee/treasurer):** the shop, option A (keep GoDaddy) or C (Shopify Basic); see ROADMAP "Shop decision" and Session 5 "Shop options".
+
 **Next build: the privacy page**, based on the club's "Website: individual privacy rights" document (four forms now collect personal details, including children's dates of birth).
 
 1. **New site live on stpatsgac.com (9 Dec 2026).** The GoDaddy site, shop, checkout and Email Marketing stay on naomh-padraig.com, so the Buy links keep working and nothing has to move before the GoDaddy renewal on 28 Feb 2027. Moving naomh-padraig.com itself is optional and later (it needs the shop moved first: ROADMAP). Still to do: decide about the "Powered by Netlify" badge (Session 5); let search engines in when the club is happy (`docs/UPDATING.md`, "Search engines"); a "Visit our new website" link on the naomh-padraig.com GoDaddy site; the new address on Facebook and Instagram; the club-owned Netlify account (ROADMAP).
@@ -15,6 +17,25 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 5. **Later, optional:** naomh-padraig.com to the new site, once the committee approves and the shop has its own address.
 
 ## Session 5: 2026-12-09
+
+### Shop options: checkout on our own domain? (research, docs only)
+
+Branch: `roadmap-shop-options`.
+
+Johny asked whether people could buy on stpatsgac.com without going to GoDaddy, and whether Shopify embedded in our site would be cheaper; the aim is one shop for all the club's domains, with reports. Prices checked 9 Dec 2026 (public list prices; check again before deciding):
+
+| Option | Yearly cost | Card fee per sale | Checkout on our domain |
+| --- | --- | --- | --- |
+| A. GoDaddy as now | the current plan (£388.66 a year, includes Email Marketing) | Stripe, about 1.5% + 20p for UK cards | naomh-padraig.com (club domain, GoDaddy pages) |
+| B. GoDaddy embedded checkout | same plan | GoDaddy Payments 1.5% + 25p (UK Card Acquirer Index 2026) | yes, inside stpatsgac.com |
+| C. Shopify Basic | £19 a month on yearly billing (£25 monthly) | Shopify Payments 2% + 25p | yes, e.g. shop.stpatsgac.com |
+| Shopify Starter | £5 a month | 5% | no: checkout on Shopify's own domain |
+
+- Shopify Email: 10,000 free emails a month on Basic and above, then about $1 per 1,000; a weekly email to the 1,246 contacts is about 5,400 a month.
+- Rough comparison: C costs about £160 a year less than the GoDaddy plan but about 0.5% + 5p more per sale; on £9,000 of sales a year, roughly £60 more in fees, so C comes out about £100 a year cheaper. The treasurer's real yearly sales decide it.
+- GoDaddy's embedded checkout (Unified Checkout) needs a GoDaddy Payments account: "Without the GoDaddy Payments account, you can still create a session, but the payment fails." The club uses Stripe today.
+- Recommendation given: keep A for now (works, paid to February, nothing on sale); decide A or C before the 28 Feb 2027 renewal; skip B. All four options (and the own Stripe shop) are in ROADMAP under "Shop decision". The old "move the GoDaddy store to stpatricksgac.com" plan is now part of the naomh-padraig.com item (only needed if the shop leaves naomh-padraig.com).
+
 
 ### Join page: membership types match Foireann; type from the date of birth
 
