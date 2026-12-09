@@ -459,6 +459,49 @@ export function getStaticPaths() {
     font-weight: 600;
   }
 
+  .lms-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .lms-tabs button {
+    flex: 1;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-bottom: 4px solid transparent;
+    margin-bottom: -2px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: 700 1.15rem/1 var(--font-display);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+
+  .lms-tabs button[aria-selected='true'] {
+    color: var(--navy);
+    border-bottom-color: var(--yellow-deep);
+  }
+
+  .lms-panel {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+
+  .lms-panel > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 760px) {
+    .lms-tabs button {
+      flex: 0 0 auto;
+      padding-inline: 1.5rem;
+    }
+  }
+
   .lms-organiser summary {
     cursor: pointer;
     font-weight: 600;

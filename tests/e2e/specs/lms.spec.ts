@@ -48,6 +48,7 @@ test.describe('Last Man Standing prototype', () => {
     await lmsPage.press('Matches: play 15 minutes');
     await expect(lmsPage.page.locator('.lms-minute').first()).toHaveText("15'");
     await expect(lmsPage.boardRows.filter({ hasText: /Winning|Drawing or losing/ })).toHaveCount(17);
+    await lmsPage.openTab('Organiser');
     await expect(lmsPage.page.locator('button', { hasText: 'Confirm matchweek 21' })).toBeDisabled();
 
     // Organiser types the final scores and confirms.
@@ -55,6 +56,7 @@ test.describe('Last Man Standing prototype', () => {
     await expect(lmsPage.phase).toContainText('waiting for the organiser');
     await lmsPage.press('Confirm matchweek 21');
     await expect(lmsPage.message).toHaveText('Matchweek 21 confirmed.');
+    await lmsPage.openTab('This week');
     // Picks are hidden again for matchweek 22; Aoife (Arsenal won) is still in.
     await expect(lmsPage.pickedList.filter({ hasText: 'Aoife K' })).toHaveCount(1);
 
@@ -68,6 +70,7 @@ test.describe('Last Man Standing prototype', () => {
     // Every match a draw: everyone left goes out together and shares the prize.
     await lmsPage.signInAs('Organiser');
     await lmsPage.press('Clock: pass Friday 12 noon');
+    await lmsPage.openTab('Organiser');
     await lmsPage.finishEveryMatch(() => [0, 0]);
     await lmsPage.press('Confirm matchweek 22');
     await expect(lmsPage.phase).toContainText('Competition over');
@@ -82,15 +85,30 @@ test.describe('Last Man Standing prototype', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the tabs work with the arrow keys', async ({ lmsPage }) => {
+    await lmsPage.open();
+    await lmsPage.press('Shop: bring in 16 paid orders');
+    await lmsPage.signInAs('Organiser');
+    await lmsPage.page.getByRole('tab', { name: 'This week' }).focus();
+    await lmsPage.page.keyboard.press('ArrowRight');
+    await expect(lmsPage.page.getByRole('tab', { name: 'Every pick' })).toBeFocused();
+    await expect(lmsPage.page.getByRole('tabpanel')).toContainText('Every pick so far');
+    await lmsPage.page.keyboard.press('ArrowLeft');
+    await expect(lmsPage.page.getByRole('tab', { name: 'This week' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   test('the board is accessible and fits a phone', async ({ lmsPage }) => {
     await lmsPage.open();
     await lmsPage.press('Shop: bring in 16 paid orders');
     await lmsPage.signInAs('Organiser');
     await lmsPage.press('Clock: pass Friday 12 noon');
     await lmsPage.press('Matches: play 15 minutes');
-    await lmsPage.page.getByText('Type a score by hand').click();
-    expect(await lmsPage.sidewaysScroll()).toBe(0);
-    expect(await lmsPage.accessibilityProblems()).toEqual([]);
+    for (const tab of ['This week', 'Every pick', 'Organiser']) {
+      await lmsPage.openTab(tab);
+      if (tab === 'Organiser') await lmsPage.page.getByText('Type a score by hand').click();
+      expect(await lmsPage.sidewaysScroll(), tab).toBe(0);
+      expect(await lmsPage.accessibilityProblems(), tab).toEqual([]);
+    }
   });
 
 });
@@ -102,6 +120,9 @@ test.describe('Last Man Standing prototype: 35 entered, 8 weeks in', () => {
     await lmsPage.signInAs('Aoife K');
     await expect(lmsPage.page.locator('#status-title')).toHaveText('Matchweek 29');
     await expect(lmsPage.counts).toContainText('10 in · 25 out · 35 entered');
+    await expect(lmsPage.historyRows).toHaveCount(0);
+    await lmsPage.openTab('Every pick');
+    await expect(lmsPage.page.getByRole('tab', { name: 'Every pick' })).toHaveAttribute('aria-selected', 'true');
     await expect(lmsPage.historyRows).toHaveCount(35);
     await expect(lmsPage.historyRows.filter({ hasText: 'Still in' })).toHaveCount(10);
     await expect(lmsPage.historyRows.filter({ hasText: 'Out MW21' })).toHaveCount(6);

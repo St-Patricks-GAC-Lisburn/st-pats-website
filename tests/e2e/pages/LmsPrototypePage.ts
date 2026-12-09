@@ -46,6 +46,11 @@ export class LmsPrototypePage extends BasePage {
     return this.page.locator('.score-row');
   }
 
+  /** "This week", "Every pick" or "Organiser". */
+  async openTab(name: string): Promise<void> {
+    await this.page.getByRole('tab', { name }).click();
+  }
+
   async signInAs(label: string): Promise<void> {
     await this.page.getByLabel('Signed in as').selectOption({ label });
   }

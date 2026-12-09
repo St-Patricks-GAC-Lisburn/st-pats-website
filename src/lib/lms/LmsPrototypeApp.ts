@@ -7,6 +7,9 @@ import { eightWeeksIn } from '../../providers/lms/MockScenario';
 const START_MATCHWEEK = 21;
 const ORGANISER = 'organiser';
 
+type Tab = 'week' | 'history' | 'organiser';
+const TAB_LABEL: Record<Tab, string> = { week: 'This week', history: 'Every pick', organiser: 'Organiser' };
+
 const OUTCOME_LABEL: Record<PickOutcome, string> = {
   pending: 'Not started',
   winning: 'Winning: going through',
@@ -52,6 +55,7 @@ function newSave(): PrototypeSave {
 export class LmsPrototypeApp {
   private data: PrototypeSave;
   private game: LmsGame;
+  private tab: Tab = 'week';
 
   constructor(
     private readonly root: HTMLElement,
@@ -69,10 +73,26 @@ export class LmsPrototypeApp {
       this.saveAndRender();
     });
     document.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('button[role="tab"]');
+      if (tab) return this.showTab(tab.dataset.tab as Tab);
       const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
       if (button) this.run(button);
     });
+    // Arrow keys move between tabs, as screen reader users expect.
+    this.root.addEventListener('keydown', (e) => {
+      const current = (e.target as HTMLElement).closest<HTMLButtonElement>('button[role="tab"]');
+      if (!current || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      const tabs = [...this.root.querySelectorAll<HTMLButtonElement>('button[role="tab"]')];
+      const next = tabs[(tabs.indexOf(current) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
+      this.showTab(next.dataset.tab as Tab);
+    });
     this.render();
+  }
+
+  private showTab(tab: Tab): void {
+    this.tab = tab;
+    this.render();
+    this.root.querySelector<HTMLButtonElement>(`#tab-${tab}`)?.focus();
   }
 
   private get now(): Date {
@@ -196,7 +216,16 @@ export class LmsPrototypeApp {
         </section>`;
       return;
     }
-    this.root.innerHTML = `${clock}${this.status(view)}${this.mine(view)}${this.board(view)}${this.historySection(view)}${view.access === 'organiser' ? this.organiser(view) : ''}`;
+    const tabs: Tab[] = view.access === 'organiser' ? ['week', 'history', 'organiser'] : ['week', 'history'];
+    if (!tabs.includes(this.tab)) this.tab = 'week';
+    const panel =
+      this.tab === 'week' ? `${this.mine(view)}${this.board(view)}` : this.tab === 'history' ? this.historySection(view) : this.organiser(view);
+    const tabList = tabs
+      .map((t) => `<button type="button" role="tab" id="tab-${t}" data-tab="${t}" aria-controls="lms-panel" aria-selected="${t === this.tab}" tabindex="${t === this.tab ? 0 : -1}">${TAB_LABEL[t]}</button>`)
+      .join('');
+    this.root.innerHTML = `${clock}${this.status(view)}
+      <div class="lms-tabs" role="tablist" aria-label="Last Man Standing">${tabList}</div>
+      <div id="lms-panel" class="lms-panel" role="tabpanel" aria-labelledby="tab-${this.tab}">${panel}</div>`;
   }
 
   private renderViewerOptions(): void {
@@ -314,7 +343,6 @@ export class LmsPrototypeApp {
 
   /** Everyone's picks, matchweek by matchweek, and where each went out. */
   private historySection(v: Extract<LmsView, { access: 'entrant' | 'organiser' }>): string {
-    if (v.matchweeks.length < 2 && v.phase === 'picking') return '';
     const head = v.matchweeks.map((mw) => `<th scope="col">MW${mw}</th>`).join('');
     const cell = (c: (typeof v.history)[number]['cells'][number]) => {
       if (c.result === 'hidden') return '<td data-result="hidden"><span aria-label="picked, hidden until the deadline">✓</span></td>';
