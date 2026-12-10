@@ -20,6 +20,12 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 5: 2026-12-09
 
+### Prototype: the club's own shop (branch `shop-prototype`, not merged)
+
+- Johny asked whether we could build our own shop and reports. Prototype at /shop-prototype/ (built only for `astro dev` and e2e, never the live site): example products (made up) with sizes and stock, basket, collect or post, checkout with Stripe's published test cards only (the real shop uses Stripe's embedded card form inside our page), a pretend shop-admin sign-in, orders (pack, collect or post, refund with stock back), stock and prices, hide products, reports (sales, Stripe fees estimated at 1.5% + 20p, by month, product and size) and a CSV of every order line.
+- Code: `src/domain/ownshop`, `src/services/OwnShopService.ts`, `src/providers/ownshop`, `src/lib/ownshop`. Tests: 10 unit, 3 browser (both sizes, with accessibility and phone width).
+- No Supabase or Stripe keys needed for the prototype; the real build would use Supabase for products and orders and the club's Stripe account.
+
 ### Plan: Last Man Standing (docs only)
 
 Branch: `plan-last-man-standing`.

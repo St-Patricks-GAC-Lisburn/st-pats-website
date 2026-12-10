@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { JoinPage } from './pages/JoinPage';
 import { NewsPage } from './pages/NewsPage';
 import { ProductPage, ShopPage } from './pages/ShopPage';
+import { ShopPrototypePage } from './pages/ShopPrototypePage';
 import { TeamPage } from './pages/TeamPage';
 
 /**
@@ -21,6 +22,7 @@ type SiteFixtures = {
   joinPage: JoinPage;
   shopPage: ShopPage;
   productPage: ProductPage;
+  shopPrototype: ShopPrototypePage;
   newsPage: NewsPage;
   netlifyForm: NetlifyForm;
   api: SiteApi;
@@ -34,6 +36,7 @@ export const test = base.extend<SiteFixtures>({
   joinPage: async ({ page }, use) => use(new JoinPage(page)),
   shopPage: async ({ page }, use) => use(new ShopPage(page)),
   productPage: async ({ page }, use) => use(new ProductPage(page)),
+  shopPrototype: async ({ page }, use) => use(new ShopPrototypePage(page)),
   newsPage: async ({ page }, use) => use(new NewsPage(page)),
   netlifyForm: async ({ page }, use) => use(new NetlifyForm(page)),
   api: async ({ request }, use) => use(new SiteApi(request)),

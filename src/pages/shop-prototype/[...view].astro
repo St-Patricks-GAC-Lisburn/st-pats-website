@@ -1,0 +1,478 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+
+/**
+ * Own-shop prototype (docs/ROADMAP.md, "Our own shop"): example products, Stripe test cards,
+ * runs in the browser only. Built for `astro dev` and the e2e build (E2E_DATA=1), never for the
+ * live site.
+ */
+export function getStaticPaths() {
+  const enabled = import.meta.env.DEV || process.env.E2E_DATA === '1';
+  return enabled ? [{ params: { view: undefined } }] : [];
+}
+---
+<BaseLayout title="Club shop (prototype)" description="Prototype of the club's own shop, with example products and test payments." showSponsors={false}>
+  <PageHead title="Club shop" intro="Prototype of our own shop: example products and Stripe test cards. Nothing is charged, and nothing leaves this browser." />
+
+  <div class="wrap sp">
+    <p id="sp-message" class="sp-message" role="status" aria-live="polite"></p>
+    <div id="sp-app"></div>
+
+    <section class="sp-sim" aria-labelledby="sim-title">
+      <h2 id="sim-title">Prototype controls</h2>
+      <p class="muted">Example data so the admin screens and reports have something to show.</p>
+      <div class="sp-sim__buttons">
+        <button class="btn btn--navy" type="button" data-action="examples">Load 3 months of example orders</button>
+        <button class="btn btn--ghost-dark" type="button" data-action="reset">Start again</button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { ShopPrototypeApp } from '../../lib/ownshop/ShopPrototypeApp';
+
+  new ShopPrototypeApp(document.getElementById('sp-app')!, document.getElementById('sp-message')!).start();
+</script>
+
+<style is:global>
+  .sp {
+    padding-block: 1.5rem 3.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .sp > *,
+  .sp-panel > * {
+    min-width: 0;
+  }
+
+  .sp ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sp h2 {
+    font-size: var(--step-2);
+  }
+
+  .sp h3 {
+    font-size: var(--step-1);
+    margin: 0;
+  }
+
+  .sp-message {
+    margin: 0;
+    min-height: 1.6em;
+    font-weight: 600;
+    color: var(--win);
+  }
+
+  .sp-message--problem {
+    color: var(--loss);
+  }
+
+  .btn--ghost-dark {
+    border-color: var(--navy);
+    color: var(--navy);
+    background: transparent;
+  }
+
+  .sp-signin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--mist);
+    border-radius: var(--radius-s);
+  }
+
+  .sp-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .sp-tabs button {
+    flex: 1;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-bottom: 4px solid transparent;
+    margin-bottom: -2px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: 700 1.15rem/1 var(--font-display);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+
+  .sp-tabs button[aria-selected='true'] {
+    color: var(--navy);
+    border-bottom-color: var(--yellow-deep);
+  }
+
+  @media (min-width: 760px) {
+    .sp-tabs button {
+      flex: 0 0 auto;
+      padding-inline: 1.5rem;
+    }
+  }
+
+  .sp-panel {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+  }
+
+  .sp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem !important;
+  }
+
+  .sp-card {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--white);
+  }
+
+  .sp-card p {
+    margin: 0;
+  }
+
+  .sp-card__img {
+    aspect-ratio: 5 / 2;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-s);
+    background: var(--navy);
+    color: var(--yellow);
+    font: 600 var(--step--1) / 1 var(--font-body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sp-price {
+    font-weight: 700;
+    font-size: var(--step-1);
+    color: var(--navy);
+  }
+
+  .sp-card label {
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+
+  .sp-soldout,
+  .sp-low {
+    font-weight: 700;
+    color: var(--loss);
+  }
+
+  .sp-lines {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem !important;
+  }
+
+  .sp-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sp-link {
+    border: 0;
+    background: none;
+    color: var(--navy);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+    min-height: 44px;
+  }
+
+  .sp-checkout {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 32rem;
+  }
+
+  .sp-checkout fieldset {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .sp-checkout label {
+    font-weight: 600;
+  }
+
+  .sp-checkout fieldset label {
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+
+  .sp-checkout fieldset input {
+    width: auto;
+    min-height: 0;
+  }
+
+  .sp-total {
+    font-size: var(--step-1);
+    margin: 0.5rem 0;
+  }
+
+  .sp-stripe {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.9rem;
+    border: 2px dashed #635bff;
+    border-radius: var(--radius-s);
+    margin-block: 0.5rem;
+  }
+
+  .sp-stripe__label {
+    margin: 0;
+    font-weight: 700;
+    color: #4a3fd6;
+  }
+
+  .sp-stripe p {
+    margin: 0;
+  }
+
+  .sp-done {
+    padding: 1rem;
+    background: #e3f3ea;
+    border-radius: var(--radius-m);
+  }
+
+  .sp-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sp-subtab {
+    min-height: 44px;
+    padding: 0.4rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font: 600 var(--step--1) / 1 var(--font-body);
+    cursor: pointer;
+  }
+
+  .sp-subtab[aria-pressed='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+
+  .sp-table-wrap {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+  }
+
+  .sp-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: var(--step--1);
+  }
+
+  .sp-table th,
+  .sp-table td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .sp-table thead th {
+    background: var(--mist);
+    white-space: nowrap;
+  }
+
+  .sp-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sp-table tr[data-status='paid'] th {
+    box-shadow: inset 4px 0 0 var(--yellow-deep);
+  }
+
+  .sp-table tr[data-status='refunded'] {
+    color: var(--ink-soft);
+  }
+
+  .sp-status {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .sp-actions {
+    white-space: nowrap;
+  }
+
+  .sp-actions .btn {
+    min-height: 40px;
+    padding: 0.35rem 0.8rem;
+    font-size: 1rem;
+  }
+
+  .sp-stock {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .stock-item {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+
+  .stock-item__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    align-items: end;
+  }
+
+  .stock-item__fields label {
+    display: grid;
+    gap: 0.2rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .stock-item__fields input[type='number'] {
+    width: 6rem;
+  }
+
+  .stock-item__hide {
+    display: flex !important;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 48px;
+  }
+
+  .stock-item__hide input {
+    width: auto;
+    min-height: 0;
+  }
+
+  .stock-item .btn {
+    justify-self: start;
+  }
+
+  .sp-report-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .sp-report-head label {
+    font-weight: 600;
+  }
+
+  .sp-report-head select {
+    width: auto;
+  }
+
+  .sp-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .sp-tile {
+    padding: 0.75rem 0.9rem;
+    background: var(--mist);
+    border-radius: var(--radius-s);
+  }
+
+  .sp-tile dt {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .sp-tile dd {
+    margin: 0;
+    font: 700 var(--step-2) / 1.1 var(--font-display);
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sp-bars {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .sp-bars li {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step--1);
+  }
+
+  .sp-bar {
+    display: block;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--mist);
+    overflow: hidden;
+  }
+
+  .sp-bar span {
+    display: block;
+    height: 100%;
+    background: var(--navy);
+  }
+
+  .sp-sim {
+    padding: 1rem;
+    background: var(--mist);
+    border-radius: var(--radius-m);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .sp-sim p {
+    margin: 0;
+  }
+
+  .sp-sim__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>
