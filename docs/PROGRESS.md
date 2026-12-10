@@ -8,6 +8,8 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 **Decide before 28 Feb 2027 (committee):** the shop: A (keep GoDaddy, the default), B (GoDaddy checkout inside our site, needs GoDaddy Payments) or C (Shopify, alongside GoDaddy for the newsletter); see ROADMAP "Shop decision" and Session 5 "Shop options".
 
+**Last Man Standing prototype (paused, pick up in early 2027):** on branch `lms-prototype` (pushed, no PR yet). Run `npm run dev` and open /lms-prototype/. Next: the 10-person test needs the real build (Supabase project created by the club, test competition mode); see the plan, section "Prototype".
+
 **Last Man Standing plan:** for the committee: [docs/plans/last-man-standing.md](plans/last-man-standing.md) (prize split, NI legal check, organisers).
 
 **Privacy page (/privacy/):** built; Johny to confirm the contact address for privacy requests (the communications email) and the "kept only as long as needed" wording for contact and volunteer forms.

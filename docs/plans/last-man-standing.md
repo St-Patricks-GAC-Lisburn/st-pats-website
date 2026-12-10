@@ -1,6 +1,6 @@
 # Plan: Last Man Standing on the website
 
-Status: **plan, not built.** Written 9 December 2026 with Johny (PRO). For the committee to agree before any build. Nothing here changes the live site.
+Status: **plan and working prototype (branch `lms-prototype`), not built for real.** Paused 10 December 2026, to pick up in early 2027. Written 9 December 2026 with Johny (PRO). For the committee to agree before any build. Nothing here changes the live site.
 
 ## Why
 
