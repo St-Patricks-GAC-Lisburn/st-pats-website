@@ -204,3 +204,34 @@ describe('admin lists', () => {
     expect(needsPacking({ ...base, status: 'paid', items: [kit] })).toBe(true);
   });
 });
+
+describe('basket safety (shop audit)', () => {
+  it('no more than 20 of one option, even when added in goes', () => {
+    const b = new Basket();
+    b.add(jersey, 'v-kid', 15);
+    expect(() => b.add(jersey, 'v-kid', 10)).toThrow('You can buy up to 20 of each: Club Jersey (Age 9-10).');
+    expect(b.count()).toBe(15);
+    b.add(jersey, 'v-kid', 5);
+    expect(b.count()).toBe(20);
+    const t = new Basket();
+    t.add(gala, 'v-gala', 12);
+    expect(() => t.add(gala, 'v-gala', 9)).toThrow('You can buy up to 20 of each');
+  });
+
+  it('tidy drops lines for products or options no longer on sale, and says which', () => {
+    const b = new Basket();
+    b.add(jersey, 'v-m', 1);
+    b.add(jersey, 'v-kid', 1);
+    b.add(gala, 'v-gala', 1);
+    const withoutMedium = { ...jersey, variants: jersey.variants.filter((v) => v.id !== 'v-m') };
+    const hiddenGala = { ...gala, active: false };
+    expect(b.tidy([withoutMedium, hiddenGala, camp])).toEqual(['Club Jersey (an option no longer sold)', 'Gala Dinner (Adult ticket)']);
+    expect(b.lines.map((l) => l.variantId)).toEqual(['v-kid']);
+    expect(b.totals([withoutMedium], 'collect', 350).total).toBe(3000);
+    // A product gone from the catalogue altogether is named from the copy the buyer saw.
+    const c = new Basket();
+    c.add(camp, 'v-camp', 1);
+    expect(c.tidy([], catalogue)).toEqual(['Easter Camp (Camp place)']);
+    expect(new Basket().tidy([])).toEqual([]);
+  });
+});

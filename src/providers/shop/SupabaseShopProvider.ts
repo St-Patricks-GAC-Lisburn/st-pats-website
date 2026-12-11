@@ -82,6 +82,7 @@ export class SupabaseShopProvider {
     const clean = name.trim();
     if (!clean) fail({ message: 'Give the category a name.' });
     const slug = clean.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!slug) fail({ message: 'Use some letters or numbers in the category name.' });
     const { error } = await this.db.from('shop_categories').insert({ name: clean, slug, sort: 50 });
     if (error) fail(error.code === '23505' ? { message: 'There is already a category with that name.' } : error);
   }
@@ -208,9 +209,11 @@ export class SupabaseShopProvider {
 
   /** Uploads a product picture; returns its public address. */
   async uploadImage(file: File): Promise<string> {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) fail({ message: 'Use a JPEG, PNG or WebP picture.' });
+    if (file.size > 5 * 1024 * 1024) fail({ message: 'That picture is over 5 MB. Use a smaller one (a phone photo resized, or a screenshot).' });
     const name = `products/${Date.now()}-${file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')}`;
     const { error } = await this.db.storage.from('shop-images').upload(name, file, { contentType: file.type, upsert: false });
-    if (error) fail(error);
+    if (error) fail({ message: 'The picture could not be uploaded. Use a JPEG, PNG or WebP under 5 MB, and try again.' });
     return this.db.storage.from('shop-images').getPublicUrl(name).data.publicUrl;
   }
 

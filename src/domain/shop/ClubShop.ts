@@ -143,6 +143,9 @@ export function orderNumber(n: number): string {
 
 export class BasketError extends Error {}
 
+/** Most of one option in one order (the database checks this too). */
+export const MAX_EACH = 20;
+
 export class Basket {
   lines: BasketLine[] = [];
 
@@ -153,8 +156,29 @@ export class Basket {
     const existing = product.kind === 'item' ? this.lines.find((l) => l.variantId === variantId) : undefined;
     const already = this.lines.filter((l) => l.variantId === variantId).reduce((n, l) => n + l.quantity, 0);
     if (variant.stock !== null && already + quantity > variant.stock) throw new BasketError(`Only ${variant.stock} left: ${product.name} (${variant.label})`);
+    if (already + quantity > MAX_EACH) throw new BasketError(`You can buy up to ${MAX_EACH} of each: ${product.name} (${variant.label}).`);
     if (existing) existing.quantity += quantity;
     else this.lines.push({ productId: product.id, variantId, quantity, tickets: product.kind === 'ticket' ? Array.from({ length: quantity }, () => ({})) : [] });
+  }
+
+  /**
+   * Drops lines whose product or option is no longer on sale (hidden, deleted or the option removed
+   * since the basket was saved), and returns them as "Product (Option)" so the buyer can be told.
+   * `known` is an older copy of the catalogue, to name products that have since disappeared.
+   */
+  tidy(catalogue: ShopProduct[], known: ShopProduct[] = catalogue): string[] {
+    const gone: string[] = [];
+    this.lines = this.lines.filter((l) => {
+      const product = catalogue.find((p) => p.id === l.productId);
+      const ok = !!product?.active && product.variants.some((v) => v.id === l.variantId);
+      if (!ok) {
+        const named = product ?? known.find((p) => p.id === l.productId);
+        const variant = named?.variants.find((v) => v.id === l.variantId);
+        gone.push(!named ? 'an item no longer in the shop' : variant ? `${named.name} (${variant.label})` : `${named.name} (an option no longer sold)`);
+      }
+      return ok;
+    });
+    return gone;
   }
 
   remove(index: number): void {

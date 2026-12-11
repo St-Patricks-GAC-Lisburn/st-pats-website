@@ -32,6 +32,8 @@ export class ClubShopApp {
   private basket: Basket;
   private view: View = { name: 'list' };
   private problems: string[] = [];
+  /** Lines taken out of a saved basket because they are no longer on sale. */
+  private tidied: string[] = [];
   private notice = '';
   private delivery: Delivery = 'collect';
   private buyer: Buyer = { fullName: '', email: '', phone: '' };
@@ -77,8 +79,9 @@ export class ClubShopApp {
       this.root.innerHTML = `<p role="alert" class="cs-problem">${esc(err instanceof Error ? err.message : 'The shop is unavailable just now.')}</p>`;
       return;
     }
-    // Basket lines for products no longer on sale drop out.
-    this.basket.lines = this.basket.lines.filter((l) => this.products.some((p) => p.id === l.productId && p.active));
+    // Basket lines for products or options no longer on sale drop out, and the buyer is told.
+    this.tidied = this.basket.tidy(this.products);
+    if (this.tidied.length) this.save();
     const member = await loadMember();
     if (member) this.buyer = { fullName: member.fullName ?? '', email: member.email, phone: '' };
     this.route();
@@ -140,6 +143,7 @@ export class ClubShopApp {
 
   private async act(button: HTMLButtonElement): Promise<void> {
     if (button.dataset.action === 'remove') {
+      this.tidied = [];
       this.basket.remove(Number(button.dataset.line));
       this.save();
       this.render();
@@ -149,10 +153,26 @@ export class ClubShopApp {
   private async pay(): Promise<void> {
     this.problems = checkoutProblems(this.basket, this.products, this.buyer);
     if (this.problems.length) return this.showProblems();
-    const totals = this.basket.totals(this.products, this.basket.hasKit(this.products) ? this.delivery : 'collect', this.postage);
+    const shown = this.basket.totals(this.products, this.basket.hasKit(this.products) ? this.delivery : 'collect', this.postage).total;
     const button = this.root.querySelector<HTMLButtonElement>('form[data-form="checkout"] button[type="submit"]');
     if (button) button.disabled = true;
     try {
+      // Check nothing changed since the basket was shown (a price, an option, a product taken off sale),
+      // so the buyer never pays a different amount from the one on the Pay button.
+      const fresh = await this.shop.products();
+      const gone = this.basket.tidy(fresh, this.products);
+      const now = this.basket.totals(fresh, this.basket.hasKit(fresh) ? this.delivery : 'collect', this.postage).total;
+      if (gone.length || now !== shown) {
+        this.products = fresh;
+        this.save();
+        this.problems = [
+          ...(gone.length ? [`No longer on sale, so taken out of your basket: ${gone.join(', ')}.`] : []),
+          this.basket.lines.length
+            ? `The shop changed since you opened your basket: the total is now ${gbp(now)}. Nothing was taken. Check your basket and press Pay again.`
+            : 'Nothing was taken.',
+        ];
+        return this.showProblems();
+      }
       const result = await this.shop.placeOrder(this.basket.lines, this.buyer, this.basket.hasKit(this.products) ? this.delivery : 'collect', this.card);
       this.basket = new Basket();
       this.save();
@@ -162,7 +182,6 @@ export class ClubShopApp {
       this.products = await this.shop.products();
       this.render();
       this.root.querySelector<HTMLElement>('h2')?.focus();
-      void totals;
     } catch (err) {
       this.problems = [err instanceof ShopError ? err.message : 'Payment failed. Nothing was taken. Try again.'];
       this.showProblems();
@@ -186,7 +205,8 @@ export class ClubShopApp {
   }
 
   private messages(): string {
-    return `${this.problems.length ? `<div class="cs-problem" role="alert" tabindex="-1">${this.problems.map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}${
+    const tidied = this.tidied.length ? `<p class="cs-problem" role="alert">No longer on sale, so taken out of your basket: ${esc(this.tidied.join(', '))}.</p>` : '';
+    return `${tidied}${this.problems.length ? `<div class="cs-problem" role="alert" tabindex="-1">${this.problems.map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}${
       this.notice ? `<p class="cs-notice" role="status" tabindex="-1">${esc(this.notice)} <a href="?view=basket" data-view>Go to basket</a></p>` : ''
     }`;
   }
@@ -262,7 +282,9 @@ export class ClubShopApp {
         ${p.description ? `<p>${esc(p.description)}</p>` : ''}
         ${this.messages()}
         ${
-          closed || allOut
+          !p.active
+            ? '<p class="cs-problem"><strong>Hidden: not on sale.</strong> Only admins can see this page. Tick On sale in Shop admin to sell it.</p>'
+            : closed || allOut
             ? `<p><strong>${closed ? 'Sales have closed.' : 'Sold out.'}</strong></p>`
             : `<form data-form="add" data-product="${p.id}" class="cs-add" novalidate>
             ${options}
@@ -290,11 +312,11 @@ export class ClubShopApp {
         const id = (f: string) => `cs-${lineIndex}-${i}-${f}`;
         const attr = (f: string) => `data-line="${lineIndex}" data-ticket="${i}" data-field="${f}"`;
         return `<fieldset class="cs-ticket"><legend>${p.kind === 'ticket' && p.asksChild ? 'Place' : 'Ticket'} ${i + 1}</legend>
-          ${p.asksAttendeeName ? `<label for="${id('a')}">Name on ticket</label><input id="${id('a')}" ${attr('attendeeName')} value="${esc(t.attendeeName ?? '')}" autocomplete="off">` : ''}
-          ${p.asksDietary ? `<label for="${id('d')}">Dietary needs (optional)</label><input id="${id('d')}" ${attr('dietary')} value="${esc(t.dietary ?? '')}" autocomplete="off">` : ''}
+          ${p.asksAttendeeName ? `<label for="${id('a')}">Name on ticket</label><input id="${id('a')}" ${attr('attendeeName')} maxlength="120" value="${esc(t.attendeeName ?? '')}" autocomplete="off">` : ''}
+          ${p.asksDietary ? `<label for="${id('d')}">Dietary needs (optional)</label><input id="${id('d')}" ${attr('dietary')} maxlength="300" value="${esc(t.dietary ?? '')}" autocomplete="off">` : ''}
           ${
             p.asksChild
-              ? `<label for="${id('c')}">Child's name</label><input id="${id('c')}" ${attr('childName')} value="${esc(t.childName ?? '')}" autocomplete="off">
+              ? `<label for="${id('c')}">Child's name</label><input id="${id('c')}" ${attr('childName')} maxlength="120" value="${esc(t.childName ?? '')}" autocomplete="off">
                  <label for="${id('g')}">Age group</label><select id="${id('g')}" ${attr('childAgeGroup')}><option value="">Choose…</option>${AGE_GROUPS.map(
                    (g) => `<option${t.childAgeGroup === g ? ' selected' : ''}>${g}</option>`,
                  ).join('')}</select>`
@@ -331,9 +353,9 @@ export class ClubShopApp {
         }
         <p class="cs-total">${t.postage ? `Postage ${gbp(t.postage)} · ` : ''}Total <strong>${gbp(t.total)}</strong></p>
         <fieldset class="cs-buyer"><legend>Your details</legend>
-          <label for="cs-name">Your name</label><input id="cs-name" data-buyer="fullName" autocomplete="name" value="${esc(this.buyer.fullName)}">
-          <label for="cs-email">Email for your receipt</label><input id="cs-email" type="email" data-buyer="email" autocomplete="email" value="${esc(this.buyer.email)}">
-          <label for="cs-phone">Mobile (optional)</label><input id="cs-phone" type="tel" data-buyer="phone" autocomplete="tel" value="${esc(this.buyer.phone)}">
+          <label for="cs-name">Your name</label><input id="cs-name" data-buyer="fullName" autocomplete="name" maxlength="120" value="${esc(this.buyer.fullName)}">
+          <label for="cs-email">Email for your receipt</label><input id="cs-email" type="email" data-buyer="email" autocomplete="email" maxlength="254" value="${esc(this.buyer.email)}">
+          <label for="cs-phone">Mobile (optional)</label><input id="cs-phone" type="tel" data-buyer="phone" autocomplete="tel" maxlength="30" value="${esc(this.buyer.phone)}">
         </fieldset>
         <div class="cs-pay">
           <p class="cs-pay__label">Card payment: Stripe's secure card form goes here in the real shop</p>

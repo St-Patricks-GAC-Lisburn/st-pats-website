@@ -118,6 +118,8 @@ export class ShopAdminApp {
       }
       if (a === 'cancel-product') this.draft = null;
       if (a === 'new-product' || a === 'edit-product' || a === 'cancel-product') this.confirmDelete = false;
+      // An old 'Saved' message would be confusing on a form being edited.
+      if (a === 'new-product' || a === 'edit-product') this.say('');
       if (a === 'add-option') {
         this.readDraft();
         this.draft!.variants.push({ label: '', pricePence: null, stock: null, sort: this.draft!.variants.length });
@@ -231,11 +233,17 @@ export class ShopAdminApp {
         const d = this.draft!;
         const problem = !d.name
           ? 'Give the product a name.'
-          : d.pricePence <= 0
-            ? 'Enter a price above £0.'
-            : !d.variants.length || d.variants.some((v) => !v.label)
-              ? 'Give every option a name (e.g. Medium, Adult ticket).'
-              : '';
+          : !slugify(d.name)
+            ? 'Use some letters or numbers in the name (it makes the web address).'
+            : !(d.pricePence > 0)
+              ? 'Enter a price above £0.'
+              : !d.variants.length || d.variants.some((v) => !v.label)
+                ? 'Give every option a name (e.g. Medium, Adult ticket).'
+                : d.variants.some((v) => v.pricePence !== null && !(v.pricePence > 0))
+                  ? 'An option price must be above £0, or blank to use the main price.'
+                  : d.variants.some((v) => v.stock !== null && !Number.isFinite(v.stock))
+                    ? 'Places or stock must be a whole number, or blank for no limit.'
+                    : '';
         if (problem) {
           this.say('', problem);
           return this.render();

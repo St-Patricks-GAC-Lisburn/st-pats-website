@@ -26,6 +26,7 @@ const pence = (s: string) => (s.trim() ? Math.round(Number(s.replace(/[£,]/g, '
 
 /** A small CSV reader: quoted fields may hold commas and doubled quotes. */
 function parseCsv(text: string): string[][] {
+  text = text.replace(/^﻿/, ''); // the BOM Excel needs
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';

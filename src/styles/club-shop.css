@@ -100,3 +100,6 @@
 .sa-dialog tfoot th, .sa-dialog tfoot td { border-bottom: 0; }
 .sa-push { margin-left: auto; }
 .sa-confirm { margin-top: 1rem; padding: 0.8rem 1rem; border: 2px solid var(--loss); border-radius: var(--radius-s); }
+
+/* Long unbroken words (names, options) wrap instead of pushing the page sideways on phones. */
+.cs-card, .cs-product, .sa-table th, .sa-table td, .sa-dialog { overflow-wrap: anywhere; }

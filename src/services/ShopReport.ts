@@ -1,5 +1,12 @@
 import { orderNumber, type OrderStatus, type ShopOrder, type ShopOrderItem } from '../domain/shop/ClubShop';
 
+const UK_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/** The date in Lisburn (YYYY-MM-DD), as the Orders tab shows it: 00:30 BST on 1 July is 1 July, not 30 June. */
+export function ukDay(iso: string): string {
+  return UK_DAY.format(new Date(iso));
+}
+
 export interface ReportFilter {
   /** A product's id, or "name:<product name>" for one no longer in the shop (see productChoices). */
   productId?: string;
@@ -55,7 +62,7 @@ export class ShopReport {
   }
 
   private inRange(o: ShopOrder, f: ReportFilter): boolean {
-    const day = o.createdAt.slice(0, 10);
+    const day = ukDay(o.createdAt);
     return (!f.from || day >= f.from) && (!f.to || day <= f.to) && (f.includeRefunded !== false || o.status !== 'refunded');
   }
 
@@ -68,7 +75,7 @@ export class ShopReport {
           .filter((i) => ShopReport.matches(i, filter.productId))
           .map((i, n) => ({
             order: orderNumber(o.number),
-            date: o.createdAt.slice(0, 10),
+            date: ukDay(o.createdAt),
             status: o.status,
             kind: i.kind,
             buyer: o.fullName,
@@ -103,10 +110,10 @@ export class ShopReport {
     const byProduct = new Map<string, { quantity: number; salesPence: number }>();
     const byMonth = new Map<string, { orders: number; salesPence: number }>();
     for (const o of paid) {
-      const m = byMonth.get(o.createdAt.slice(0, 7)) ?? { orders: 0, salesPence: 0 };
+      const m = byMonth.get(ukDay(o.createdAt).slice(0, 7)) ?? { orders: 0, salesPence: 0 };
       m.orders++;
       m.salesPence += amount(o);
-      byMonth.set(o.createdAt.slice(0, 7), m);
+      byMonth.set(ukDay(o.createdAt).slice(0, 7), m);
       for (const i of o.items) {
         if (!ShopReport.matches(i, filter.productId)) continue;
         const p = byProduct.get(i.productName) ?? { quantity: 0, salesPence: 0 };
@@ -126,11 +133,18 @@ export class ShopReport {
 
   csv(rows: ReportRow[]): string {
     const money = (p: number | null) => (p === null ? '' : (p / 100).toFixed(2));
-    const esc = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+    const esc = (v: string | number) => {
+      let s = String(v);
+      // A cell starting with = + - or @ is a formula to Excel; buyers type these fields, so make them plain text.
+      // Plain numbers (amounts, +44 phone numbers) are safe and left alone.
+      if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s.]+$/.test(s)) s = `'${s}`;
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
     const head = ['Order', 'Date', 'Status', 'Buyer', 'Email', 'Mobile', 'Product', 'Option', 'Qty', 'Amount', 'Postage', 'Order total', 'Ticket name', 'Dietary', 'Child', 'Age group'];
     const body = rows.map((r) =>
       [r.order, r.date, r.status, r.buyer, r.email, r.phone, r.product, r.option, r.quantity, money(r.amountPence), money(r.postagePence), money(r.orderTotalPence), r.attendee, r.dietary, r.child, r.ageGroup].map(esc).join(','),
     );
-    return [head.join(','), ...body].join('\n') + '\n';
+    // The BOM tells Excel the file is UTF-8, so fadas show properly.
+    return '﻿' + [head.join(','), ...body].join('\n') + '\n';
   }
 }
