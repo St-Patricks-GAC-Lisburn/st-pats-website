@@ -18,6 +18,18 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 4. **Waiting on the club:** newer policy documents; crests for Black Mountain Gaels and Moneyglass Gaels' other clubs; a high-resolution Draynes Farm logo; a second admin on GitHub and Netlify.
 5. **Later, optional:** naomh-padraig.com to the new site, once the committee approves and the shop has its own address.
 
+## Session 6: 2026-12-11
+
+### Member login, first version (branch `member-login`, local only)
+
+- Johny chose Supabase (free plan) and created the project "St Patricks GAC website" under his own account for now (to move to the club's account later). Nothing is connected to it yet: everything was built and tested against a **local** Supabase in Docker.
+- Plan first: [docs/plans/member-login.md](plans/member-login.md). Then test-first at each level:
+  - Database (`supabase/migrations/20261211120000_member_login.sql`): `profiles` (made automatically for each login), `club_admins`, row-level security (own profile only; only name and 18+ can be changed; nobody can make themselves admin), `delete_my_account()`. 24 pgTAP tests.
+  - Code: `src/domain/Member.ts`, `src/providers/auth` (Supabase and fake), `src/services/AccountService.ts`. 8 unit tests.
+  - Page `/account/` (only built when `PUBLIC_SUPABASE_URL` is set, so not on the live site): sign in by email link, check your email, first-time name and 18+, my account (change name, sign out), delete my account. 8 browser tests (4 at phone and desktop size) that read the real sign-in emails from the local mail viewer.
+- Local Supabase runs on ports 56420–56429: Johny's other local Supabase projects use the default ports, and Windows reserves 54346–55475.
+- Found while testing: Supabase allows one sign-in email per person per second locally (about a minute live); the page shows "Too many sign-in emails just now. Wait a minute and try again."
+
 ## Session 5: 2026-12-09
 
 ### Plan: Last Man Standing (docs only)

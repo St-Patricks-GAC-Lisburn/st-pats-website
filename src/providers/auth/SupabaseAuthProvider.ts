@@ -1,0 +1,86 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { MemberProfile } from '../../domain/Member';
+import { AuthError, type AuthFailure, type AuthProvider } from './AuthProvider';
+
+interface ProfileRow {
+  id: string;
+  full_name: string | null;
+  adult_confirmed_at: string | null;
+}
+
+function failureFrom(error: { status?: number; code?: string; message?: string } | null | undefined): AuthFailure {
+  if (!error) return 'unknown';
+  if (error.status === 429 || /rate.?limit/i.test(error.code ?? error.message ?? '')) return 'rate-limited';
+  if (error.code === 'otp_expired' || /expired|invalid.*(token|link)/i.test(error.message ?? '')) return 'expired-link';
+  if (error.status === 0 || /fetch|network/i.test(error.message ?? '')) return 'unavailable';
+  return 'unknown';
+}
+
+/**
+ * Supabase logins in the browser. Uses only the public (anon) key: the database rules
+ * (supabase/migrations) decide what each member can see and change.
+ *
+ * Sign-in links use the implicit flow so a link requested on one device works on another
+ * (ask on a laptop, open the email on a phone).
+ */
+export class SupabaseAuthProvider implements AuthProvider {
+  private readonly client: SupabaseClient;
+
+  constructor(url: string, anonKey: string) {
+    this.client = createClient(url, anonKey, {
+      auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+    });
+  }
+
+  async sendSignInLink(email: string, redirectTo: string): Promise<void> {
+    const { error } = await this.client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo, shouldCreateUser: true } }).catch((e: Error) => ({ error: { status: 0, message: e.message } }));
+    if (error) throw new AuthError(failureFrom(error), error.message);
+  }
+
+  async currentProfile(): Promise<MemberProfile | null> {
+    this.throwIfLinkFailed();
+    const { data, error } = await this.client.auth.getSession();
+    if (error) throw new AuthError(failureFrom(error), error.message);
+    const user = data.session?.user;
+    if (!user) return null;
+    return this.profileFor(user.id, user.email ?? '');
+  }
+
+  async saveProfile(changes: { fullName?: string; adultConfirmed?: boolean }): Promise<MemberProfile> {
+    const { data } = await this.client.auth.getSession();
+    const user = data.session?.user;
+    if (!user) throw new AuthError('expired-link', 'Signed out');
+    const update: Partial<ProfileRow> = {};
+    if (changes.fullName !== undefined) update.full_name = changes.fullName;
+    if (changes.adultConfirmed) update.adult_confirmed_at = new Date().toISOString();
+    const { error } = await this.client.from('profiles').update(update).eq('id', user.id);
+    if (error) throw new AuthError(failureFrom(error), error.message);
+    return this.profileFor(user.id, user.email ?? '');
+  }
+
+  async signOut(): Promise<void> {
+    await this.client.auth.signOut({ scope: 'local' });
+  }
+
+  async deleteAccount(): Promise<void> {
+    const { error } = await this.client.rpc('delete_my_account');
+    if (error) throw new AuthError(failureFrom(error), error.message);
+    await this.client.auth.signOut({ scope: 'local' });
+  }
+
+  private async profileFor(id: string, email: string): Promise<MemberProfile> {
+    const { data, error } = await this.client.from('profiles').select('id, full_name, adult_confirmed_at').eq('id', id).maybeSingle<ProfileRow>();
+    if (error) throw new AuthError(failureFrom(error), error.message);
+    return { id, email, fullName: data?.full_name ?? null, adultConfirmedAt: data?.adult_confirmed_at ?? null };
+  }
+
+  /** A link that failed (expired or already used) comes back with the reason in the address. */
+  private throwIfLinkFailed(): void {
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const query = new URLSearchParams(window.location.search);
+    const code = hash.get('error_code') ?? query.get('error_code');
+    if (!code && !hash.get('error') && !query.get('error')) return;
+    history.replaceState(null, '', window.location.pathname);
+    throw new AuthError(code === 'otp_expired' || hash.get('error') === 'access_denied' ? 'expired-link' : 'unknown', code ?? 'link error');
+  }
+}

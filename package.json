@@ -30,11 +30,15 @@
     "graphics": "tsx scripts/graphics.ts",
     "test:graphics": "vitest run graphics",
     "crests": "tsx scripts/crests.ts",
-    "test:wellbeing": "vitest run wellbeing"
+    "test:wellbeing": "vitest run wellbeing",
+    "test:e2e:auth": "playwright test --config playwright.auth.config.ts",
+    "test:db": "supabase test db",
+    "supabase:env": "node scripts/supabase-local-env.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.0",
     "astro": "^7.4.13"
   },
   "devDependencies": {
@@ -45,6 +49,7 @@
     "@types/node": "^26.6.6",
     "node-html-parser": "^9.0.7",
     "satori": "^0.64.3",
+    "supabase": "^3.6.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1"

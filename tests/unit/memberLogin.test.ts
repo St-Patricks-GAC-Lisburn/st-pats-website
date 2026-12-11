@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { emailProblem, nameProblem, needsDetails, normaliseEmail } from '../../src/domain/Member';
+import { AccountService } from '../../src/services/AccountService';
+import { FakeAuthProvider } from '../../src/providers/auth/FakeAuthProvider';
+
+const redirect = 'http://localhost:4322/account/';
+
+describe('member checks', () => {
+  it('tidies and checks email addresses', () => {
+    expect(normaliseEmail('  Member.One@Example.COM ')).toBe('member.one@example.com');
+    expect(emailProblem('')).toBe('Enter your email address.');
+    expect(emailProblem('member.one')).toBe('Enter a valid email address, like name@example.com.');
+    expect(emailProblem('member.one@example')).toBe('Enter a valid email address, like name@example.com.');
+    expect(emailProblem('member.one@example.com')).toBeNull();
+  });
+
+  it('checks names', () => {
+    expect(nameProblem('   ')).toBe('Enter your name.');
+    expect(nameProblem('x'.repeat(81))).toBe('Keep your name to 80 characters or fewer.');
+    expect(nameProblem('Seán Ó Néill')).toBeNull();
+  });
+
+  it('a new member must give a name and confirm they are 18 or over', () => {
+    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: null, adultConfirmedAt: null })).toBe(true);
+    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: 'A', adultConfirmedAt: null })).toBe(true);
+    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: 'A', adultConfirmedAt: '2026-12-11T10:00:00Z' })).toBe(false);
+  });
+});
+
+describe('the account flow', () => {
+  it('signed out → link sent (to the tidied address, back to /account/)', async () => {
+    const auth = new FakeAuthProvider();
+    const account = new AccountService(auth, redirect);
+    expect(await account.start()).toEqual({ step: 'signed-out' });
+    expect(await account.requestLink(' Member.One@Example.com ')).toEqual({ step: 'link-sent', email: 'member.one@example.com' });
+    expect(auth.linksSent).toEqual([{ email: 'member.one@example.com', redirectTo: redirect }]);
+  });
+
+  it('a bad email address sends nothing and says why', async () => {
+    const auth = new FakeAuthProvider();
+    const account = new AccountService(auth, redirect);
+    expect(await account.requestLink('nope')).toEqual({ step: 'signed-out', problem: 'Enter a valid email address, like name@example.com.' });
+    expect(auth.linksSent).toEqual([]);
+  });
+
+  it('first sign-in asks for details; then the account shows', async () => {
+    const auth = new FakeAuthProvider();
+    auth.signIn('member.one@example.com');
+    const account = new AccountService(auth, redirect);
+    expect(await account.start()).toMatchObject({ step: 'needs-details', profile: { email: 'member.one@example.com', fullName: null } });
+    expect(await account.saveDetails('  Member One ', false)).toMatchObject({ step: 'needs-details', problem: "Tick to confirm you're 18 or over." });
+    expect(await account.saveDetails('', true)).toMatchObject({ step: 'needs-details', problem: 'Enter your name.' });
+    const done = await account.saveDetails('  Member One ', true);
+    expect(done).toMatchObject({ step: 'signed-in', profile: { fullName: 'Member One' } });
+    expect(done.step === 'signed-in' && done.profile.adultConfirmedAt).toBeTruthy();
+    // Next visit goes straight to the account.
+    expect(await new AccountService(auth, redirect).start()).toMatchObject({ step: 'signed-in' });
+  });
+
+  it('changes the name, signs out, and deletes the account', async () => {
+    const auth = new FakeAuthProvider();
+    auth.signIn('member.two@example.com', { fullName: 'Member Two', adultConfirmedAt: '2026-12-11T10:00:00Z' });
+    const account = new AccountService(auth, redirect);
+    await account.start();
+    expect(await account.changeName('Member 2')).toMatchObject({ step: 'signed-in', profile: { fullName: 'Member 2' }, notice: 'Name saved.' });
+    expect(await account.changeName(' ')).toMatchObject({ step: 'signed-in', problem: 'Enter your name.', profile: { fullName: 'Member 2' } });
+    expect(await account.signOut()).toEqual({ step: 'signed-out', notice: "You're signed out." });
+    auth.signIn('member.two@example.com');
+    await account.start();
+    expect(await account.deleteAccount()).toEqual({ step: 'deleted' });
+    expect(auth.accounts.has('member.two@example.com')).toBe(false);
+  });
+
+  it('turns login service errors into plain words', async () => {
+    const auth = new FakeAuthProvider();
+    auth.failNextWith('rate-limited');
+    const account = new AccountService(auth, redirect);
+    expect(await account.requestLink('member.one@example.com')).toEqual({
+      step: 'signed-out',
+      problem: 'Too many sign-in emails just now. Wait a minute and try again.',
+    });
+    auth.failNextWith('unavailable');
+    expect(await account.requestLink('member.one@example.com')).toEqual({
+      step: 'signed-out',
+      problem: "We couldn't reach the sign-in service. Check your connection and try again.",
+    });
+    auth.failNextWith('expired-link');
+    expect(await account.start()).toEqual({ step: 'signed-out', problem: 'That sign-in link has expired or was already used. Ask for a new one.' });
+  });
+});

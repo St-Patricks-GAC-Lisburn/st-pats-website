@@ -109,6 +109,18 @@ Specs in `tests/e2e/specs/`:
 
 **Updating the test data:** copy a newer `src/data/fixtures.json` or season file into `tests/e2e/data/`, run `npm run test:e2e`, and fix the expectations that changed on purpose. Keep the shop fixture covering every rule (site category, GoDaddy-only category, keyword match, "other", photo approved and not).
 
+## Member login tests (local Supabase)
+
+Member login (docs/plans/member-login.md) needs a real login service, so it has its own tests that run against a local Supabase in Docker. The normal `npm run test:e2e` doesn't need Docker and skips them.
+
+| Command | What |
+| --- | --- |
+| `npx supabase start` | Start the local Supabase first (Docker Desktop must be running) |
+| `npm run test:db` | Database rules (pgTAP, `supabase/tests/database`): own profile only, can't become admin, delete removes only your own login |
+| `npm run test:e2e:auth` | Browser tests (`tests/e2e/auth`, config `playwright.auth.config.ts`): ask for a link, read it from the local mail viewer (`tests/e2e/api/Mailbox.ts`), sign in, details, change name, sign out, delete, a used link, accessibility, phone width |
+
+Test addresses are `@example.com` with a unique `+tag` per test, so runs never clash and nothing is delivered. The unit tests (`tests/unit/memberLogin.test.ts`) use `FakeAuthProvider` and need nothing running.
+
 ## Lighthouse
 `lighthouserc.json`: Home, Fixtures and the senior men's page, on mobile settings, built with the test data. Results (2026-12-05, after crest resizing, sponsor logo sizes and font preloading): performance, accessibility and best practices 100 on all three pages; layout shift 0. SEO shows 66 only because the test site is deliberately `noindex`.
 

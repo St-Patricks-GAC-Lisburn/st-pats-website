@@ -8,6 +8,8 @@ const PORT = 4400;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Member login needs a local Supabase: playwright.auth.config.ts (npm run test:e2e:auth).
+  testIgnore: ['**/auth/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

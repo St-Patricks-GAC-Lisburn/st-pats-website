@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 .env
+.env.local
 .DS_Store
 fixture-changes.txt
 .netlify/
