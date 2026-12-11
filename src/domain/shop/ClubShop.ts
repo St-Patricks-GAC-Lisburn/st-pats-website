@@ -77,6 +77,8 @@ export interface ShopOrderItem {
 
 export interface ShopOrder {
   id: string;
+  /** The buyer's account, if they were signed in. */
+  userId?: string | null;
   number: number;
   email: string;
   fullName: string;

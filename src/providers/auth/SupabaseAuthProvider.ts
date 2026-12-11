@@ -27,7 +27,8 @@ function failureFrom(error: { status?: number; code?: string; message?: string }
  * (ask on a laptop, open the email on a phone).
  */
 export class SupabaseAuthProvider implements AuthProvider {
-  private readonly client: SupabaseClient;
+  /** The Supabase client, shared with the shop on the same page (one sign-in session). */
+  readonly client: SupabaseClient;
 
   constructor(url: string, anonKey: string) {
     this.client = createClient(url, anonKey, {

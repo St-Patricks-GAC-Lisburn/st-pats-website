@@ -1,0 +1,85 @@
+/* The club's own shop and its admin screens (docs/plans/club-shop.md). */
+.cs, .sa { padding-block: 1.5rem 3.5rem; display: grid; gap: 1.25rem; }
+.cs > *, .sa > *, .sa-panel > * { min-width: 0; }
+.cs ul, .sa ul { list-style: none; padding: 0; margin: 0; }
+.cs h2, .sa h2 { font-size: var(--step-2); margin: 0 0 0.5rem; }
+.cs h3, .sa h3 { font-size: var(--step-1); margin: 0.25rem 0; }
+.cs h2:focus, .cs [tabindex='-1']:focus { outline: none; }
+
+#club-shop { scroll-margin-top: 96px; }
+.cs-bar { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-weight: 600; }
+.cs-basket-link { white-space: nowrap; }
+.cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; margin-top: 0.5rem !important; }
+.cs-card { display: grid; gap: 0.4rem; align-content: start; padding: 0.9rem; border: 1.5px solid var(--line); border-radius: var(--radius-m); background: var(--white); }
+.cs-card p { margin: 0; }
+.cs-card .btn { justify-self: start; }
+.cs-card__img, .cs-product__img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-s); background: var(--mist); }
+.cs-noimage { display: grid; place-items: center; background: var(--navy); color: var(--yellow); font: 600 var(--step--1) / 1 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; }
+.cs-price { font-weight: 700; color: var(--navy); }
+.cs-flag { display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: var(--step--1); }
+.cs-flag--out, .cs-flag--closed { background: #fbe4e1; color: var(--loss); }
+.cs-left { font-weight: 700; color: var(--loss); margin: 0; }
+
+.cs-product { display: grid; gap: 1.25rem; }
+@media (min-width: 820px) { .cs-product { grid-template-columns: 1fr 1fr; align-items: start; } }
+.cs-product__text { display: grid; gap: 0.6rem; }
+.cs-product__text p { margin: 0; }
+.cs-add, .cs-checkout, .cs-buyer, .sa-form { display: grid; gap: 0.45rem; }
+.cs-add label, .cs-checkout label, .sa-form label { font-weight: 600; }
+.cs-add input[type='number'] { max-width: 7rem; }
+.cs-add .btn, .cs-checkout > .btn { justify-self: start; }
+
+.cs-problem, .sa-problem { padding: 0.6rem 0.8rem; border-left: 4px solid var(--loss); background: #fbe4e1; border-radius: 0 var(--radius-s) var(--radius-s) 0; font-weight: 600; margin: 0; }
+.cs-problem p { margin: 0; }
+.cs-notice, .sa-notice { padding: 0.6rem 0.8rem; border-left: 4px solid var(--win); background: #e3f3ea; border-radius: 0 var(--radius-s) var(--radius-s) 0; font-weight: 600; margin: 0; }
+
+.cs-lines { display: grid; gap: 0.75rem; }
+.cs-line { padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); display: grid; gap: 0.5rem; }
+.cs-line__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+.cs-ticket, .cs-delivery, .cs-buyer, .sa-group, .sa-option { margin: 0; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-s); display: grid; gap: 0.35rem; }
+.cs-ticket legend, .cs-delivery legend, .cs-buyer legend, .sa-group legend, .sa-option legend { font-weight: 700; padding: 0 0.3rem; }
+.cs-delivery label, .sa-check { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 400 !important; }
+.cs-delivery input, .sa-check input { width: auto; min-height: 0; }
+.cs-total { font-size: var(--step-1); margin: 0.25rem 0; }
+.cs-pay { display: grid; gap: 0.35rem; padding: 0.9rem; border: 2px dashed #635bff; border-radius: var(--radius-s); }
+.cs-pay p { margin: 0; }
+.cs-pay__label { font-weight: 700; color: #4a3fd6; }
+.cs-link { border: 0; background: none; color: var(--navy); text-decoration: underline; cursor: pointer; font: inherit; min-height: 44px; padding: 0; justify-self: start; }
+.cs-done { padding: 1rem; background: #e3f3ea; border-radius: var(--radius-m); }
+
+.sa-card { padding: 1.25rem; border: 1.5px solid var(--line); border-radius: var(--radius-m); }
+.sa-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 2px solid var(--line); }
+.sa-tabs button { min-height: 48px; padding: 0.5rem 1rem; border: 0; border-bottom: 4px solid transparent; margin-bottom: -2px; background: transparent; color: var(--ink-soft); font: 700 1.15rem/1 var(--font-display); cursor: pointer; }
+.sa-tabs button[aria-selected='true'] { color: var(--navy); border-bottom-color: var(--yellow-deep); }
+.sa-panel { display: grid; gap: 1rem; }
+.sa-table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-s); }
+.sa-table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+.sa-table th, .sa-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.sa-table thead th { background: var(--mist); white-space: nowrap; }
+.sa-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sa-table tr[data-status='paid'] th { box-shadow: inset 4px 0 0 var(--yellow-deep); }
+.sa-table tr[data-status='refunded'] { color: var(--ink-soft); }
+.sa-actions { white-space: nowrap; }
+.btn.sa-small { min-height: 40px; padding: 0.3rem 0.8rem; font-size: 1rem; }
+.sa-thumb { width: 44px; height: 30px; object-fit: cover; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 0.4rem; }
+.sa-form { max-width: 40rem; }
+.sa-form textarea { min-height: 90px; }
+.sa-preview { display: flex; align-items: center; gap: 1rem; }
+.sa-preview img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-s); }
+.sa-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sa-filters { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 0.75rem; align-items: center; max-width: 36rem; }
+.sa-filters label { font-weight: 600; }
+.sa-filters .sa-check { grid-column: 1 / -1; }
+.sa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin: 0; }
+.sa-tile { padding: 0.75rem 0.9rem; background: var(--mist); border-radius: var(--radius-s); }
+.sa-tile dt { font-size: var(--step--1); color: var(--ink-soft); font-weight: 600; }
+.sa-tile dd { margin: 0; font: 700 var(--step-2) / 1.1 var(--font-display); color: var(--navy); }
+.sa-bars { display: grid; gap: 0.4rem; }
+.sa-bars li { display: grid; grid-template-columns: 9rem 1fr auto; align-items: center; gap: 0.6rem; font-size: var(--step--1); }
+.sa-bar { display: block; height: 12px; border-radius: 999px; background: var(--mist); overflow: hidden; }
+.sa-bar span { display: block; height: 100%; background: var(--navy); }
+.sa-admins { display: grid; gap: 0.5rem; }
+.sa-admins li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-s); overflow-wrap: anywhere; }
+.btn--ghost-dark { border-color: var(--navy); color: var(--navy); background: transparent; }
+.btn--danger { background: var(--loss); color: var(--white); }
+.cs a:hover, .sa a:hover { color: var(--sky-text); }

@@ -151,6 +151,10 @@ describe('reports', () => {
     });
   });
 
+  it('filtered by a product, counts only that product', () => {
+    expect(report.totals({ productId: 'p-camp' })).toMatchObject({ orders: 1, salesPence: 2500, refundedPence: 0 });
+  });
+
   it('downloads as CSV for the treasurer', () => {
     const csv = report.csv(report.rows({ productId: 'p-gala' })).trim().split('\n');
     expect(csv[0]).toBe('Order,Date,Status,Buyer,Email,Mobile,Product,Option,Qty,Amount,Ticket name,Dietary,Child,Age group');

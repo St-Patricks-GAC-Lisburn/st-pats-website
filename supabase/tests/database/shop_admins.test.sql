@@ -7,6 +7,8 @@ insert into auth.users (id, email, aud, role, raw_user_meta_data, email_confirme
   ('e4444444-4444-4444-4444-444444444444', 'pgtap.first.admin@example.invalid', 'authenticated', 'authenticated', '{}', now()),
   ('e1111111-1111-1111-1111-111111111111', 'pgtap.helper@example.invalid', 'authenticated', 'authenticated', '{}', now()),
   ('e3333333-3333-3333-3333-333333333333', 'pgtap.guest.copy@example.invalid', 'authenticated', 'authenticated', '{}', null);
+-- Only this test's admins (other local admins are removed for the test and come back at rollback).
+delete from public.club_admins;
 insert into public.club_admins (user_id) values ('e4444444-4444-4444-4444-444444444444');
 update public.profiles set full_name = 'Helper Member' where id = 'e1111111-1111-1111-1111-111111111111';
 

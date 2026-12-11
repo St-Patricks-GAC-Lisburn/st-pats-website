@@ -1,0 +1,201 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { BasketLine, Buyer, Delivery, OrderStatus, ShopCategory, ShopOrder, ShopProduct, ShopVariant } from '../../domain/shop/ClubShop';
+
+export class ShopError extends Error {}
+
+interface ProductRow {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  category: ShopCategory;
+  kind: 'item' | 'ticket';
+  price_pence: number;
+  active: boolean;
+  image_url: string | null;
+  event_starts_at: string | null;
+  venue: string | null;
+  sales_close_at: string | null;
+  asks_attendee_name: boolean;
+  asks_dietary: boolean;
+  asks_child: boolean;
+  shop_variants: { id: string; label: string; price_pence: number | null; stock: number | null; sort: number }[];
+}
+
+/** A product as the admin form edits it (new products have no id yet). */
+export type ProductDraft = Omit<ShopProduct, 'id' | 'variants'> & { id?: string; variants: (Omit<ShopVariant, 'id'> & { id?: string })[] };
+
+export interface AdminEntry {
+  userId: string;
+  email: string;
+  fullName: string | null;
+}
+
+function toProduct(r: ProductRow): ShopProduct {
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    description: r.description,
+    category: r.category,
+    kind: r.kind,
+    pricePence: r.price_pence,
+    active: r.active,
+    imageUrl: r.image_url,
+    eventStartsAt: r.event_starts_at,
+    venue: r.venue,
+    salesCloseAt: r.sales_close_at,
+    asksAttendeeName: r.asks_attendee_name,
+    asksDietary: r.asks_dietary,
+    asksChild: r.asks_child,
+    variants: [...(r.shop_variants ?? [])]
+      .sort((a, b) => a.sort - b.sort)
+      .map((v) => ({ id: v.id, label: v.label, pricePence: v.price_pence, stock: v.stock, sort: v.sort })),
+  };
+}
+
+function fail(error: { message?: string } | null): never {
+  throw new ShopError(error?.message || 'Something went wrong. Try again, or contact the club.');
+}
+
+/** The club shop's data in Supabase. The database rules decide who may do what. */
+export class SupabaseShopProvider {
+  constructor(private readonly db: SupabaseClient) {}
+
+  /** Products on sale (everyone), or all products (admins). */
+  async products(): Promise<ShopProduct[]> {
+    const { data, error } = await this.db.from('shop_products').select('*, shop_variants(*)').order('name');
+    if (error) fail(error);
+    return (data as ProductRow[]).map(toProduct);
+  }
+
+  async postage(): Promise<number> {
+    const { data } = await this.db.from('shop_settings').select('postage_pence').maybeSingle<{ postage_pence: number }>();
+    return data?.postage_pence ?? 350;
+  }
+
+  async placeOrder(lines: BasketLine[], buyer: Buyer, delivery: Delivery, card: string): Promise<{ number: number; totalPence: number }> {
+    const { data, error } = await this.db.rpc('place_order', {
+      items: lines.map((l) => ({
+        variant_id: l.variantId,
+        quantity: l.quantity,
+        tickets: l.tickets.map((t) => ({ attendee_name: t.attendeeName, dietary: t.dietary, child_name: t.childName, child_age_group: t.childAgeGroup })),
+      })),
+      buyer: { full_name: buyer.fullName, email: buyer.email, phone: buyer.phone },
+      delivery,
+      card,
+    });
+    if (error) fail(error);
+    const result = data as { number: number; total_pence: number };
+    return { number: result.number, totalPence: result.total_pence };
+  }
+
+  /** Orders the signed-in person may see: their own (members) or all (admins). */
+  async orders(): Promise<ShopOrder[]> {
+    const { data, error } = await this.db.from('shop_orders').select('*, shop_order_items(*)').order('created_at', { ascending: false });
+    if (error) fail(error);
+    return (data as Record<string, unknown>[]).map((o) => ({
+      id: o.id as string,
+      userId: (o.user_id as string | null) ?? null,
+      number: o.number as number,
+      email: o.email as string,
+      fullName: o.full_name as string,
+      phone: (o.phone as string | null) ?? null,
+      delivery: o.delivery as Delivery,
+      postagePence: o.postage_pence as number,
+      totalPence: o.total_pence as number,
+      status: o.status as OrderStatus,
+      createdAt: o.created_at as string,
+      items: ((o.shop_order_items as Record<string, unknown>[]) ?? []).map((i) => ({
+        productId: (i.product_id as string | null) ?? null,
+        productName: i.product_name as string,
+        variantLabel: i.variant_label as string,
+        kind: i.kind as 'item' | 'ticket',
+        unitPence: i.unit_pence as number,
+        quantity: i.quantity as number,
+        attendeeName: (i.attendee_name as string | null) ?? null,
+        dietary: (i.dietary as string | null) ?? null,
+        childName: (i.child_name as string | null) ?? null,
+        childAgeGroup: (i.child_age_group as string | null) ?? null,
+      })),
+    }));
+  }
+
+  // Admin ------------------------------------------------------------------------------------------
+
+  async isAdmin(): Promise<boolean> {
+    const { data } = await this.db.rpc('is_club_admin');
+    return data === true;
+  }
+
+  async saveProduct(draft: ProductDraft): Promise<string> {
+    const row = {
+      slug: draft.slug,
+      name: draft.name,
+      description: draft.description,
+      category: draft.category,
+      kind: draft.kind,
+      price_pence: draft.pricePence,
+      active: draft.active,
+      image_url: draft.imageUrl,
+      event_starts_at: draft.eventStartsAt,
+      venue: draft.venue,
+      sales_close_at: draft.salesCloseAt,
+      asks_attendee_name: draft.asksAttendeeName,
+      asks_dietary: draft.asksDietary,
+      asks_child: draft.asksChild,
+    };
+    const saved = draft.id
+      ? await this.db.from('shop_products').update(row).eq('id', draft.id).select('id').single<{ id: string }>()
+      : await this.db.from('shop_products').insert(row).select('id').single<{ id: string }>();
+    if (saved.error) fail(saved.error.code === '23505' ? { message: 'Another product already uses that web address. Change the name slightly.' } : saved.error);
+    const productId = saved.data!.id;
+
+    // Options: remove the ones taken out, then save the rest.
+    const keep = draft.variants.filter((v) => v.id).map((v) => v.id!);
+    let del = this.db.from('shop_variants').delete().eq('product_id', productId);
+    if (keep.length) del = del.not('id', 'in', `(${keep.join(',')})`);
+    const removed = await del;
+    if (removed.error) fail(removed.error);
+    for (const [i, v] of draft.variants.entries()) {
+      const vrow = { product_id: productId, label: v.label, price_pence: v.pricePence, stock: v.stock, sort: i };
+      const res = v.id ? await this.db.from('shop_variants').update(vrow).eq('id', v.id) : await this.db.from('shop_variants').insert(vrow);
+      if (res.error) fail(res.error);
+    }
+    return productId;
+  }
+
+  /** Uploads a product picture; returns its public address. */
+  async uploadImage(file: File): Promise<string> {
+    const name = `products/${Date.now()}-${file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')}`;
+    const { error } = await this.db.storage.from('shop-images').upload(name, file, { contentType: file.type, upsert: false });
+    if (error) fail(error);
+    return this.db.storage.from('shop-images').getPublicUrl(name).data.publicUrl;
+  }
+
+  async setStatus(orderId: string, status: Exclude<OrderStatus, 'refunded'>): Promise<void> {
+    const { error } = await this.db.rpc('admin_set_order_status', { order_id: orderId, new_status: status });
+    if (error) fail(error);
+  }
+
+  async refund(orderId: string): Promise<void> {
+    const { error } = await this.db.rpc('admin_refund_order', { order_id: orderId });
+    if (error) fail(error);
+  }
+
+  async admins(): Promise<AdminEntry[]> {
+    const { data, error } = await this.db.rpc('admin_list_admins');
+    if (error) fail(error);
+    return (data as { user_id: string; email: string; full_name: string | null }[]).map((a) => ({ userId: a.user_id, email: a.email, fullName: a.full_name }));
+  }
+
+  async addAdmin(email: string): Promise<void> {
+    const { error } = await this.db.rpc('admin_add_admin', { email });
+    if (error) fail(error);
+  }
+
+  async removeAdmin(userId: string): Promise<void> {
+    const { error } = await this.db.rpc('admin_remove_admin', { user_id: userId });
+    if (error) fail(error);
+  }
+}

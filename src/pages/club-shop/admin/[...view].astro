@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import '../../../styles/club-shop.css';
+
+/** Shop admin (docs/plans/club-shop.md): club admins only; the database rules enforce it too. */
+export function getStaticPaths() {
+  return import.meta.env.PUBLIC_SUPABASE_URL ? [{ params: { view: undefined } }] : [];
+}
+---
+<BaseLayout title="Shop admin" description="Club shop admin: products, orders, reports." showSponsors={false}>
+  <PageHead title="Shop admin" intro="Products and events, orders, reports and admins." />
+  <div class="wrap sa">
+    <div id="shop-admin"><p>Loading…</p></div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { ShopAdminApp } from '../../../lib/shop/ShopAdminApp';
+
+  void new ShopAdminApp(document.getElementById('shop-admin')!).start();
+</script>

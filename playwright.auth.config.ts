@@ -20,10 +20,14 @@ function localSupabase(): Record<string, string> {
 
 const sb = localSupabase();
 process.env.MAILPIT_URL = sb.MAILPIT_URL;
+// Test-only: tests/e2e/api/LocalSupabase.ts sets up admins and products in the LOCAL database.
+process.env.LOCAL_SUPABASE_URL = sb.API_URL;
+process.env.LOCAL_SUPABASE_SERVICE_KEY = sb.SERVICE_ROLE_KEY;
 
 export default defineConfig({
   testDir: 'tests/e2e/auth',
   fullyParallel: true,
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],

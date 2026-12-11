@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import '../../styles/club-shop.css';
+
+/**
+ * The club's own shop (docs/plans/club-shop.md), while it's being built. Only built when
+ * PUBLIC_SUPABASE_URL is set, so it isn't on the live site.
+ */
+export function getStaticPaths() {
+  return import.meta.env.PUBLIC_SUPABASE_URL ? [{ params: { view: undefined } }] : [];
+}
+---
+<BaseLayout title="Club shop" description="Kit, event tickets, camps and fundraisers from St Pats Lisburn GAC." showSponsors={false}>
+  <PageHead title="Club shop" intro="Kit, event tickets, camps and fundraisers. Being built: payments use test cards only." />
+  <div class="wrap cs">
+    <div id="club-shop"><p>Loading the shop…</p></div>
+    <p class="muted">How we use your details: <a href="/privacy/">Privacy</a>.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { ClubShopApp } from '../../lib/shop/ClubShopApp';
+
+  void new ClubShopApp(document.getElementById('club-shop')!).start();
+</script>

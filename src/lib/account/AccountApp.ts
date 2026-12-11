@@ -1,6 +1,8 @@
 import type { AccountState } from '../../services/AccountService';
 import { AccountService } from '../../services/AccountService';
 import { announceMember, memberProvider, onMemberChange } from './memberSession';
+import { SupabaseShopProvider } from '../../providers/shop/SupabaseShopProvider';
+import { gbp, orderNumber, STATUS_LABEL, type ShopOrder } from '../../domain/shop/ClubShop';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -12,6 +14,8 @@ export class AccountApp {
   private saving = false;
   /** The password boxes show only after "Change password". */
   private passwordOpen = false;
+  /** The member's shop orders (their own and earlier guest orders with their email); loaded once. */
+  private orders: ShopOrder[] | null = null;
 
   constructor(private readonly root: HTMLElement) {
     this.account = new AccountService(memberProvider()!, `${window.location.origin}/account/`);
@@ -116,9 +120,38 @@ export class AccountApp {
       // Same step: bring the message into view (it may be above the form that was used).
       this.root.querySelector<HTMLElement>('[role="alert"], [role="status"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
+    if (state.step === 'signed-in' && this.orders === null) void this.loadOrders(state.profile.id, state.profile.email);
+    if (state.step !== 'signed-in') this.orders = null;
     if (!announce) return;
     if (state.step === 'signed-in' || state.step === 'needs-details') announceMember(state.profile);
     if (state.step === 'signed-out' || state.step === 'deleted') announceMember(null);
+  }
+
+  private async loadOrders(userId: string, email: string): Promise<void> {
+    try {
+      const all = await new SupabaseShopProvider(memberProvider()!.client).orders();
+      // Admins can see every order; My account shows only this member's.
+      this.orders = all.filter((o) => o.email === email.toLowerCase() || o.userId === userId);
+    } catch {
+      this.orders = [];
+    }
+    const box = this.root.querySelector('.account-orders');
+    if (box) box.outerHTML = this.ordersHtml();
+  }
+
+  private ordersHtml(): string {
+    const list =
+      this.orders === null
+        ? '<p class="muted">Loading your orders…</p>'
+        : !this.orders.length
+          ? '<p class="muted">No orders yet. Anything you buy in the club shop with this email shows here, including tickets.</p>'
+          : `<ul class="account-order-list">${this.orders
+              .map(
+                (o) => `<li><strong>${orderNumber(o.number)}</strong> · ${new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · ${gbp(o.totalPence)} · ${STATUS_LABEL[o.status]}
+                  <ul>${o.items.map((i) => `<li>${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}` : ''}</li>`).join('')}</ul></li>`,
+              )
+              .join('')}</ul>`;
+    return `<section class="account-orders" aria-labelledby="account-orders-title"><h3 id="account-orders-title">My orders and tickets</h3>${list}</section>`;
   }
 
   private messages(): string {
@@ -205,7 +238,7 @@ export class AccountApp {
             <p><strong>Password</strong><br><span class="muted">Sign in with your email and password, or a link or code.</span></p>
             <button class="btn btn--ghost-dark" type="button" data-action="change-password" aria-expanded="false" aria-controls="account-password-form">Change password</button>
           </div>`}
-          <p class="muted">Coming soon: your fundraiser entries (such as Last Man Standing) and your shop orders.</p>
+          ${this.ordersHtml()}
           <p><button class="btn btn--ghost-dark" type="button" data-action="sign-out">Sign out</button></p>
           <details class="account-delete">
             <summary>Delete my account</summary>

@@ -20,6 +20,8 @@ const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
       </button>
       <ul id="member-menu" class="member-nav__menu" hidden>
         <li><a href="/account/">My account</a></li>
+        <li><a href="/club-shop/">Club shop</a></li>
+        <li data-admin-only hidden><a href="/club-shop/admin/">Shop admin</a></li>
         <li><button type="button" data-member-signout>Sign out</button></li>
       </ul>
     </div>
@@ -56,6 +58,9 @@ const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
       const full = (profile.fullName ?? '').trim();
       root.querySelector('.member-nav__rest')!.textContent = full.startsWith(firstName) ? full.slice(firstName.length) : '';
       root.querySelector('.member-nav__initials')!.textContent = initials || '•';
+      void memberProvider()!.client.rpc('is_club_admin').then(({ data }) => {
+        root.querySelector<HTMLElement>('[data-admin-only]')!.hidden = data !== true;
+      });
     };
 
     button.addEventListener('click', () => setOpen(Boolean(menu.hidden)));

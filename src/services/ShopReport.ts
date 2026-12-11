@@ -68,14 +68,17 @@ export class ShopReport {
     byProduct: { product: string; quantity: number; salesPence: number }[];
     byMonth: { month: string; orders: number; salesPence: number }[];
   } {
-    const all = this.orders.filter((o) => this.inRange(o, { ...filter, includeRefunded: true }));
+    // With a product chosen, an order counts by that product's lines only.
+    const amount = (o: ShopOrder) =>
+      filter.productId ? o.items.filter((i) => i.productId === filter.productId).reduce((n, i) => n + i.unitPence * i.quantity, 0) : o.totalPence;
+    const all = this.orders.filter((o) => this.inRange(o, { ...filter, includeRefunded: true }) && (!filter.productId || o.items.some((i) => i.productId === filter.productId)));
     const paid = all.filter((o) => o.status !== 'refunded');
     const byProduct = new Map<string, { quantity: number; salesPence: number }>();
     const byMonth = new Map<string, { orders: number; salesPence: number }>();
     for (const o of paid) {
       const m = byMonth.get(o.createdAt.slice(0, 7)) ?? { orders: 0, salesPence: 0 };
       m.orders++;
-      m.salesPence += o.totalPence;
+      m.salesPence += amount(o);
       byMonth.set(o.createdAt.slice(0, 7), m);
       for (const i of o.items) {
         if (filter.productId && i.productId !== filter.productId) continue;
@@ -87,8 +90,8 @@ export class ShopReport {
     }
     return {
       orders: paid.length,
-      salesPence: paid.reduce((n, o) => n + o.totalPence, 0),
-      refundedPence: all.filter((o) => o.status === 'refunded').reduce((n, o) => n + o.totalPence, 0),
+      salesPence: paid.reduce((n, o) => n + amount(o), 0),
+      refundedPence: all.filter((o) => o.status === 'refunded').reduce((n, o) => n + amount(o), 0),
       byProduct: [...byProduct.entries()].map(([product, v]) => ({ product, ...v })).sort((a, b) => b.salesPence - a.salesPence),
       byMonth: [...byMonth.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, v]) => ({ month, ...v })),
     };
