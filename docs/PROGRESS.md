@@ -20,7 +20,7 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 6: 2026-12-11
 
-### The club's own shop (branch `club-shop`, local only, not pushed)
+### The club's own shop (branch `club-shop`, pushed to GitHub 11 Dec 2026, no pull request yet)
 
 - **Shop audit (Johny asked for agents to test every scenario before pushing).** Four auditors ran in parallel against the local shop: products and admin screens and permissions; checkout, basket, stock and money (including tampering with `place_order` directly); emails and account linking; reports, figures and CSV (600 generated orders plus a known dataset). About 250 scenarios; 19 findings (18 different bugs: two auditors both found the receipt escaping), all fixed with tests:
   - Receipts (high): buyer-typed names went into the email HTML unescaped (a phishing route using the club's name). Now escaped; dietary needs shown; kit + tickets get both sentences; the receipt gives the club's email (`shop_settings.contact_email`, the communications address); Resend rebuilds from the order and is refused for refunded orders. Migration `20261212120000_shop_receipt_fixes.sql`.
