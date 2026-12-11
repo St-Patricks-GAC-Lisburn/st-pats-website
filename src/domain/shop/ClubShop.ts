@@ -1,0 +1,191 @@
+/**
+ * The club's own shop (docs/plans/club-shop.md): products (kit and tickets), the basket and the
+ * checkout checks. The database (place_order) makes the same checks again and sets the prices;
+ * these are for clear messages before anything is sent. Money is in pence.
+ */
+
+export type ShopCategory = 'kit' | 'events' | 'camps' | 'fundraisers';
+export type ProductKind = 'item' | 'ticket';
+export type Delivery = 'collect' | 'post';
+export type OrderStatus = 'paid' | 'packed' | 'fulfilled' | 'refunded';
+
+export const CATEGORY_LABEL: Record<ShopCategory, string> = { kit: 'Club kit', events: 'Events', camps: 'Camps', fundraisers: 'Fundraisers' };
+export const STATUS_LABEL: Record<OrderStatus, string> = { paid: 'Paid: to do', packed: 'Packed: waiting', fulfilled: 'Done (collected or posted)', refunded: 'Refunded' };
+
+export interface ShopVariant {
+  id: string;
+  label: string;
+  /** A different price for this option; null uses the product's price. */
+  pricePence: number | null;
+  /** Stock or places left; null for no limit. */
+  stock: number | null;
+  sort: number;
+}
+
+export interface ShopProduct {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  category: ShopCategory;
+  kind: ProductKind;
+  pricePence: number;
+  active: boolean;
+  imageUrl: string | null;
+  eventStartsAt: string | null;
+  venue: string | null;
+  salesCloseAt: string | null;
+  asksAttendeeName: boolean;
+  asksDietary: boolean;
+  asksChild: boolean;
+  variants: ShopVariant[];
+}
+
+export interface TicketDetails {
+  attendeeName?: string;
+  dietary?: string;
+  childName?: string;
+  childAgeGroup?: string;
+}
+
+export interface BasketLine {
+  productId: string;
+  variantId: string;
+  quantity: number;
+  /** One per ticket (empty for kit). */
+  tickets: TicketDetails[];
+}
+
+export interface Buyer {
+  fullName: string;
+  email: string;
+  phone: string;
+}
+
+export interface ShopOrderItem {
+  productId: string | null;
+  productName: string;
+  variantLabel: string;
+  kind: ProductKind;
+  unitPence: number;
+  quantity: number;
+  attendeeName: string | null;
+  dietary: string | null;
+  childName: string | null;
+  childAgeGroup: string | null;
+}
+
+export interface ShopOrder {
+  id: string;
+  number: number;
+  email: string;
+  fullName: string;
+  phone: string | null;
+  delivery: Delivery;
+  postagePence: number;
+  totalPence: number;
+  status: OrderStatus;
+  createdAt: string;
+  items: ShopOrderItem[];
+}
+
+export function gbp(pence: number): string {
+  return `£${(pence / 100).toFixed(2)}`;
+}
+
+export function priceOf(product: ShopProduct, variant: ShopVariant): number {
+  return variant.pricePence ?? product.pricePence;
+}
+
+export function soldOut(variant: ShopVariant): boolean {
+  return variant.stock !== null && variant.stock <= 0;
+}
+
+export function salesClosed(product: ShopProduct, now = new Date()): boolean {
+  return product.salesCloseAt !== null && new Date(product.salesCloseAt) < now;
+}
+
+export function orderNumber(n: number): string {
+  return `SP-${n}`;
+}
+
+export class BasketError extends Error {}
+
+export class Basket {
+  lines: BasketLine[] = [];
+
+  add(product: ShopProduct, variantId: string, quantity = 1): void {
+    const variant = product.variants.find((v) => v.id === variantId);
+    if (!variant) throw new BasketError(`Choose an option for ${product.name}.`);
+    if (soldOut(variant)) throw new BasketError(`Sold out: ${product.name} (${variant.label})`);
+    const existing = product.kind === 'item' ? this.lines.find((l) => l.variantId === variantId) : undefined;
+    const already = this.lines.filter((l) => l.variantId === variantId).reduce((n, l) => n + l.quantity, 0);
+    if (variant.stock !== null && already + quantity > variant.stock) throw new BasketError(`Only ${variant.stock} left: ${product.name} (${variant.label})`);
+    if (existing) existing.quantity += quantity;
+    else this.lines.push({ productId: product.id, variantId, quantity, tickets: product.kind === 'ticket' ? Array.from({ length: quantity }, () => ({})) : [] });
+  }
+
+  remove(index: number): void {
+    this.lines.splice(index, 1);
+  }
+
+  setTicket(lineIndex: number, ticketIndex: number, details: TicketDetails): void {
+    const line = this.lines[lineIndex];
+    if (line?.tickets[ticketIndex]) line.tickets[ticketIndex] = details;
+  }
+
+  count(): number {
+    return this.lines.reduce((n, l) => n + l.quantity, 0);
+  }
+
+  totals(catalogue: ShopProduct[], delivery: Delivery, postagePence: number): { subtotal: number; postage: number; total: number } {
+    let subtotal = 0;
+    let hasKit = false;
+    for (const line of this.lines) {
+      const product = catalogue.find((p) => p.id === line.productId);
+      const variant = product?.variants.find((v) => v.id === line.variantId);
+      if (!product || !variant) continue;
+      subtotal += priceOf(product, variant) * line.quantity;
+      if (product.kind === 'item') hasKit = true;
+    }
+    const postage = delivery === 'post' && hasKit ? postagePence : 0;
+    return { subtotal, postage, total: subtotal + postage };
+  }
+
+  hasKit(catalogue: ShopProduct[]): boolean {
+    return this.lines.some((l) => catalogue.find((p) => p.id === l.productId)?.kind === 'item');
+  }
+
+  toJSON(): string {
+    return JSON.stringify(this.lines);
+  }
+
+  static fromJSON(json: string | null): Basket {
+    const b = new Basket();
+    try {
+      const lines = json ? (JSON.parse(json) as BasketLine[]) : [];
+      if (Array.isArray(lines)) b.lines = lines;
+    } catch {
+      // A broken basket starts empty.
+    }
+    return b;
+  }
+}
+
+/** Plain-English problems that stop a checkout (the database checks again). */
+export function checkoutProblems(basket: Basket, catalogue: ShopProduct[], buyer: Buyer): string[] {
+  if (!basket.lines.length) return ['Your basket is empty.'];
+  const problems: string[] = [];
+  if (!buyer.fullName.trim()) problems.push('Enter your name.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(buyer.email.trim())) problems.push('Enter an email address for your receipt.');
+  if (buyer.phone.trim() && !/^\+?[\d\s()-]{7,20}$/.test(buyer.phone.trim())) problems.push('Enter a mobile number (digits only), or leave it blank.');
+  for (const line of basket.lines) {
+    const product = catalogue.find((p) => p.id === line.productId);
+    if (!product || product.kind !== 'ticket') continue;
+    if (product.asksAttendeeName && line.tickets.some((t) => !t.attendeeName?.trim())) problems.push(`Enter a name for each ticket: ${product.name}.`);
+    if (product.asksChild && line.tickets.some((t) => !t.childName?.trim() || !t.childAgeGroup?.trim())) {
+      problems.push(`Enter the child's name and age group for each place: ${product.name}.`);
+    }
+  }
+  return problems;
+}
