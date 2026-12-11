@@ -14,6 +14,7 @@ One shop on the club's own site for kit, **event tickets** (gala dinners, club c
 - **Guest orders join an account later:** when someone signs up or signs in with the same email, their earlier orders show in My account. Safe because signing in proves the email (link, code, or a password set after one).
 - **Payments:** pretend payments (Stripe's published test card numbers) while building; Stripe test mode next, using the club's Stripe test keys (added to `.env.local` by the club, never in chat); live Stripe last.
 - **Admins** (Johny): accounts made admins can add and edit products (name, description, price, sizes or ticket types, **a picture**) and run reports, through admin screens only admins see, like GoDaddy or Shopify. Admins make other existing accounts admins by email; the last admin can't be removed.
+- **From the GoDaddy shop** (Johny): categories named by admins, a product in several; pages of 10, 20, 50 or 100 in admin lists; tickets confirmed by email (with resend), refunds cancel the entry. No SKU for now.
 - **Ticket details:** a name for each ticket; dietary needs (gala dinners); child's name and age group (camps). No medical details on the website.
 
 ## What people can do

@@ -48,12 +48,18 @@ const productIds = {};
 for (const p of catalogue) {
   const image = await upload(p.img);
   const row = {
-    slug: p.slug, name: p.name, category: p.category, kind: p.category === 'kit' ? 'item' : 'ticket', price_pence: p.price,
+    slug: p.slug, name: p.name, kind: p.category === 'kit' ? 'item' : 'ticket', price_pence: p.price,
     description: p.desc, image_url: image, event_starts_at: p.starts ?? null, venue: p.venue ?? null, sales_close_at: p.closes ?? null,
     asks_attendee_name: !!p.asksAttendeeName, asks_dietary: !!p.asksDietary, asks_child: !!p.asksChild, active: true,
   };
   const saved = check(await service.from('shop_products').upsert(row, { onConflict: 'slug' }).select('id').single(), p.name);
   productIds[p.slug] = saved.id;
+  const cats = [p.category, ...(p.slug === 'demo-last-man-standing' ? ['lms'] : [])];
+  for (const slug of cats) {
+    if (slug === 'lms') await service.from('shop_categories').upsert({ name: 'Last Man Standing', slug: 'lms', sort: 5 }, { onConflict: 'slug' });
+    const cat = check(await service.from('shop_categories').select('id').eq('slug', slug).single(), slug);
+    await service.from('shop_product_categories').upsert({ product_id: saved.id, category_id: cat.id });
+  }
   const existing = check(await service.from('shop_variants').select('id,label').eq('product_id', saved.id), 'variants');
   if (!existing.length) {
     for (const [i, [label, stock, price]] of p.options.entries()) {

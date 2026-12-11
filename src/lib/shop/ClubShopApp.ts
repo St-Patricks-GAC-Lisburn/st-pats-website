@@ -1,7 +1,6 @@
 import {
   Basket,
   BasketError,
-  CATEGORY_LABEL,
   checkoutProblems,
   gbp,
   orderNumber,
@@ -10,7 +9,6 @@ import {
   soldOut,
   type Buyer,
   type Delivery,
-  type ShopCategory,
   type ShopProduct,
 } from '../../domain/shop/ClubShop';
 import { ShopError, SupabaseShopProvider } from '../../providers/shop/SupabaseShopProvider';
@@ -200,7 +198,7 @@ export class ClubShopApp {
   }
 
   private picture(p: ShopProduct, cls: string): string {
-    return p.imageUrl ? `<img class="${cls}" src="${esc(p.imageUrl)}" alt="" loading="lazy">` : `<div class="${cls} cs-noimage" aria-hidden="true">${esc(CATEGORY_LABEL[p.category])}</div>`;
+    return p.imageUrl ? `<img class="${cls}" src="${esc(p.imageUrl)}" alt="" loading="lazy">` : `<div class="${cls} cs-noimage" aria-hidden="true">${esc(p.categories[0]?.name ?? 'St Pats')}</div>`;
   }
 
   private status(p: ShopProduct): string {
@@ -210,15 +208,22 @@ export class ClubShopApp {
   }
 
   private listView(): string {
-    const groups = new Map<ShopCategory, ShopProduct[]>();
-    for (const p of this.products.filter((x) => x.active && x.variants.length)) groups.set(p.category, [...(groups.get(p.category) ?? []), p]);
-    if (!groups.size) return '<h2 tabindex="-1">Club shop</h2><p>Nothing on sale just now.</p>';
-    const order: ShopCategory[] = ['events', 'camps', 'fundraisers', 'kit'];
-    return `<h2 class="visually-hidden" tabindex="-1">Club shop</h2>${order
-      .filter((c) => groups.has(c))
+    // One section per category, in the admins' order; a product can be in several. Uncategorised: "Other".
+    const onSale = this.products.filter((x) => x.active && x.variants.length);
+    if (!onSale.length) return '<h2 tabindex="-1">Club shop</h2><p>Nothing on sale just now.</p>';
+    const groups = new Map<string, { name: string; sort: number; products: ShopProduct[] }>();
+    for (const p of onSale) {
+      const cats = p.categories.length ? p.categories : [{ id: 'other', slug: 'other', name: 'Other', sort: 999 }];
+      for (const c of cats) {
+        const g = groups.get(c.slug) ?? { name: c.name, sort: c.sort, products: [] };
+        g.products.push(p);
+        groups.set(c.slug, g);
+      }
+    }
+    return `<h2 class="visually-hidden" tabindex="-1">Club shop</h2>${[...groups.entries()]
+      .sort(([, a], [, b]) => a.sort - b.sort || a.name.localeCompare(b.name))
       .map(
-        (c) => `<section aria-labelledby="cat-${c}"><h2 id="cat-${c}">${CATEGORY_LABEL[c]}</h2><ul class="cs-grid">${groups
-          .get(c)!
+        ([slug, g]) => `<section aria-labelledby="cat-${slug}"><h2 id="cat-${slug}">${esc(g.name)}</h2><ul class="cs-grid">${g.products
           .map(
             (p) => `<li class="cs-card">${this.picture(p, 'cs-card__img')}
               <h3>${esc(p.name)}</h3>

@@ -136,7 +136,8 @@ test.describe('club shop: admin', () => {
     await admin.tab('Products');
     await admin.app.getByRole('button', { name: 'Add a product' }).click();
     await admin.app.getByLabel('Name', { exact: true }).fill(`Gala Night ${tag}`);
-    await admin.app.getByLabel('Category').selectOption('events');
+    await admin.app.getByLabel('Type').selectOption('ticket');
+    await admin.app.getByRole('checkbox', { name: 'Events' }).check();
     await admin.app.getByLabel('Description').fill('Dinner and awards.');
     await admin.app.getByLabel('Price (£)').fill('40');
     await admin.app.getByLabel('Picture').setInputFiles('public/images/crest-104.png');
@@ -215,5 +216,88 @@ test.describe('club shop: admin', () => {
     await shop.openBasket();
     expect(await shop.sidewaysScroll()).toBe(0);
     expect(await shop.accessibilityProblems()).toEqual([]);
+  });
+
+  test('categories named by admins; a product in two shows in both; removing a category keeps the product', async ({ admin, account, shop, db, tag }) => {
+    const adminEmail = `cats.admin.${tag}@example.com`;
+    await db.account(adminEmail, 'Admin2027', 'Cat Admin', true);
+    await db.product({ slug: `raffle-${tag}`, name: `Test Raffle ${tag}`, category: 'fundraisers', pricePence: 500, options: [{ label: 'Ticket', stock: null }] });
+    await account.open();
+    await account.signInWithPassword(adminEmail, 'Admin2027');
+    await expect(account.app.getByRole('heading', { name: /^Hello/ })).toBeVisible();
+    await admin.open();
+    await admin.app.getByLabel('New category').fill(`Raffles ${tag}`);
+    await admin.app.getByRole('button', { name: 'Add category' }).click();
+    await expect(admin.notice).toContainText(`Category added: Raffles ${tag}`);
+
+    await admin.app.getByRole('button', { name: `Edit Test Raffle ${tag}` }).click();
+    await admin.app.getByRole('checkbox', { name: `Raffles ${tag}` }).check();
+    await admin.app.getByRole('button', { name: 'Save product' }).click();
+    await expect(admin.notice).toContainText('Saved');
+
+    await shop.open();
+    await expect(shop.app.locator('section', { has: shop.page.getByRole('heading', { name: 'Fundraisers', exact: true }) })).toContainText(`Test Raffle ${tag}`);
+    await expect(shop.app.locator('section', { has: shop.page.getByRole('heading', { name: `Raffles ${tag}`, exact: true }) })).toContainText(`Test Raffle ${tag}`);
+
+    await admin.open();
+    await admin.app.getByRole('button', { name: `Remove Raffles ${tag}` }).click();
+    await expect(admin.notice).toContainText('Category removed');
+    await shop.open();
+    await expect(shop.card(`Test Raffle ${tag}`).first()).toBeVisible();
+    await expect(shop.page.getByRole('heading', { name: `Raffles ${tag}` })).toHaveCount(0);
+  });
+
+  test('tickets: confirmed by email straight away (no packing); resend; a refund cancels the entry', async ({ admin, account, shop, mailbox, db, tag }) => {
+    const adminEmail = `tickets.admin.${tag}@example.com`;
+    await db.account(adminEmail, 'Admin2027', 'Ticket Admin', true);
+    await db.product({ slug: `lms-${tag}`, name: `Test LMS ${tag}`, category: 'fundraisers', pricePence: 1000, asksAttendeeName: true, options: [{ label: 'Entry', stock: null }] });
+    const email = `entrant.${tag}@example.com`;
+    await shop.open();
+    await shop.openProduct(`Test LMS ${tag}`);
+    await shop.add(null, 1);
+    await shop.openBasket();
+    await shop.fillNth('Name on ticket', 0, 'Eve Entrant');
+    await shop.checkout({ name: 'Eve Entrant', email });
+    const number = (await shop.app.getByRole('heading', { name: /Thank you: order SP-\d+/ }).textContent())!.match(/SP-\d+/)![0];
+    await mailbox.latestTo(email);
+
+    await account.open();
+    await account.signInWithPassword(adminEmail, 'Admin2027');
+    await expect(account.app.getByRole('heading', { name: /^Hello/ })).toBeVisible();
+    await admin.open();
+    await admin.tab('Orders');
+    const row = admin.orderRow(number);
+    await expect(row).toContainText('Confirmed');
+    await expect(row).toContainText('Email sent');
+    await expect(row).toContainText('Eve Entrant (confirmed)');
+    await expect(row.getByRole('button', { name: /Mark packed/ })).toHaveCount(0);
+    await row.getByRole('button', { name: 'Resend email' }).click();
+    await expect(admin.notice).toContainText(`Confirmation email sent again to ${email}`);
+    expect((await mailbox.latestTo(email)).subject).toBe(`Your St Pats order ${number}`);
+
+    await admin.orderRow(number).getByRole('button', { name: 'Refund' }).click();
+    await admin.app.getByRole('button', { name: `Yes, refund ${number}` }).click();
+    await expect(admin.orderRow(number)).toContainText('Refunded – entry cancelled');
+    await expect(admin.orderRow(number)).toContainText('(cancelled)');
+  });
+
+  test('long lists show 10, 20, 50 or 100 a page', async ({ admin, account, db, tag }) => {
+    const adminEmail = `pages.admin.${tag}@example.com`;
+    await db.account(adminEmail, 'Admin2027', 'Page Admin', true);
+    await account.open();
+    await account.signInWithPassword(adminEmail, 'Admin2027');
+    await expect(account.app.getByRole('heading', { name: /^Hello/ })).toBeVisible();
+    await admin.open();
+    await admin.tab('Orders');
+    const total = Number((await admin.app.locator('.sa-pager__count').first().textContent())!.match(/of (\d+)/)![1]);
+    test.skip(total <= 10, 'needs more than 10 orders in the local shop (npm run shop:demo)');
+    await admin.app.getByLabel('Show').selectOption('10');
+    await expect(admin.app.locator('.sa-table tbody tr')).toHaveCount(10);
+    await expect(admin.app.locator('.sa-pager__count').first()).toHaveText(`Showing 1–10 of ${total}`);
+    await admin.app.getByRole('button', { name: 'Next page' }).first().click();
+    await expect(admin.app.locator('.sa-pager__count').first()).toHaveText(`Showing 11–${Math.min(20, total)} of ${total}`);
+    await admin.tab('Reports');
+    await admin.app.getByLabel('Show').selectOption('50');
+    await expect(admin.app.locator('.sa-who tbody tr')).toHaveCount(Math.min(50, Number((await admin.app.locator('.sa-pager__count').first().textContent())!.match(/of (\d+)/)![1])));
   });
 });

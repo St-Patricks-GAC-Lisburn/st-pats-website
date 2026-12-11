@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Basket, checkoutProblems, priceOf, salesClosed, soldOut, type ShopOrder, type ShopProduct } from '../../src/domain/shop/ClubShop';
+import { Basket, checkoutProblems, needsPacking, orderStatusText, paginate, priceOf, salesClosed, soldOut, type ShopOrder, type ShopProduct } from '../../src/domain/shop/ClubShop';
 import { ShopReport } from '../../src/services/ShopReport';
 
 const jersey: ShopProduct = {
-  id: 'p-jersey', slug: 'jersey', name: 'Club Jersey', description: '', category: 'kit', kind: 'item', pricePence: 3420, active: true,
-  imageUrl: null, eventStartsAt: null, venue: null, salesCloseAt: null, asksAttendeeName: false, asksDietary: false, asksChild: false,
+  id: 'p-jersey', slug: 'jersey', name: 'Club Jersey', description: '', kind: 'item', pricePence: 3420, active: true,
+  imageUrl: null, eventStartsAt: null, venue: null, salesCloseAt: null, asksAttendeeName: false, asksDietary: false, asksChild: false, categories: [],
   variants: [
     { id: 'v-m', label: 'Medium', pricePence: null, stock: 3, sort: 1 },
     { id: 'v-l', label: 'Large', pricePence: null, stock: 0, sort: 2 },
@@ -12,12 +12,12 @@ const jersey: ShopProduct = {
   ],
 };
 const gala: ShopProduct = {
-  ...jersey, id: 'p-gala', slug: 'gala', name: 'Gala Dinner', category: 'events', kind: 'ticket', pricePence: 4500,
+  ...jersey, id: 'p-gala', slug: 'gala', name: 'Gala Dinner', kind: 'ticket', pricePence: 4500,
   salesCloseAt: '2027-03-01T00:00:00Z', asksAttendeeName: true, asksDietary: true,
   variants: [{ id: 'v-gala', label: 'Adult ticket', pricePence: null, stock: 100, sort: 1 }],
 };
 const camp: ShopProduct = {
-  ...gala, id: 'p-camp', slug: 'camp', name: 'Easter Camp', category: 'camps', pricePence: 2500, asksAttendeeName: false, asksDietary: false, asksChild: true,
+  ...gala, id: 'p-camp', slug: 'camp', name: 'Easter Camp', pricePence: 2500, asksAttendeeName: false, asksDietary: false, asksChild: true,
   variants: [{ id: 'v-camp', label: 'Camp place', pricePence: null, stock: 40, sort: 1 }],
 };
 const catalogue = [jersey, gala, camp];
@@ -159,5 +159,29 @@ describe('reports', () => {
     const csv = report.csv(report.rows({ productId: 'p-gala' })).trim().split('\n');
     expect(csv[0]).toBe('Order,Date,Status,Buyer,Email,Mobile,Product,Option,Qty,Amount,Ticket name,Dietary,Child,Age group');
     expect(csv[2]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,"Bob, Jr",,,');
+  });
+});
+
+describe('admin lists', () => {
+  const items = Array.from({ length: 45 }, (_, i) => i + 1);
+
+  it('shows 10, 20, 50 or 100 a page', () => {
+    expect(paginate(items, 1, 20)).toEqual({ items: items.slice(0, 20), page: 1, pages: 3, from: 1, to: 20, total: 45 });
+    expect(paginate(items, 3, 20)).toMatchObject({ page: 3, from: 41, to: 45, items: [41, 42, 43, 44, 45] });
+    expect(paginate(items, 9, 20)).toMatchObject({ page: 3 }); // past the end: the last page
+    expect(paginate(items, 1, 100)).toMatchObject({ pages: 1, from: 1, to: 45 });
+    expect(paginate([], 1, 10)).toEqual({ items: [], page: 1, pages: 1, from: 0, to: 0, total: 0 });
+  });
+
+  it('describes orders: kit to pack, tickets confirmed, refunds cancel entries', () => {
+    const base = { id: 'x', number: 1, email: 'a@example.com', fullName: 'A', phone: null, delivery: 'collect' as const, postagePence: 0, totalPence: 1000, createdAt: '2027-01-01T10:00:00Z' };
+    const ticket = { productId: 'p', productName: 'LMS', variantLabel: 'Entry', kind: 'ticket' as const, unitPence: 1000, quantity: 1, attendeeName: 'Ann', dietary: null, childName: null, childAgeGroup: null };
+    const kit = { ...ticket, kind: 'item' as const, productName: 'Jersey', attendeeName: null };
+    expect(orderStatusText({ ...base, status: 'paid', items: [ticket] })).toBe('Confirmed');
+    expect(orderStatusText({ ...base, status: 'refunded', items: [ticket] })).toBe('Refunded – entry cancelled');
+    expect(orderStatusText({ ...base, status: 'paid', items: [kit, ticket] })).toBe('Paid: to do');
+    expect(orderStatusText({ ...base, status: 'refunded', items: [kit] })).toBe('Refunded');
+    expect(needsPacking({ ...base, status: 'paid', items: [ticket] })).toBe(false);
+    expect(needsPacking({ ...base, status: 'paid', items: [kit] })).toBe(true);
   });
 });

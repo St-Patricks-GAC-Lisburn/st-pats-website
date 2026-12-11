@@ -1,4 +1,4 @@
-import { CATEGORY_LABEL, gbp, orderNumber, STATUS_LABEL, type ShopCategory, type ShopOrder, type ShopProduct } from '../../domain/shop/ClubShop';
+import { gbp, KIND_LABEL, needsPacking, orderNumber, orderStatusText, paginate, type ProductKind, type ShopCategory, type ShopOrder, type ShopProduct } from '../../domain/shop/ClubShop';
 import { slugify } from '../../domain/Product';
 import { ShopError, SupabaseShopProvider, type AdminEntry, type ProductDraft } from '../../providers/shop/SupabaseShopProvider';
 import { ShopReport, type ReportFilter } from '../../services/ShopReport';
@@ -21,7 +21,7 @@ const TABS: [Tab, string][] = [
 
 function blankDraft(): ProductDraft {
   return {
-    slug: '', name: '', description: '', category: 'events', kind: 'ticket', pricePence: 0, active: true, imageUrl: null,
+    slug: '', name: '', description: '', categories: [], kind: 'ticket', pricePence: 0, active: true, imageUrl: null,
     eventStartsAt: null, venue: null, salesCloseAt: null, asksAttendeeName: false, asksDietary: false, asksChild: false,
     variants: [{ label: 'Standard', pricePence: null, stock: null, sort: 0 }],
   };
@@ -37,6 +37,9 @@ export class ShopAdminApp {
   private draft: ProductDraft | null = null;
   private filter: ReportFilter = { includeRefunded: true };
   private confirmRefund: string | null = null;
+  private categories: ShopCategory[] = [];
+  /** Long lists a page at a time: 10, 20, 50 or 100. */
+  private pages = { orders: { page: 1, per: 20 }, report: { page: 1, per: 20 } };
   private notice = '';
   private problem = '';
   private myEmail = '';
@@ -70,7 +73,7 @@ export class ShopAdminApp {
 
   private async reload(): Promise<void> {
     try {
-      [this.products, this.orders, this.admins] = await Promise.all([this.shop.products(), this.shop.orders(), this.shop.admins()]);
+      [this.products, this.orders, this.admins, this.categories] = await Promise.all([this.shop.products(), this.shop.orders(), this.shop.admins(), this.shop.categories()]);
     } catch (err) {
       this.problem = err instanceof Error ? err.message : 'Could not load the shop.';
     }
@@ -129,6 +132,21 @@ export class ShopAdminApp {
         this.say('Admin removed.');
       }
       if (a === 'csv') this.download();
+      if (a === 'page') {
+        const list = this.pages[el.dataset.list as 'orders' | 'report'];
+        list.page += Number(el.dataset.step);
+      }
+      if (a === 'resend') {
+        const order = this.orders.find((o) => o.id === el.dataset.id)!;
+        await this.shop.resendReceipt(order.id);
+        this.say(`Confirmation email sent again to ${order.email} for ${orderNumber(order.number)}.`);
+        this.orders = await this.shop.orders();
+      }
+      if (a === 'remove-category') {
+        await this.shop.removeCategory(el.dataset.id!);
+        [this.categories, this.products] = await Promise.all([this.shop.categories(), this.shop.products()]);
+        this.say('Category removed. Its products are still in the shop, under their other categories.');
+      }
     } catch (err) {
       this.say('', err instanceof ShopError ? err.message : 'Something went wrong.');
     }
@@ -142,11 +160,11 @@ export class ShopAdminApp {
     const f = new FormData(form);
     const money = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : Math.round(Number(v) * 100));
     const count = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : Math.max(0, Math.round(Number(v))));
-    const category = String(f.get('category')) as ShopCategory;
+    const ticked = new Set(f.getAll('category').map(String));
     Object.assign(this.draft, {
       name: String(f.get('name') ?? '').trim(),
-      category,
-      kind: category === 'kit' ? 'item' : 'ticket',
+      categories: this.categories.filter((c) => ticked.has(c.id)),
+      kind: (String(f.get('kind')) === 'item' ? 'item' : 'ticket') as ProductKind,
       description: String(f.get('description') ?? ''),
       pricePence: money(f.get('price')) ?? 0,
       eventStartsAt: fromLocal(String(f.get('starts') ?? '')),
@@ -174,7 +192,14 @@ export class ShopAdminApp {
       }
       this.render();
     }
+    if (el.dataset.perPage) {
+      const list = this.pages[el.dataset.perPage as 'orders' | 'report'];
+      list.per = Number(el.value);
+      list.page = 1;
+      this.render();
+    }
     if (el.dataset.filter) {
+      this.pages.report.page = 1;
       const f = this.filter as Record<string, unknown>;
       f[el.dataset.filter] = el.type === 'checkbox' ? el.checked : el.value || undefined;
       this.render();
@@ -202,6 +227,12 @@ export class ShopAdminApp {
         this.say(`Saved: ${d.name}.`);
         this.draft = null;
         this.products = await this.shop.products();
+      }
+      if (form.dataset.form === 'add-category') {
+        const name = String(new FormData(form).get('name') ?? '');
+        await this.shop.addCategory(name);
+        this.categories = await this.shop.categories();
+        this.say(`Category added: ${name.trim()}.`);
       }
       if (form.dataset.form === 'add-admin') {
         const email = String(new FormData(form).get('email') ?? '');
@@ -241,14 +272,27 @@ export class ShopAdminApp {
       .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
       .map((p) => {
         const left = p.variants.map((v) => `${esc(v.label)}${v.stock !== null ? ` (${v.stock} left)` : ''}`).join(', ');
-        return `<tr><th scope="row">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="sa-thumb">` : ''}${esc(p.name)}</th><td>${CATEGORY_LABEL[p.category]}</td><td class="num">${gbp(p.pricePence)}</td><td>${left}</td><td>${p.active ? 'On sale' : 'Hidden'}</td>
+        return `<tr><th scope="row">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="sa-thumb">` : ''}${esc(p.name)}</th><td>${p.categories.map((c) => esc(c.name)).join(', ') || '<span class="muted">None</span>'}</td><td class="num">${gbp(p.pricePence)}</td><td>${left}</td><td>${p.active ? 'On sale' : 'Hidden'}</td>
           <td><button class="btn btn--ghost-dark sa-small" type="button" data-action="edit-product" data-id="${p.id}">Edit<span class="visually-hidden"> ${esc(p.name)}</span></button></td></tr>`;
       })
       .join('');
     return `<p><button class="btn btn--yellow" type="button" data-action="new-product">Add a product</button></p>
       <div class="sa-table-wrap" tabindex="0" role="region" aria-label="Products, scrolls sideways"><table class="sa-table">
-        <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col" class="num">Price</th><th scope="col">Options and stock</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="6">No products yet.</td></tr>'}</tbody></table></div>`;
+        <thead><tr><th scope="col">Product</th><th scope="col">Categories</th><th scope="col" class="num">Price</th><th scope="col">Options and stock</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6">No products yet.</td></tr>'}</tbody></table></div>
+      <section class="sa-categories" aria-labelledby="sa-cat-title"><h2 id="sa-cat-title">Categories</h2>
+        <p class="muted">The sections of the shop. A product can be in several (tick them when adding or editing it).</p>
+        <ul class="sa-admins">${this.categories
+          .map((c) => {
+            const n = this.products.filter((p) => p.categories.some((x) => x.id === c.id)).length;
+            return `<li><span><strong>${esc(c.name)}</strong> <span class="muted">· ${n} product${n === 1 ? '' : 's'}</span></span><button class="btn btn--ghost-dark sa-small" type="button" data-action="remove-category" data-id="${c.id}">Remove<span class="visually-hidden"> ${esc(c.name)}</span></button></li>`;
+          })
+          .join('')}</ul>
+        <form data-form="add-category" class="sa-form sa-inline" novalidate>
+          <label for="sa-new-category">New category</label><input id="sa-new-category" name="name" maxlength="60" placeholder="e.g. Club camps, LMS">
+          <button class="btn btn--navy" type="submit">Add category</button>
+        </form>
+      </section>`;
   }
 
   private productForm(d: ProductDraft): string {
@@ -262,13 +306,17 @@ export class ShopAdminApp {
         </fieldset>`,
       )
       .join('');
-    const cats = (Object.keys(CATEGORY_LABEL) as ShopCategory[]).map((c) => `<option value="${c}"${d.category === c ? ' selected' : ''}>${CATEGORY_LABEL[c]}</option>`).join('');
+    const kinds = (Object.keys(KIND_LABEL) as ProductKind[]).map((k) => `<option value="${k}"${d.kind === k ? ' selected' : ''}>${KIND_LABEL[k]}</option>`).join('');
+    const cats = this.categories
+      .map((c) => `<label class="sa-check"><input type="checkbox" name="category" value="${c.id}"${d.categories.some((x) => x.id === c.id) ? ' checked' : ''}> ${esc(c.name)}</label>`)
+      .join('');
     const check = (name: string, label: string, on: boolean) => `<label class="sa-check"><input type="checkbox" name="${name}"${on ? ' checked' : ''}> ${label}</label>`;
     return `<form data-form="product" class="sa-form" novalidate>
       <h2>${d.id ? `Edit ${esc(d.name)}` : 'Add a product'}</h2>
       <label for="sa-name">Name</label><input id="sa-name" name="name" value="${esc(d.name)}" maxlength="120">
-      <label for="sa-category">Category</label><select id="sa-category" name="category">${cats}</select>
-      <p class="muted">Club kit is posted or collected; events, camps and fundraisers are tickets.</p>
+      <label for="sa-kind">Type</label><select id="sa-kind" name="kind">${kinds}</select>
+      <p class="muted">Items get packed and posted or collected; tickets and entries are confirmed by email straight away.</p>
+      <fieldset class="sa-group"><legend>Categories (tick any)</legend>${cats || '<p class="muted">No categories yet: add them under the product list.</p>'}</fieldset>
       <label for="sa-description">Description</label><textarea id="sa-description" name="description" rows="3">${esc(d.description)}</textarea>
       <label for="sa-price">Price (£)</label><input id="sa-price" name="price" type="number" min="0.01" step="0.01" value="${d.pricePence ? (d.pricePence / 100).toFixed(2) : ''}">
       <label for="sa-picture">Picture</label><input id="sa-picture" type="file" accept="image/jpeg,image/png,image/webp">
@@ -293,26 +341,50 @@ export class ShopAdminApp {
   }
 
   private ordersTab(): string {
-    const todo = this.orders.filter((o) => o.status === 'paid').length;
-    const rows = this.orders
+    const todo = this.orders.filter((o) => o.status === 'paid' && needsPacking(o)).length;
+    const page = paginate(this.orders, this.pages.orders.page, this.pages.orders.per);
+    this.pages.orders.page = page.page;
+    const rows = page.items
       .map((o) => {
         const n = orderNumber(o.number);
-        const items = o.items.map((i) => `${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}, ${esc(i.childAgeGroup ?? '')}` : ''}`).join('<br>');
+        const kit = needsPacking(o);
+        const sent = o.receiptSentAt ? `<br><span class="muted">Email sent ${new Date(o.receiptSentAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : '';
+        const items = o.items
+          .map(
+            (i) =>
+              `${i.kind === 'ticket' ? (o.status === 'refunded' ? '<span class="sa-tick sa-tick--off" aria-hidden="true">✗</span> ' : '<span class="sa-tick" aria-hidden="true">✓</span> ') : ''}${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}, ${esc(i.childAgeGroup ?? '')}` : ''}${i.kind === 'ticket' ? `<span class="visually-hidden"> (${o.status === 'refunded' ? 'cancelled' : 'confirmed'})</span>` : ''}`,
+          )
+          .join('<br>');
         const actions =
           this.confirmRefund === o.id
             ? `<button class="btn btn--danger sa-small" type="button" data-action="confirm-refund" data-id="${o.id}">Yes, refund ${n}</button> <button class="btn btn--ghost-dark sa-small" type="button" data-action="keep">Keep</button>`
             : o.status === 'refunded'
               ? ''
-              : `${o.status === 'paid' ? `<button class="btn btn--navy sa-small" type="button" data-action="status" data-status="packed" data-id="${o.id}">Mark packed<span class="visually-hidden"> ${n}</span></button>` : ''}
-                 ${o.status === 'packed' ? `<button class="btn btn--navy sa-small" type="button" data-action="status" data-status="fulfilled" data-id="${o.id}">Mark done<span class="visually-hidden"> ${n}</span></button>` : ''}
+              : `${kit && o.status === 'paid' ? `<button class="btn btn--navy sa-small" type="button" data-action="status" data-status="packed" data-id="${o.id}">Mark packed<span class="visually-hidden"> ${n}</span></button>` : ''}
+                 ${kit && o.status === 'packed' ? `<button class="btn btn--navy sa-small" type="button" data-action="status" data-status="fulfilled" data-id="${o.id}">Mark done<span class="visually-hidden"> ${n}</span></button>` : ''}
+                 ${o.receiptSentAt ? `<button class="btn btn--ghost-dark sa-small" type="button" data-action="resend" data-id="${o.id}">Resend email<span class="visually-hidden"> ${n}</span></button>` : ''}
                  <button class="btn btn--ghost-dark sa-small" type="button" data-action="refund" data-id="${o.id}">Refund<span class="visually-hidden"> ${n}</span></button>`;
-        return `<tr data-status="${o.status}"><th scope="row">${n}</th><td>${day(o.createdAt)}</td><td>${esc(o.fullName)}<br><span class="muted">${esc(o.email)}${o.phone ? `<br>${esc(o.phone)}` : ''}</span></td><td>${items}</td><td>${o.delivery === 'post' ? 'Post' : 'Collect'}</td><td class="num">${gbp(o.totalPence)}</td><td>${STATUS_LABEL[o.status]}</td><td class="sa-actions">${actions}</td></tr>`;
+        return `<tr data-status="${o.status}"${kit && o.status === 'paid' ? ' data-todo' : ''}><th scope="row">${n}</th><td>${day(o.createdAt)}</td><td>${esc(o.fullName)}<br><span class="muted">${esc(o.email)}${o.phone ? `<br>${esc(o.phone)}` : ''}</span></td><td>${items}</td><td>${kit ? (o.delivery === 'post' ? 'Post' : 'Collect') : 'Email'}</td><td class="num">${gbp(o.totalPence)}</td><td>${orderStatusText(o)}${sent}</td><td class="sa-actions">${actions}</td></tr>`;
       })
       .join('');
-    return `<p><strong>${todo}</strong> to do · ${this.orders.length} orders in all.</p>
+    return `<p><strong>${todo}</strong> kit order${todo === 1 ? '' : 's'} to pack · ${this.orders.length} orders in all. Tickets and entries are confirmed by email when paid.</p>
+      ${this.pager('orders', page)}
       <div class="sa-table-wrap" tabindex="0" role="region" aria-label="Orders, scrolls sideways"><table class="sa-table">
         <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Buyer</th><th scope="col">Items</th><th scope="col">Delivery</th><th scope="col" class="num">Total</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="8">No orders yet.</td></tr>'}</tbody></table></div>`;
+        <tbody>${rows || '<tr><td colspan="8">No orders yet.</td></tr>'}</tbody></table></div>
+      ${this.pager('orders', page, true)}`;
+  }
+
+  /** Show 10, 20, 50 or 100 a page, with Previous and Next. */
+  private pager(list: 'orders' | 'report', page: ReturnType<typeof paginate>, bottom = false): string {
+    const per = this.pages[list].per;
+    const id = `sa-per-${list}${bottom ? '-b' : ''}`;
+    return `<div class="sa-pager">
+      ${bottom ? '' : `<label for="${id}">Show</label><select id="${id}" data-per-page="${list}">${[10, 20, 50, 100].map((n) => `<option${n === per ? ' selected' : ''}>${n}</option>`).join('')}</select><span>a page</span>`}
+      <span class="sa-pager__count">Showing ${page.from}–${page.to} of ${page.total}</span>
+      <button class="btn btn--ghost-dark sa-small" type="button" data-action="page" data-list="${list}" data-step="-1"${page.page <= 1 ? ' disabled' : ''}>Previous<span class="visually-hidden"> page</span></button>
+      <button class="btn btn--ghost-dark sa-small" type="button" data-action="page" data-list="${list}" data-step="1"${page.page >= page.pages ? ' disabled' : ''}>Next<span class="visually-hidden"> page</span></button>
+    </div>`;
   }
 
   private reportsTab(): string {
@@ -320,6 +392,8 @@ export class ShopAdminApp {
     const f = this.filter;
     const t = report.totals(f);
     const rows = report.rows(f);
+    const page = paginate(rows, this.pages.report.page, this.pages.report.per);
+    this.pages.report.page = page.page;
     const productOptions = this.products.map((p) => `<option value="${p.id}"${f.productId === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
     const tile = (label: string, value: string) => `<div class="sa-tile"><dt>${label}</dt><dd>${value}</dd></div>`;
     const max = Math.max(1, ...t.byMonth.map((m) => m.salesPence));
@@ -336,17 +410,19 @@ export class ShopAdminApp {
       <h3>By month</h3>
       <ul class="sa-bars">${t.byMonth.map((m) => `<li><span>${monthName(m.month)}</span><span class="sa-bar"><span style="width:${(m.salesPence / max) * 100}%"></span></span><span class="num">${gbp(m.salesPence)}</span></li>`).join('') || '<li class="muted">No sales.</li>'}</ul>
       <h3>Who bought what</h3>
-      <p><button class="btn btn--yellow" type="button" data-action="csv">Download CSV</button></p>
+      <p><button class="btn btn--yellow" type="button" data-action="csv">Download CSV</button> <span class="muted">(every matching line, not just this page)</span></p>
+      ${this.pager('report', page)}
       <div class="sa-table-wrap sa-who" tabindex="0" role="region" aria-label="Who bought what, scrolls sideways"><table class="sa-table">
         <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Buyer</th><th scope="col">Email</th><th scope="col">Mobile</th><th scope="col">Product</th><th scope="col">Option</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Amount</th><th scope="col">Ticket name</th><th scope="col">Dietary</th><th scope="col">Child</th><th scope="col">Status</th></tr></thead>
         <tbody>${
-          rows
+          page.items
             .map(
               (r) =>
-                `<tr><th scope="row">${r.order}</th><td>${r.date}</td><td>${esc(r.buyer)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td>${esc(r.product)}</td><td>${esc(r.option)}</td><td class="num">${r.quantity}</td><td class="num">${gbp(r.amountPence)}</td><td>${esc(r.attendee)}</td><td>${esc(r.dietary)}</td><td>${r.child ? `${esc(r.child)} (${esc(r.ageGroup)})` : ''}</td><td>${r.status}</td></tr>`,
+                `<tr><th scope="row">${r.order}</th><td>${r.date}</td><td>${esc(r.buyer)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td>${esc(r.product)}</td><td>${esc(r.option)}</td><td class="num">${r.quantity}</td><td class="num">${gbp(r.amountPence)}</td><td>${esc(r.attendee)}</td><td>${esc(r.dietary)}</td><td>${r.child ? `${esc(r.child)} (${esc(r.ageGroup)})` : ''}</td><td>${r.status === 'refunded' ? (r.kind === 'ticket' ? 'Refunded – cancelled' : 'Refunded') : r.kind === 'ticket' ? 'Confirmed' : r.status === 'fulfilled' ? 'Done' : r.status === 'packed' ? 'Packed' : 'Paid: to do'}</td></tr>`,
             )
             .join('') || '<tr><td colspan="13">No orders match.</td></tr>'
-        }</tbody></table></div>`;
+        }</tbody></table></div>
+      ${this.pager('report', page, true)}`;
   }
 
   private adminsTab(): string {

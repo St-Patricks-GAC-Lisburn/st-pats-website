@@ -57,7 +57,7 @@
 .sa-table th, .sa-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .sa-table thead th { background: var(--mist); white-space: nowrap; }
 .sa-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sa-table tr[data-status='paid'] th { box-shadow: inset 4px 0 0 var(--yellow-deep); }
+.sa-table tr[data-todo] th { box-shadow: inset 4px 0 0 var(--yellow-deep); }
 .sa-table tr[data-status='refunded'] { color: var(--ink-soft); }
 .sa-actions { white-space: nowrap; }
 .btn.sa-small { min-height: 40px; padding: 0.3rem 0.8rem; font-size: 1rem; }
@@ -83,3 +83,10 @@
 .btn--ghost-dark { border-color: var(--navy); color: var(--navy); background: transparent; }
 .btn--danger { background: var(--loss); color: var(--white); }
 .cs a:hover, .sa a:hover { color: var(--sky-text); }
+.sa-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: var(--step--1); }
+.sa-pager select { width: auto; min-height: 40px; }
+.sa-pager label { font-weight: 600; }
+.sa-tick { color: var(--win); font-weight: 700; }
+.sa-tick--off { color: var(--loss); }
+.sa-categories { display: grid; gap: 0.6rem; margin-top: 0.5rem; }
+.sa-inline { max-width: 32rem; }

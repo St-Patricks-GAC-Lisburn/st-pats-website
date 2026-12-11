@@ -4,12 +4,19 @@
  * these are for clear messages before anything is sent. Money is in pence.
  */
 
-export type ShopCategory = 'kit' | 'events' | 'camps' | 'fundraisers';
+/** A shop category, named by the admins (e.g. Club camps, Tickets, LMS). */
+export interface ShopCategory {
+  id: string;
+  name: string;
+  slug: string;
+  sort: number;
+}
+
 export type ProductKind = 'item' | 'ticket';
 export type Delivery = 'collect' | 'post';
 export type OrderStatus = 'paid' | 'packed' | 'fulfilled' | 'refunded';
 
-export const CATEGORY_LABEL: Record<ShopCategory, string> = { kit: 'Club kit', events: 'Events', camps: 'Camps', fundraisers: 'Fundraisers' };
+export const KIND_LABEL: Record<ProductKind, string> = { item: 'Item (posted or collected)', ticket: 'Ticket or entry (events, camps, fundraisers)' };
 export const STATUS_LABEL: Record<OrderStatus, string> = { paid: 'Paid: to do', packed: 'Packed: waiting', fulfilled: 'Done (collected or posted)', refunded: 'Refunded' };
 
 export interface ShopVariant {
@@ -27,7 +34,8 @@ export interface ShopProduct {
   slug: string;
   name: string;
   description: string;
-  category: ShopCategory;
+  /** The categories it's listed under (any number). */
+  categories: ShopCategory[];
   kind: ProductKind;
   pricePence: number;
   active: boolean;
@@ -89,6 +97,8 @@ export interface ShopOrder {
   status: OrderStatus;
   createdAt: string;
   items: ShopOrderItem[];
+  /** When the confirmation email last went out (admins only). */
+  receiptSentAt?: string | null;
 }
 
 export function gbp(pence: number): string {
@@ -105,6 +115,26 @@ export function soldOut(variant: ShopVariant): boolean {
 
 export function salesClosed(product: ShopProduct, now = new Date()): boolean {
   return product.salesCloseAt !== null && new Date(product.salesCloseAt) < now;
+}
+
+/** Kit needs packing; tickets and entries are confirmed as soon as they're paid. */
+export function needsPacking(order: Pick<ShopOrder, 'items'> & Partial<Pick<ShopOrder, 'status'>>): boolean {
+  return order.items.some((i) => i.kind === 'item');
+}
+
+export function orderStatusText(order: Pick<ShopOrder, 'items' | 'status'>): string {
+  if (needsPacking(order)) return STATUS_LABEL[order.status];
+  return order.status === 'refunded' ? 'Refunded – entry cancelled' : 'Confirmed';
+}
+
+/** One page of a long list (admins choose 10, 20, 50 or 100 a page). */
+export function paginate<T>(items: T[], page: number, perPage: number): { items: T[]; page: number; pages: number; from: number; to: number; total: number } {
+  const total = items.length;
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  const p = Math.min(Math.max(1, page), pages);
+  const start = (p - 1) * perPage;
+  const slice = items.slice(start, start + perPage);
+  return { items: slice, page: p, pages, from: total ? start + 1 : 0, to: start + slice.length, total };
 }
 
 export function orderNumber(n: number): string {

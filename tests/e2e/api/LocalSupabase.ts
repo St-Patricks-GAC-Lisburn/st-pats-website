@@ -47,7 +47,6 @@ export class LocalSupabase {
       .insert({
         slug: p.slug,
         name: p.name,
-        category: p.category,
         kind: p.category === 'kit' ? 'item' : 'ticket',
         price_pence: p.pricePence,
         asks_attendee_name: p.asksAttendeeName ?? false,
@@ -60,6 +59,9 @@ export class LocalSupabase {
       .single<{ id: string }>();
     if (error) throw error;
     this.made.products.push(data.id);
+    // File it under the category with that slug (the four made by the migration: kit, events, camps, fundraisers).
+    const cat = await this.db.from('shop_categories').select('id').eq('slug', p.category).single<{ id: string }>();
+    if (cat.data) await this.db.from('shop_product_categories').insert({ product_id: data.id, category_id: cat.data.id });
     const variants: Record<string, string> = {};
     for (const [i, o] of p.options.entries()) {
       const v = await this.db.from('shop_variants').insert({ product_id: data.id, label: o.label, stock: o.stock, sort: i }).select('id').single<{ id: string }>();

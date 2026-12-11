@@ -13,6 +13,8 @@ export interface ReportRow {
   order: string;
   date: string;
   status: OrderStatus;
+  /** Ticket or entry (confirmed by email) or item (packed). */
+  kind: 'item' | 'ticket';
   buyer: string;
   email: string;
   phone: string;
@@ -46,6 +48,7 @@ export class ShopReport {
             order: orderNumber(o.number),
             date: o.createdAt.slice(0, 10),
             status: o.status,
+            kind: i.kind,
             buyer: o.fullName,
             email: o.email,
             phone: o.phone ?? '',

@@ -12,12 +12,12 @@ insert into auth.users (id, email, aud, role, raw_user_meta_data, email_confirme
 insert into public.club_admins (user_id) values ('b4444444-4444-4444-4444-444444444444');
 
 -- Products (as the database owner, like a seed).
-insert into public.shop_products (id, slug, name, category, kind, price_pence, active, sales_close_at, asks_attendee_name, asks_dietary, asks_child) values
-  ('c0000000-0000-0000-0000-000000000001', 'pgtap-jersey', 'PgTAP Jersey', 'kit', 'item', 3420, true, null, false, false, false),
-  ('c0000000-0000-0000-0000-000000000002', 'pgtap-gala', 'PgTAP Gala Dinner', 'events', 'ticket', 4500, true, now() + interval '30 days', true, true, false),
-  ('c0000000-0000-0000-0000-000000000003', 'pgtap-camp', 'PgTAP Easter Camp', 'camps', 'ticket', 2500, true, now() + interval '30 days', false, false, true),
-  ('c0000000-0000-0000-0000-000000000004', 'pgtap-hidden', 'PgTAP Old Hoodie', 'kit', 'item', 2000, false, null, false, false, false),
-  ('c0000000-0000-0000-0000-000000000005', 'pgtap-closed', 'PgTAP Xmas Social', 'events', 'ticket', 1500, true, now() - interval '1 day', false, false, false);
+insert into public.shop_products (id, slug, name, kind, price_pence, active, sales_close_at, asks_attendee_name, asks_dietary, asks_child) values
+  ('c0000000-0000-0000-0000-000000000001', 'pgtap-jersey', 'PgTAP Jersey', 'item', 3420, true, null, false, false, false),
+  ('c0000000-0000-0000-0000-000000000002', 'pgtap-gala', 'PgTAP Gala Dinner', 'ticket', 4500, true, now() + interval '30 days', true, true, false),
+  ('c0000000-0000-0000-0000-000000000003', 'pgtap-camp', 'PgTAP Easter Camp', 'ticket', 2500, true, now() + interval '30 days', false, false, true),
+  ('c0000000-0000-0000-0000-000000000004', 'pgtap-hidden', 'PgTAP Old Hoodie', 'item', 2000, false, null, false, false, false),
+  ('c0000000-0000-0000-0000-000000000005', 'pgtap-closed', 'PgTAP Xmas Social', 'ticket', 1500, true, now() - interval '1 day', false, false, false);
 insert into public.shop_variants (id, product_id, label, stock, sort) values
   ('d0000000-0000-0000-0000-000000000011', 'c0000000-0000-0000-0000-000000000001', 'Medium', 2, 1),
   ('d0000000-0000-0000-0000-000000000012', 'c0000000-0000-0000-0000-000000000001', 'Large', 0, 2),
@@ -31,7 +31,7 @@ set local role anon;
 set local request.jwt.claims = '{"role": "anon"}';
 select is((select count(*)::int from public.shop_products where slug like 'pgtap-%'), 4, 'shoppers see products on sale, not hidden ones');
 select is((select count(*)::int from public.shop_variants v join public.shop_products p on p.id = v.product_id where p.slug = 'pgtap-hidden'), 0, '... nor a hidden product''s sizes');
-select throws_ok($$ insert into public.shop_products (slug, name, category, kind, price_pence) values ('x', 'X', 'kit', 'item', 1) $$, '42501', null, 'shoppers cannot add products');
+select throws_ok($$ insert into public.shop_products (slug, name, kind, price_pence) values ('x', 'X', 'item', 1) $$, '42501', null, 'shoppers cannot add products');
 reset role;
 
 set local role authenticated;

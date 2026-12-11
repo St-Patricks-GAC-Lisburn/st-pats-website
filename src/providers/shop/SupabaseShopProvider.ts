@@ -8,7 +8,6 @@ interface ProductRow {
   slug: string;
   name: string;
   description: string;
-  category: ShopCategory;
   kind: 'item' | 'ticket';
   price_pence: number;
   active: boolean;
@@ -20,6 +19,7 @@ interface ProductRow {
   asks_dietary: boolean;
   asks_child: boolean;
   shop_variants: { id: string; label: string; price_pence: number | null; stock: number | null; sort: number }[];
+  shop_product_categories: { shop_categories: ShopCategory | null }[];
 }
 
 /** A product as the admin form edits it (new products have no id yet). */
@@ -37,7 +37,10 @@ function toProduct(r: ProductRow): ShopProduct {
     slug: r.slug,
     name: r.name,
     description: r.description,
-    category: r.category,
+    categories: (r.shop_product_categories ?? [])
+      .map((c) => c.shop_categories)
+      .filter((c): c is ShopCategory => Boolean(c))
+      .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name)),
     kind: r.kind,
     pricePence: r.price_pence,
     active: r.active,
@@ -64,9 +67,33 @@ export class SupabaseShopProvider {
 
   /** Products on sale (everyone), or all products (admins). */
   async products(): Promise<ShopProduct[]> {
-    const { data, error } = await this.db.from('shop_products').select('*, shop_variants(*)').order('name');
+    const { data, error } = await this.db.from('shop_products').select('*, shop_variants(*), shop_product_categories(shop_categories(*))').order('name');
     if (error) fail(error);
     return (data as ProductRow[]).map(toProduct);
+  }
+
+  async categories(): Promise<ShopCategory[]> {
+    const { data, error } = await this.db.from('shop_categories').select('*').order('sort').order('name');
+    if (error) fail(error);
+    return data as ShopCategory[];
+  }
+
+  async addCategory(name: string): Promise<void> {
+    const clean = name.trim();
+    if (!clean) fail({ message: 'Give the category a name.' });
+    const slug = clean.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const { error } = await this.db.from('shop_categories').insert({ name: clean, slug, sort: 50 });
+    if (error) fail(error.code === '23505' ? { message: 'There is already a category with that name.' } : error);
+  }
+
+  async removeCategory(id: string): Promise<void> {
+    const { error } = await this.db.from('shop_categories').delete().eq('id', id);
+    if (error) fail(error);
+  }
+
+  async resendReceipt(orderId: string): Promise<void> {
+    const { error } = await this.db.rpc('admin_resend_receipt', { order_id: orderId });
+    if (error) fail(error);
   }
 
   async postage(): Promise<number> {
@@ -92,7 +119,7 @@ export class SupabaseShopProvider {
 
   /** Orders the signed-in person may see: their own (members) or all (admins). */
   async orders(): Promise<ShopOrder[]> {
-    const { data, error } = await this.db.from('shop_orders').select('*, shop_order_items(*)').order('created_at', { ascending: false });
+    const { data, error } = await this.db.from('shop_orders').select('*, shop_order_items(*), shop_receipts(created_at)').order('created_at', { ascending: false });
     if (error) fail(error);
     return (data as Record<string, unknown>[]).map((o) => ({
       id: o.id as string,
@@ -106,6 +133,7 @@ export class SupabaseShopProvider {
       totalPence: o.total_pence as number,
       status: o.status as OrderStatus,
       createdAt: o.created_at as string,
+      receiptSentAt: ((o.shop_receipts as { created_at: string }[] | null) ?? []).map((r) => r.created_at).sort().at(-1) ?? null,
       items: ((o.shop_order_items as Record<string, unknown>[]) ?? []).map((i) => ({
         productId: (i.product_id as string | null) ?? null,
         productName: i.product_name as string,
@@ -133,7 +161,6 @@ export class SupabaseShopProvider {
       slug: draft.slug,
       name: draft.name,
       description: draft.description,
-      category: draft.category,
       kind: draft.kind,
       price_pence: draft.pricePence,
       active: draft.active,
@@ -150,6 +177,14 @@ export class SupabaseShopProvider {
       : await this.db.from('shop_products').insert(row).select('id').single<{ id: string }>();
     if (saved.error) fail(saved.error.code === '23505' ? { message: 'Another product already uses that web address. Change the name slightly.' } : saved.error);
     const productId = saved.data!.id;
+
+    // Categories: exactly the ones ticked.
+    const unfiled = await this.db.from('shop_product_categories').delete().eq('product_id', productId);
+    if (unfiled.error) fail(unfiled.error);
+    if (draft.categories.length) {
+      const filed = await this.db.from('shop_product_categories').insert(draft.categories.map((c) => ({ product_id: productId, category_id: c.id })));
+      if (filed.error) fail(filed.error);
+    }
 
     // Options: remove the ones taken out, then save the rest.
     const keep = draft.variants.filter((v) => v.id).map((v) => v.id!);
