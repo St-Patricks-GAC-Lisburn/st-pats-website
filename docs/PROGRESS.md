@@ -8,6 +8,8 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 **Decide before 28 Feb 2027 (committee):** the shop: A (keep GoDaddy, the default), B (GoDaddy checkout inside our site, needs GoDaddy Payments) or C (Shopify, alongside GoDaddy for the newsletter); see ROADMAP "Shop decision" and Session 5 "Shop options".
 
+**Club shop: Stripe (waiting on access).** The club's Stripe account (already connected to the GoDaddy shop) will be reused. Johny is getting an invite (Settings → Team) to create **test** keys; he pastes them into `.env.local` himself (never in chat), then the Stripe CLI and `stripe login`. Nothing is built for Stripe until then. Plan: Stripe's hosted payment page, orders paid only when Stripe confirms, the Refund button refunds through Stripe (docs/plans/club-shop.md).
+
 **Last Man Standing plan:** for the committee: [docs/plans/last-man-standing.md](plans/last-man-standing.md) (prize split, NI legal check, organisers).
 
 **Privacy page (/privacy/):** built; Johny to confirm the contact address for privacy requests (the communications email) and the "kept only as long as needed" wording for contact and volunteer forms.
