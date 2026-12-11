@@ -10,6 +10,8 @@ export class AccountApp {
   private state: AccountState = { step: 'signed-out' };
   /** A save in progress: outside updates (header, footer) wait until it finishes. */
   private saving = false;
+  /** The password boxes show only after "Change password". */
+  private passwordOpen = false;
 
   constructor(private readonly root: HTMLElement) {
     this.account = new AccountService(memberProvider()!, `${window.location.origin}/account/`);
@@ -51,8 +53,12 @@ export class AccountApp {
         return this.show(await this.account.signInWithPassword(String(f.get('email') ?? ''), String(f.get('password') ?? '')));
       case 'code':
         return this.show(await this.account.verifyCode(String(f.get('code') ?? '')));
-      case 'set-password':
-        return this.show(await this.account.setPassword(String(f.get('password') ?? ''), String(f.get('again') ?? '')));
+      case 'set-password': {
+        const state = await this.account.setPassword(String(f.get('password') ?? ''), String(f.get('again') ?? ''));
+        // Saved: close the boxes. A mistake: keep them open to fix it.
+        this.passwordOpen = 'problem' in state && Boolean(state.problem);
+        return this.show(state);
+      }
       case 'details':
         return this.show(await this.account.saveDetails(String(f.get('name') ?? ''), f.get('adult') === 'on', f.get('newsletter') === 'on'));
       case 'name':
@@ -63,6 +69,14 @@ export class AccountApp {
   }
 
   private async click(action: string): Promise<void> {
+    if (action === 'change-password' || action === 'cancel-password') {
+      this.passwordOpen = action === 'change-password';
+      const { step } = this.state;
+      if (step === 'signed-in') this.show({ step, profile: this.state.profile }, false);
+      if (this.passwordOpen) this.root.querySelector<HTMLInputElement>('#account-new-password')?.focus();
+      else this.root.querySelector<HTMLButtonElement>('[data-action="change-password"]')?.focus();
+      return;
+    }
     if (action === 'email-link') {
       const email = this.root.querySelector<HTMLInputElement>('#account-email')?.value ?? '';
       this.root.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.disabled = true));
@@ -173,18 +187,24 @@ export class AccountApp {
             <label class="account-check"><input id="account-newsletter" type="checkbox"${s.profile.newsletter ? ' checked' : ''}> Send me the club newsletter</label>
             <p class="muted">Club news, fixtures and events by email. One setting per account, so you'll only ever get one copy. Every email has an unsubscribe link too.</p>
           </fieldset>
-          <form data-form="set-password" class="account-password" novalidate>
+          ${this.passwordOpen ? `<form data-form="set-password" class="account-password" id="account-password-form" novalidate>
             <fieldset>
-              <legend>Password</legend>
+              <legend>Change password</legend>
               <p class="muted">Set a password to sign in with your email and password. Email links and codes still work too.</p>
               <label for="account-new-password">New password</label>
               <input id="account-new-password" name="password" type="password" autocomplete="new-password" aria-describedby="account-password-rules">
               <label for="account-new-password-again">New password again</label>
               <input id="account-new-password-again" name="again" type="password" autocomplete="new-password">
               <p class="muted" id="account-password-rules">At least 8 characters, with a letter and a number.</p>
-              <button class="btn btn--navy" type="submit">Save password</button>
+              <p class="account-buttons">
+                <button class="btn btn--navy" type="submit">Save password</button>
+                <button class="btn btn--ghost-dark" type="button" data-action="cancel-password">Cancel</button>
+              </p>
             </fieldset>
-          </form>
+          </form>` : `<div class="account-password-closed">
+            <p><strong>Password</strong><br><span class="muted">Sign in with your email and password, or a link or code.</span></p>
+            <button class="btn btn--ghost-dark" type="button" data-action="change-password" aria-expanded="false" aria-controls="account-password-form">Change password</button>
+          </div>`}
           <p class="muted">Coming soon: your fundraiser entries (such as Last Man Standing) and your shop orders.</p>
           <p><button class="btn btn--ghost-dark" type="button" data-action="sign-out">Sign out</button></p>
           <details class="account-delete">

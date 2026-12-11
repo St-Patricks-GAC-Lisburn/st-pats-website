@@ -34,6 +34,7 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 - Test helper lesson: wait for "Check your email" before opening the link, and always read a new email (a link works once), or the tests flake.
 - Johny couldn't see how to sign in to an existing account (only an email-link box). Now one page, "Sign in or create an account": email and password, or "Email me a sign-in link and code" (the email has both; type the code on the page or click the link). Set or change a password in My account (8+ characters, a letter and a number), with a "password changed" email. Local email wording in `supabase/templates`. Google sign-in to follow. 4 more unit tests (15), 6 more browser tests (18).
 - Walked through it in Johny's browser at phone width as the existing account (walkthrough.aoife@example.com): code sign-in, set a password, safety email, header sign-out, wrong password, right password. Fixed from the walkthrough: the email box emptied after a wrong password; "Password saved" appeared off-screen above the form.
+- Johny: the password boxes shouldn't always show. Now a **Change password** button opens them (cursor in the first box, Cancel closes); saving closes them, a mistake keeps them open. Browser test added (20 login tests).
 
 ## Session 5: 2026-12-09
 

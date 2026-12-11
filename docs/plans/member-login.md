@@ -13,7 +13,7 @@ A website account for club members and supporters, separate from Foireann (Foire
   - **Email link**: "Email me a sign-in link and code", then click the link (any device).
   - **6-digit code** from the same email, typed on the page (handy when the email is on a phone).
   New members and anyone who has forgotten their password use the link or code.
-- **Set or change a password** in My account (8 or more characters, with a letter and a number). Supabase emails the member when it changes.
+- **Set or change a password** in My account, behind a **Change password** button (8 or more characters, with a letter and a number). Supabase emails the member when it changes.
 - **First sign-in:** give your name and confirm you're 18 or over (parents hold accounts for children; no under-18 accounts).
 - **My account:** see your name and email, change your name, sign out.
 - **Delete my account:** removes the account and its details (UK GDPR right to erasure).

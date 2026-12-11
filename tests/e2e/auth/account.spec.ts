@@ -236,3 +236,29 @@ test('a wrong password keeps the email address in the box', async ({ account }) 
   await expect(account.problem).toBeVisible();
   await expect(account.app.getByLabel('Email address')).toHaveValue('someone@example.com');
 });
+
+test('the password boxes only show after Change password', async ({ account, mailbox, page }, info) => {
+  const email = address('tidy.password', info);
+  await account.open();
+  await account.requestLinkAndWait(email);
+  await page.goto(await mailbox.signInLink(email));
+  await account.giveDetails('Tidy Password');
+  const newPassword = account.app.getByLabel('New password', { exact: true });
+  await expect(newPassword).toBeHidden();
+  await expect(account.changePasswordButton).toHaveAttribute('aria-expanded', 'false');
+
+  await account.changePasswordButton.click();
+  await expect(newPassword).toBeVisible();
+  await expect(newPassword).toBeFocused();
+  await account.app.getByRole('button', { name: 'Cancel' }).click();
+  await expect(newPassword).toBeHidden();
+
+  // A mistake keeps the boxes open; success closes them.
+  await account.setPassword('short1');
+  await expect(account.problem).toHaveText('Use at least 8 characters.');
+  await expect(newPassword).toBeVisible();
+  await account.setPassword('Fáilte2027');
+  await expect(account.notice).toContainText('Password saved');
+  await expect(newPassword).toBeHidden();
+  await expect(account.changePasswordButton).toBeVisible();
+});

@@ -40,8 +40,16 @@ export class AccountPage extends BasePage {
     await this.app.getByRole('button', { name: 'Sign in with code' }).click();
   }
 
+  get changePasswordButton(): Locator {
+    return this.app.getByRole('button', { name: 'Change password' });
+  }
+
   async setPassword(password: string, again = password): Promise<void> {
-    await this.app.getByLabel('New password', { exact: true }).fill(password);
+    // The boxes only show after 'Change password' (they stay open after a mistake).
+    const box = this.app.getByLabel('New password', { exact: true });
+    await this.changePasswordButton.or(box).first().waitFor();
+    if (await this.changePasswordButton.isVisible()) await this.changePasswordButton.click();
+    await box.fill(password);
     await this.app.getByLabel('New password again').fill(again);
     await this.app.getByRole('button', { name: 'Save password' }).click();
   }
