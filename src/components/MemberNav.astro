@@ -45,8 +45,11 @@ const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
     const show = (profile: MemberProfile | null) => {
       signIn.hidden = Boolean(profile);
       signedIn.hidden = !profile;
-      setOpen(false);
-      if (!profile) return;
+      // Only close the menu on sign-out: a name or newsletter update mustn't shut it while open.
+      if (!profile) {
+        setOpen(false);
+        return;
+      }
       const { firstName, initials } = greetingFor(profile);
       root.querySelector('.member-nav__name')!.textContent = firstName;
       // The rest of the name is for screen readers: the button reads 'Your account: Aoife Ní Mhurchú'.
@@ -59,7 +62,7 @@ const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
     document.addEventListener('click', (e) => {
       if (!root.contains(e.target as Node)) setOpen(false);
     });
-    root.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !menu.hidden) {
         setOpen(false);
         button.focus();

@@ -154,7 +154,7 @@ test.describe('member login: header and newsletter', () => {
     await page.goto(await mailbox.signInLink(email));
     await account.giveDetails('News Reader', true, true);
     await expect(account.newsletterChoice).toBeChecked();
-    await expect(account.footerNewsletter).toContainText("You're getting the club newsletter");
+    await expect(account.footerNewsletter.getByText("You're getting the club newsletter")).toBeVisible();
     await expect(account.footerNewsletter.getByLabel('Email')).toBeHidden();
 
     await account.newsletterChoice.uncheck();
@@ -165,7 +165,7 @@ test.describe('member login: header and newsletter', () => {
     // Signed in but not subscribed: one click in the footer, on any page.
     await page.goto('/club/');
     await account.footerNewsletter.getByRole('button', { name: 'Send me the club newsletter' }).click();
-    await expect(account.footerNewsletter).toContainText("You're getting the club newsletter");
+    await expect(account.footerNewsletter.getByText("You're getting the club newsletter")).toBeVisible();
     await account.open();
     await expect(account.newsletterChoice).toBeChecked();
   });
@@ -261,4 +261,29 @@ test('the password boxes only show after Change password', async ({ account, mai
   await expect(account.notice).toContainText('Password saved');
   await expect(newPassword).toBeHidden();
   await expect(account.changePasswordButton).toBeVisible();
+});
+
+test('a link asked for in one browser signs you in from another (laptop and phone)', async ({ account, mailbox, browser }, info) => {
+  const email = address('two.devices', info);
+  await account.open();
+  await account.requestLinkAndWait(email);
+  const link = await mailbox.signInLink(email);
+  // The "phone": a separate browser with nothing shared.
+  const phone = await browser.newPage();
+  await phone.goto(link);
+  await expect(new AccountPage(phone).app.getByRole('heading', { name: 'Welcome to St Pats' })).toBeVisible();
+  await phone.close();
+});
+
+test('the header menu closes with Escape and returns focus to the button', async ({ account, mailbox, page }, info) => {
+  const email = address('escape.key', info);
+  await account.open();
+  await account.requestLinkAndWait(email);
+  await page.goto(await mailbox.signInLink(email));
+  await account.giveDetails('Escape Key');
+  await account.openMemberMenu();
+  await expect(account.headerMember).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(account.siteHeader.getByRole('link', { name: 'My account' })).toBeHidden();
+  await expect(account.headerMember).toBeFocused();
 });
