@@ -106,6 +106,24 @@ export class LocalSupabase {
     this.made.users = this.made.users.filter((u) => u !== userId);
   }
 
+  /** Stock left per option, keyed "Product / Option", for the named products. */
+  async stockByProductName(names: string[]): Promise<Record<string, number | null>> {
+    const { data, error } = await this.db.from('shop_products').select('name, shop_variants(label, stock)').in('name', names);
+    if (error) throw error;
+    const out: Record<string, number | null> = {};
+    for (const p of data as { name: string; shop_variants: { label: string; stock: number | null }[] }[]) {
+      for (const v of p.shop_variants) out[`${p.name} / ${v.label}`] = v.stock;
+    }
+    return out;
+  }
+
+  /** How many orders, and their total, for buyers whose email carries the tag. */
+  async ordersByEmailTag(tag: string): Promise<{ count: number; totalPence: number }> {
+    const { data, error } = await this.db.from('shop_orders').select('total_pence').like('email', `%${tag.toLowerCase()}%`).neq('status', 'refunded');
+    if (error) throw error;
+    return { count: data.length, totalPence: (data as { total_pence: number }[]).reduce((n, o) => n + o.total_pence, 0) };
+  }
+
   async stock(variantId: string): Promise<number | null> {
     const { data } = await this.db.from('shop_variants').select('stock').eq('id', variantId).single<{ stock: number | null }>();
     return data?.stock ?? null;

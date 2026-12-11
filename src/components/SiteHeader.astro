@@ -2,11 +2,14 @@
 import { clubInfo } from '../lib/services';
 import MemberNav from './MemberNav.astro';
 
+// While the club's own shop is switched on (PUBLIC_SUPABASE_URL: local for now), Shop goes there;
+// otherwise to the current shop page (GoDaddy products).
+const shopHref = import.meta.env.PUBLIC_SUPABASE_URL ? '/club-shop' : '/shop';
 const links = [
   { href: '/teams', label: 'Teams' },
   { href: '/fixtures', label: 'Fixtures & results' },
   { href: '/news', label: 'News' },
-  { href: '/shop', label: 'Shop' },
+  { href: shopHref, label: 'Shop' },
   { href: '/club', label: 'Club' },
   { href: '/sponsors', label: 'Sponsors' },
   { href: '/contact', label: 'Contact' },
