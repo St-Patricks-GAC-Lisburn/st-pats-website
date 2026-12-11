@@ -8,7 +8,12 @@ A website account for club members and supporters, separate from Foireann (Foire
 
 ## What a member can do (first version)
 
-- **Sign in with a link by email.** No passwords to remember or reset. Enter your email on `/account/`, get an email, tap the link, you're in.
+- **Sign in three ways** (one page: "Sign in or create an account"):
+  - **Email and password**, for members who have set a password.
+  - **Email link**: "Email me a sign-in link and code", then click the link (any device).
+  - **6-digit code** from the same email, typed on the page (handy when the email is on a phone).
+  New members and anyone who has forgotten their password use the link or code.
+- **Set or change a password** in My account (8 or more characters, with a letter and a number). Supabase emails the member when it changes.
 - **First sign-in:** give your name and confirm you're 18 or over (parents hold accounts for children; no under-18 accounts).
 - **My account:** see your name and email, change your name, sign out.
 - **Delete my account:** removes the account and its details (UK GDPR right to erasure).
@@ -17,7 +22,7 @@ A website account for club members and supporters, separate from Foireann (Foire
 - **Footer newsletter box:** signed in and subscribed, it says so (with a link to change it); signed in and not subscribed, one button: "Send me the club newsletter"; signed out, the usual form.
 - **Later sections** (not in this version): "My fundraisers" (Last Man Standing entries), "My orders".
 
-Not in this version: Google or Facebook sign-in, passwords, admin screens (club admins are set in the database by hand for now).
+Not in this version: Google sign-in (planned next), Facebook sign-in, admin screens (club admins are set in the database by hand for now).
 
 ## Who sees what
 
@@ -76,4 +81,4 @@ The existing `npm run test:e2e` keeps working without Docker: the account specs 
 
 - Open sign-up: anyone with an email can make an account (needed for fundraisers). Admin rights are separate.
 - 18+ only; parents hold accounts for children.
-- Email link only for now.
+- Email link, 6-digit code and password (Johny, 11 Dec 2026); Google sign-in to follow.

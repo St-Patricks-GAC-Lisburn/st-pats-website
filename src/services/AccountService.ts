@@ -1,10 +1,10 @@
-import { emailProblem, nameProblem, needsDetails, normaliseEmail, type MemberProfile } from '../domain/Member';
+import { emailProblem, nameProblem, needsDetails, normaliseEmail, passwordProblem, tidyCode, type MemberProfile } from '../domain/Member';
 import { AuthError, type AuthFailure, type AuthProvider } from '../providers/auth/AuthProvider';
 
 /** Where the member is in signing in, and what the account page shows. */
 export type AccountState =
   | { step: 'signed-out'; problem?: string; notice?: string }
-  | { step: 'link-sent'; email: string }
+  | { step: 'link-sent'; email: string; problem?: string }
   | { step: 'needs-details'; profile: MemberProfile; problem?: string }
   | { step: 'signed-in'; profile: MemberProfile; problem?: string; notice?: string }
   | { step: 'deleted' };
@@ -12,6 +12,9 @@ export type AccountState =
 const FAILURE_TEXT: Record<AuthFailure, string> = {
   'rate-limited': 'Too many sign-in emails just now. Wait a minute and try again.',
   'expired-link': 'That sign-in link has expired or was already used. Ask for a new one.',
+  'wrong-password': "That email and password don't match. Try again, or email yourself a sign-in link.",
+  'wrong-code': "That code isn't right or has expired. Check the newest email, or ask for a new one.",
+  'weak-password': 'Choose a stronger password: at least 8 characters, with a letter and a number.',
   unavailable: "We couldn't reach the sign-in service. Check your connection and try again.",
   unknown: 'Something went wrong. Try again, or contact the club if it keeps happening.',
 };
@@ -26,6 +29,8 @@ function problemText(err: unknown): string {
  */
 export class AccountService {
   private profile: MemberProfile | null = null;
+  /** Where the last sign-in email went, for the code. */
+  private linkSentTo = '';
 
   constructor(
     private readonly auth: AuthProvider,
@@ -53,9 +58,43 @@ export class AccountService {
     const tidy = normaliseEmail(email);
     try {
       await this.auth.sendSignInLink(tidy, this.redirectTo);
+      this.linkSentTo = tidy;
       return { step: 'link-sent', email: tidy };
     } catch (err) {
       return { step: 'signed-out', problem: problemText(err) };
+    }
+  }
+
+  async signInWithPassword(email: string, password: string): Promise<AccountState> {
+    const problem = emailProblem(email) ?? (password ? null : 'Enter your password.');
+    if (problem) return { step: 'signed-out', problem };
+    try {
+      return this.stateFor(await this.auth.signInWithPassword(normaliseEmail(email), password));
+    } catch (err) {
+      return { step: 'signed-out', problem: problemText(err) };
+    }
+  }
+
+  /** Signs in with the 6-digit code from the email just sent to `email`. */
+  async verifyCode(code: string, email = this.linkSentTo): Promise<AccountState> {
+    const tidy = tidyCode(code);
+    if (!tidy) return { step: 'link-sent', email, problem: 'Enter the 6-digit code from the email.' };
+    try {
+      return this.stateFor(await this.auth.verifyCode(email, tidy));
+    } catch (err) {
+      return { step: 'link-sent', email, problem: problemText(err) };
+    }
+  }
+
+  async setPassword(password: string, again: string): Promise<AccountState> {
+    const profile = this.profile!;
+    const problem = passwordProblem(password) ?? (password === again ? null : "The two passwords don't match.");
+    if (problem) return { step: 'signed-in', profile, problem };
+    try {
+      await this.auth.setPassword(password);
+      return { step: 'signed-in', profile, notice: 'Password saved. Next time you can sign in with your email and password.' };
+    } catch (err) {
+      return { step: 'signed-in', profile, problem: problemText(err) };
     }
   }
 

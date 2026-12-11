@@ -12,6 +12,8 @@ interface ProfileRow {
 function failureFrom(error: { status?: number; code?: string; message?: string } | null | undefined): AuthFailure {
   if (!error) return 'unknown';
   if (error.status === 429 || /rate.?limit/i.test(error.code ?? error.message ?? '')) return 'rate-limited';
+  if (error.code === 'invalid_credentials') return 'wrong-password';
+  if (error.code === 'weak_password') return 'weak-password';
   if (error.code === 'otp_expired' || /expired|invalid.*(token|link)/i.test(error.message ?? '')) return 'expired-link';
   if (error.status === 0 || /fetch|network/i.test(error.message ?? '')) return 'unavailable';
   return 'unknown';
@@ -35,6 +37,23 @@ export class SupabaseAuthProvider implements AuthProvider {
 
   async sendSignInLink(email: string, redirectTo: string): Promise<void> {
     const { error } = await this.client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo, shouldCreateUser: true } }).catch((e: Error) => ({ error: { status: 0, message: e.message } }));
+    if (error) throw new AuthError(failureFrom(error), error.message);
+  }
+
+  async signInWithPassword(email: string, password: string): Promise<MemberProfile> {
+    const { data, error } = await this.client.auth.signInWithPassword({ email, password });
+    if (error || !data.user) throw new AuthError(error?.code === 'invalid_credentials' || error?.status === 400 ? 'wrong-password' : failureFrom(error), error?.message);
+    return this.profileFor(data.user.id, data.user.email ?? email);
+  }
+
+  async verifyCode(email: string, code: string): Promise<MemberProfile> {
+    const { data, error } = await this.client.auth.verifyOtp({ email, token: code, type: 'email' });
+    if (error || !data.user) throw new AuthError(error?.status === 429 ? 'rate-limited' : 'wrong-code', error?.message);
+    return this.profileFor(data.user.id, data.user.email ?? email);
+  }
+
+  async setPassword(password: string): Promise<void> {
+    const { error } = await this.client.auth.updateUser({ password });
     if (error) throw new AuthError(failureFrom(error), error.message);
   }
 

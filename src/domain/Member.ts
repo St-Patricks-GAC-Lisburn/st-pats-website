@@ -34,6 +34,22 @@ export function nameProblem(name: string): string | null {
   return null;
 }
 
+export const PASSWORD_MIN = 8;
+
+/** The same rules as the login service: 8 or more characters, with a letter and a number. */
+export function passwordProblem(password: string): string | null {
+  if (!password) return 'Enter a password.';
+  if (password.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
+  if (!/\p{L}/u.test(password) || !/\d/.test(password)) return 'Use at least one letter and one number.';
+  return null;
+}
+
+/** The 6-digit code from the sign-in email, or null if it isn't one. */
+export function tidyCode(code: string): string | null {
+  const digits = code.replace(/\s+/g, '');
+  return /^\d{6}$/.test(digits) ? digits : null;
+}
+
 /** What the header shows: the first name (initials on a phone). */
 export function greetingFor(profile: Pick<MemberProfile, 'fullName'>): { firstName: string; initials: string } {
   const parts = (profile.fullName ?? '').trim().split(/\s+/).filter(Boolean);

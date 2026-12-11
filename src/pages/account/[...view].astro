@@ -53,6 +53,13 @@ export function getStaticPaths() {
     outline: none;
   }
 
+  /* Clear of the sticky header when the page moves to it. */
+  .account-card h2,
+  .account-card [role='alert'],
+  .account-card [role='status'] {
+    scroll-margin-top: 96px;
+  }
+
   .account-card p {
     margin: 0;
   }
@@ -113,6 +120,42 @@ export function getStaticPaths() {
   .account-details dd {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .account-or {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--ink-soft);
+    margin: 0.25rem 0 !important;
+  }
+
+  .account-or::before,
+  .account-or::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--line);
+  }
+
+  .account-code input {
+    max-width: 10rem;
+    font-size: 1.4rem;
+    letter-spacing: 0.3em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .account-password fieldset {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .account-password legend {
+    font-weight: 700;
+    padding: 0 0.3rem;
   }
 
   .account-newsletter {

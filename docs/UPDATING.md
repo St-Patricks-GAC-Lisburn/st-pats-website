@@ -293,6 +293,7 @@ Website accounts are in Supabase (docs/plans/member-login.md), separate from Foi
   ```
 
   then **Download CSV** and upload it to GoDaddy Email Marketing as for the footer form (above). GoDaddy keeps one contact per email address, so someone who signed up both ways appears once. An account holder who unticks the box should also be unsubscribed in GoDaddy (Customers → find them → Unsubscribe).
+- **Sign-in emails (before switching on):** Supabase dashboard → Authentication → Emails → Templates. Use the wording in `supabase/templates/sign-in.html` for both **Magic link** and **Confirm signup** (subject "Your St Pats sign-in link and code"), and `password-changed.html` for **Password changed**. Authentication → Sign In / Providers → Email: minimum password length 8, "letters and digits".
 - **Make someone a club admin:** Table Editor → `club_admins` → Insert row → their `user_id` (from Authentication → Users).
 - **Delete an account on request:** members can do it themselves (My account → Delete my account), or Authentication → Users → the user → Delete.
 

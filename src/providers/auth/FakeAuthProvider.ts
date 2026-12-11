@@ -7,6 +7,10 @@ export class FakeAuthProvider implements AuthProvider {
   readonly accounts = new Map<string, MemberProfile>();
   /** How many times a profile was saved. */
   saves = 0;
+  /** The code in the last sign-in email. */
+  lastCode = '';
+  private readonly passwords = new Map<string, string>();
+  private readonly codes = new Map<string, string>();
   private signedIn: string | null = null;
   private nextFailure: AuthFailure | null = null;
 
@@ -15,6 +19,10 @@ export class FakeAuthProvider implements AuthProvider {
     const existing = this.accounts.get(email);
     this.accounts.set(email, { id: existing?.id ?? `user-${this.accounts.size + 1}`, email, fullName: null, adultConfirmedAt: null, newsletter: false, ...existing, ...details });
     this.signedIn = email;
+  }
+
+  setPasswordFor(email: string, password: string): void {
+    this.passwords.set(email, password);
   }
 
   failNextWith(reason: AuthFailure): void {
@@ -32,6 +40,28 @@ export class FakeAuthProvider implements AuthProvider {
   async sendSignInLink(email: string, redirectTo: string): Promise<void> {
     this.check();
     this.linksSent.push({ email, redirectTo });
+    this.lastCode = String(100000 + this.linksSent.length * 7919).slice(0, 6);
+    this.codes.set(email, this.lastCode);
+  }
+
+  async signInWithPassword(email: string, password: string): Promise<MemberProfile> {
+    this.check();
+    if (!this.accounts.has(email) || this.passwords.get(email) !== password) throw new AuthError('wrong-password');
+    this.signedIn = email;
+    return { ...this.accounts.get(email)! };
+  }
+
+  async verifyCode(email: string, code: string): Promise<MemberProfile> {
+    this.check();
+    if (this.codes.get(email) !== code) throw new AuthError('wrong-code');
+    this.codes.delete(email);
+    this.signIn(email);
+    return { ...this.accounts.get(email)! };
+  }
+
+  async setPassword(password: string): Promise<void> {
+    this.check();
+    this.passwords.set(this.signedIn!, password);
   }
 
   async currentProfile(): Promise<MemberProfile | null> {

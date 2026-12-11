@@ -44,6 +44,14 @@ export class Mailbox {
     return this.linkIn(await this.latestTo(to));
   }
 
+  /** The 6-digit code in a sign-in email already read. */
+  codeIn(mail: { text: string; html: string }): string {
+    // The code stands on its own; digits inside the link's token don't count.
+    const match = /(?:^|>|\s)(\d{6})(?:<|\s|$)/m.exec(mail.html) ?? /(?:^|\s)(\d{6})(?:\s|$)/m.exec(mail.text);
+    if (!match) throw new Error('No 6-digit code in the email');
+    return match[1]!;
+  }
+
   /** The sign-in link in an email already read. */
   linkIn(mail: { html: string; text: string }): string {
     const match = /href="([^"]*\/auth\/v1\/verify[^"]*)"/.exec(mail.html) ?? /(https?:\/\/\S*\/auth\/v1\/verify\S*)/.exec(mail.text);

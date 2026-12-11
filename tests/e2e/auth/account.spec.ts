@@ -170,3 +170,69 @@ test.describe('member login: header and newsletter', () => {
     await expect(account.newsletterChoice).toBeChecked();
   });
 });
+
+test.describe('member login: passwords and codes', () => {
+  test('sign up with the code from the email, set a password, then sign in with it', async ({ account, mailbox, page }, info) => {
+    const email = address('code.reader', info);
+    await account.open();
+    await expect(account.app.getByRole('heading', { name: 'Sign in or create an account' })).toBeVisible();
+
+    await account.requestLinkAndWait(email);
+    const mail = await mailbox.latestTo(email);
+    expect(mail.subject).toBe('Your St Pats sign-in link and code');
+    await account.enterCode('12');
+    await expect(account.problem).toHaveText('Enter the 6-digit code from the email.');
+    await account.enterCode('000000');
+    await expect(account.problem).toHaveText("That code isn't right or has expired. Check the newest email, or ask for a new one.");
+    await account.enterCode(mailbox.codeIn(mail));
+    await account.giveDetails('Code Reader');
+    await expect(account.app.getByRole('heading', { name: 'Hello, Code Reader' })).toBeVisible();
+
+    await account.setPassword('short1');
+    await expect(account.problem).toHaveText('Use at least 8 characters.');
+    await account.setPassword('Fáilte2027', 'Failte2027');
+    await expect(account.problem).toHaveText("The two passwords don't match.");
+    await account.setPassword('Fáilte2027');
+    await expect(account.notice).toHaveText('Password saved. Next time you can sign in with your email and password.');
+    // A safety email goes to the member.
+    expect((await mailbox.latestTo(email)).subject).toBe('Your St Pats password was changed');
+
+    await account.signOut();
+    await account.signInWithPassword(email, '');
+    await expect(account.problem).toHaveText('Enter your password.');
+    await account.signInWithPassword(email, 'Wrong-one1');
+    await expect(account.problem).toHaveText("That email and password don't match. Try again, or email yourself a sign-in link.");
+    await account.signInWithPassword(email, 'Fáilte2027');
+    await expect(account.app.getByRole('heading', { name: 'Hello, Code Reader' })).toBeVisible();
+    await expect(account.headerMember).toBeVisible();
+    await page.reload();
+    await expect(account.app.getByRole('heading', { name: 'Hello, Code Reader' })).toBeVisible();
+  });
+
+  test('forgotten password: the email link still signs you in', async ({ account, mailbox, page }, info) => {
+    const email = address('forgot.pass', info);
+    await account.open();
+    await account.requestLinkAndWait(email);
+    await page.goto(await mailbox.signInLink(email));
+    await account.giveDetails('Forgot Pass');
+    await account.setPassword('Fáilte2027');
+    await expect(account.notice).toContainText('Password saved');
+    await account.signOut();
+
+    await account.signInWithPassword(email, 'NotMine2027');
+    await expect(account.problem).toContainText('email yourself a sign-in link');
+    await page.waitForTimeout(1_100);
+    await account.requestLinkAndWait(email);
+    await page.goto(await mailbox.signInLink(email));
+    await expect(account.app.getByRole('heading', { name: 'Hello, Forgot Pass' })).toBeVisible();
+    await account.setPassword('NewPass2027');
+    await expect(account.notice).toContainText('Password saved');
+  });
+});
+
+test('a wrong password keeps the email address in the box', async ({ account }) => {
+  await account.open();
+  await account.signInWithPassword('someone@example.com', 'Wrong-one1');
+  await expect(account.problem).toBeVisible();
+  await expect(account.app.getByLabel('Email address')).toHaveValue('someone@example.com');
+});

@@ -19,13 +19,31 @@ export class AccountPage extends BasePage {
 
   async requestLink(email: string): Promise<void> {
     await this.app.getByLabel('Email address').fill(email);
-    await this.app.getByRole('button', { name: 'Email me a sign-in link' }).click();
+    await this.app.getByRole('button', { name: 'Email me a sign-in link and code' }).click();
   }
 
   /** Asks for a link and waits until the page says it's sent. */
   async requestLinkAndWait(email: string): Promise<void> {
     await this.requestLink(email);
     await this.app.getByRole('heading', { name: 'Check your email' }).waitFor();
+  }
+
+  async signInWithPassword(email: string, password: string): Promise<void> {
+    await this.app.getByLabel('Email address').fill(email);
+    await this.app.getByLabel('Password', { exact: true }).fill(password);
+    await this.app.getByRole('button', { name: 'Sign in', exact: true }).click();
+  }
+
+  /** On the "Check your email" step: type the 6-digit code instead of clicking the link. */
+  async enterCode(code: string): Promise<void> {
+    await this.app.getByLabel('6-digit code').fill(code);
+    await this.app.getByRole('button', { name: 'Sign in with code' }).click();
+  }
+
+  async setPassword(password: string, again = password): Promise<void> {
+    await this.app.getByLabel('New password', { exact: true }).fill(password);
+    await this.app.getByLabel('New password again').fill(again);
+    await this.app.getByRole('button', { name: 'Save password' }).click();
   }
 
   async giveDetails(name: string, adult = true, newsletter = false): Promise<void> {

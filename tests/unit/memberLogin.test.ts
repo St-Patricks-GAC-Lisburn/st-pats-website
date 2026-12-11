@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailProblem, greetingFor, nameProblem, needsDetails, normaliseEmail } from '../../src/domain/Member';
+import { emailProblem, greetingFor, nameProblem, needsDetails, normaliseEmail, passwordProblem } from '../../src/domain/Member';
 import { AccountService } from '../../src/services/AccountService';
 import { FakeAuthProvider } from '../../src/providers/auth/FakeAuthProvider';
 
@@ -115,5 +115,57 @@ describe('the header', () => {
     expect(greetingFor({ fullName: 'Aoife Ní Mhurchú' })).toEqual({ firstName: 'Aoife', initials: 'AM' });
     expect(greetingFor({ fullName: 'Seán' })).toEqual({ firstName: 'Seán', initials: 'S' });
     expect(greetingFor({ fullName: null })).toEqual({ firstName: 'Your account', initials: '' });
+  });
+});
+
+describe('passwords and codes', () => {
+  it('checks passwords: 8 or more characters, with a letter and a number', () => {
+    expect(passwordProblem('')).toBe('Enter a password.');
+    expect(passwordProblem('short1')).toBe('Use at least 8 characters.');
+    expect(passwordProblem('abcdefgh')).toBe('Use at least one letter and one number.');
+    expect(passwordProblem('12345678')).toBe('Use at least one letter and one number.');
+    expect(passwordProblem('Fáilte2027')).toBeNull();
+  });
+
+  it('signs in with email and password', async () => {
+    const auth = new FakeAuthProvider();
+    auth.signIn('aoife@example.com', { fullName: 'Aoife', adultConfirmedAt: '2026-12-11T10:00:00Z' });
+    auth.setPasswordFor('aoife@example.com', 'Fáilte2027');
+    await auth.signOut();
+    const account = new AccountService(auth, redirect);
+    expect(await account.signInWithPassword('aoife@example.com', '')).toEqual({ step: 'signed-out', problem: 'Enter your password.' });
+    expect(await account.signInWithPassword('aoife@example.com', 'wrong-one1')).toEqual({
+      step: 'signed-out',
+      problem: "That email and password don't match. Try again, or email yourself a sign-in link.",
+    });
+    expect(await account.signInWithPassword(' Aoife@Example.com ', 'Fáilte2027')).toMatchObject({ step: 'signed-in', profile: { fullName: 'Aoife' } });
+  });
+
+  it('signs in with the 6-digit code from the email', async () => {
+    const auth = new FakeAuthProvider();
+    const account = new AccountService(auth, redirect);
+    await account.requestLink('new.member@example.com');
+    expect(await account.verifyCode('12')).toEqual({ step: 'link-sent', email: 'new.member@example.com', problem: 'Enter the 6-digit code from the email.' });
+    expect(await account.verifyCode('000000')).toEqual({
+      step: 'link-sent',
+      email: 'new.member@example.com',
+      problem: "That code isn't right or has expired. Check the newest email, or ask for a new one.",
+    });
+    expect(await account.verifyCode(` ${auth.lastCode} `)).toMatchObject({ step: 'needs-details', profile: { email: 'new.member@example.com' } });
+  });
+
+  it('sets a password in My account, then it signs in', async () => {
+    const auth = new FakeAuthProvider();
+    auth.signIn('brendan@example.com', { fullName: 'Brendan', adultConfirmedAt: '2026-12-11T10:00:00Z' });
+    const account = new AccountService(auth, redirect);
+    await account.start();
+    expect(await account.setPassword('short1', 'short1')).toMatchObject({ step: 'signed-in', problem: 'Use at least 8 characters.' });
+    expect(await account.setPassword('Fáilte2027', 'Failte2027')).toMatchObject({ problem: "The two passwords don't match." });
+    expect(await account.setPassword('Fáilte2027', 'Fáilte2027')).toMatchObject({
+      step: 'signed-in',
+      notice: 'Password saved. Next time you can sign in with your email and password.',
+    });
+    await account.signOut();
+    expect(await account.signInWithPassword('brendan@example.com', 'Fáilte2027')).toMatchObject({ step: 'signed-in' });
   });
 });
