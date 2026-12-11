@@ -1,6 +1,7 @@
-import { orderNumber, type OrderStatus, type ShopOrder } from '../domain/shop/ClubShop';
+import { orderNumber, type OrderStatus, type ShopOrder, type ShopOrderItem } from '../domain/shop/ClubShop';
 
 export interface ReportFilter {
+  /** A product's id, or "name:<product name>" for one no longer in the shop (see productChoices). */
   productId?: string;
   /** Inclusive dates, YYYY-MM-DD. */
   from?: string;
@@ -22,6 +23,9 @@ export interface ReportRow {
   option: string;
   quantity: number;
   amountPence: number;
+  /** On the order's first line only (blank on the rest), so a spreadsheet's columns add up. Not shown with a product chosen. */
+  postagePence: number | null;
+  orderTotalPence: number | null;
   attendee: string;
   dietary: string;
   child: string;
@@ -31,6 +35,24 @@ export interface ReportRow {
 /** Reports for club admins: who bought what, totals by product and month, CSV. */
 export class ShopReport {
   constructor(private readonly orders: ShopOrder[]) {}
+
+  /**
+   * The products to report on: those in the shop, then any sold but since deleted. Each order
+   * keeps the product's name, option and price as sold, so deleted products still report by name.
+   */
+  productChoices(products: { id: string; name: string }[]): { value: string; label: string }[] {
+    // A deleted product's order lines lose their link to it (the database sets it to null).
+    const gone = new Set(this.orders.flatMap((o) => o.items).filter((i) => !i.productId).map((i) => i.productName));
+    return [
+      ...products.map((p) => ({ value: p.id, label: p.name })),
+      ...[...gone].sort((a, b) => a.localeCompare(b)).map((name) => ({ value: `name:${name}`, label: `${name} (removed)` })),
+    ];
+  }
+
+  private static matches(i: ShopOrderItem, productId?: string): boolean {
+    if (!productId) return true;
+    return productId.startsWith('name:') ? !i.productId && i.productName === productId.slice(5) : i.productId === productId;
+  }
 
   private inRange(o: ShopOrder, f: ReportFilter): boolean {
     const day = o.createdAt.slice(0, 10);
@@ -43,8 +65,8 @@ export class ShopReport {
       .filter((o) => this.inRange(o, filter))
       .flatMap((o) =>
         o.items
-          .filter((i) => !filter.productId || i.productId === filter.productId)
-          .map((i) => ({
+          .filter((i) => ShopReport.matches(i, filter.productId))
+          .map((i, n) => ({
             order: orderNumber(o.number),
             date: o.createdAt.slice(0, 10),
             status: o.status,
@@ -56,6 +78,8 @@ export class ShopReport {
             option: i.variantLabel,
             quantity: i.quantity,
             amountPence: i.unitPence * i.quantity,
+            postagePence: filter.productId ? null : n === 0 ? o.postagePence : null,
+            orderTotalPence: filter.productId ? null : n === 0 ? o.totalPence : null,
             attendee: i.attendeeName ?? '',
             dietary: i.dietary ?? '',
             child: i.childName ?? '',
@@ -73,8 +97,8 @@ export class ShopReport {
   } {
     // With a product chosen, an order counts by that product's lines only.
     const amount = (o: ShopOrder) =>
-      filter.productId ? o.items.filter((i) => i.productId === filter.productId).reduce((n, i) => n + i.unitPence * i.quantity, 0) : o.totalPence;
-    const all = this.orders.filter((o) => this.inRange(o, { ...filter, includeRefunded: true }) && (!filter.productId || o.items.some((i) => i.productId === filter.productId)));
+      filter.productId ? o.items.filter((i) => ShopReport.matches(i, filter.productId)).reduce((n, i) => n + i.unitPence * i.quantity, 0) : o.totalPence;
+    const all = this.orders.filter((o) => this.inRange(o, { ...filter, includeRefunded: true }) && (!filter.productId || o.items.some((i) => ShopReport.matches(i, filter.productId))));
     const paid = all.filter((o) => o.status !== 'refunded');
     const byProduct = new Map<string, { quantity: number; salesPence: number }>();
     const byMonth = new Map<string, { orders: number; salesPence: number }>();
@@ -84,7 +108,7 @@ export class ShopReport {
       m.salesPence += amount(o);
       byMonth.set(o.createdAt.slice(0, 7), m);
       for (const i of o.items) {
-        if (filter.productId && i.productId !== filter.productId) continue;
+        if (!ShopReport.matches(i, filter.productId)) continue;
         const p = byProduct.get(i.productName) ?? { quantity: 0, salesPence: 0 };
         p.quantity += i.quantity;
         p.salesPence += i.unitPence * i.quantity;
@@ -101,10 +125,11 @@ export class ShopReport {
   }
 
   csv(rows: ReportRow[]): string {
+    const money = (p: number | null) => (p === null ? '' : (p / 100).toFixed(2));
     const esc = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-    const head = ['Order', 'Date', 'Status', 'Buyer', 'Email', 'Mobile', 'Product', 'Option', 'Qty', 'Amount', 'Ticket name', 'Dietary', 'Child', 'Age group'];
+    const head = ['Order', 'Date', 'Status', 'Buyer', 'Email', 'Mobile', 'Product', 'Option', 'Qty', 'Amount', 'Postage', 'Order total', 'Ticket name', 'Dietary', 'Child', 'Age group'];
     const body = rows.map((r) =>
-      [r.order, r.date, r.status, r.buyer, r.email, r.phone, r.product, r.option, r.quantity, (r.amountPence / 100).toFixed(2), r.attendee, r.dietary, r.child, r.ageGroup].map(esc).join(','),
+      [r.order, r.date, r.status, r.buyer, r.email, r.phone, r.product, r.option, r.quantity, money(r.amountPence), money(r.postagePence), money(r.orderTotalPence), r.attendee, r.dietary, r.child, r.ageGroup].map(esc).join(','),
     );
     return [head.join(','), ...body].join('\n') + '\n';
   }

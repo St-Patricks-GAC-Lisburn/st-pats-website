@@ -86,6 +86,12 @@ export class SupabaseShopProvider {
     if (error) fail(error.code === '23505' ? { message: 'There is already a category with that name.' } : error);
   }
 
+  /** Deletes a product for good. Orders keep its name, option and price, so reports still show its sales. */
+  async deleteProduct(id: string): Promise<void> {
+    const { error } = await this.db.from('shop_products').delete().eq('id', id);
+    if (error) fail(error);
+  }
+
   async removeCategory(id: string): Promise<void> {
     const { error } = await this.db.from('shop_categories').delete().eq('id', id);
     if (error) fail(error);

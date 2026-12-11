@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test as base, type Browser } from '@playwright/test';
 import { LocalSupabase } from '../api/LocalSupabase';
 import { Mailbox } from '../api/Mailbox';
@@ -19,6 +20,29 @@ const test = base.extend<{ db: LocalSupabase; mailbox: Mailbox; tag: string }>({
   },
   mailbox: async ({ request }, use) => use(new Mailbox(request)),
 });
+
+/** "£1,234.50" or "1234.50" in pence; blank is 0. */
+const pence = (s: string) => (s.trim() ? Math.round(Number(s.replace(/[£,]/g, '')) * 100) : 0);
+
+/** A small CSV reader: quoted fields may hold commas and doubled quotes. */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') (field += '"'), i++;
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') row.push(field), (field = '');
+    else if (c === '\n') row.push(field), rows.push(row), (row = []), (field = '');
+    else field += c;
+  }
+  return rows;
+}
 
 type Line = { product: string; option?: string; qty: number; names?: string[]; dietary?: string[]; children?: [string, string][] };
 type Buyer = { name: string; email: string; password?: string; post?: boolean; lines: Line[] };
@@ -177,6 +201,25 @@ test('an admin adds products in the admin screens; ten people buy at once; the l
   await expect(tiles).toContainText('£75.00');
   for (const c of ['Child Three', 'Child Four']) await expect(who).toContainText(c);
   await expect(who).toContainText(r1!.number ? 'Racer Five' : 'Racer Six');
+
+  // 6b. The spreadsheet for the whole shop (every order in the local database, not just this test's)
+  // adds up to the Sales and Orders tiles: line amounts plus postage, and the order totals.
+  await admin.app.getByLabel('Product or event').selectOption({ label: 'All products' });
+  await admin.app.getByLabel('Include refunded orders in the list').uncheck();
+  const sales = pence((await tiles.locator('.sa-tile', { hasText: 'Sales' }).locator('dd').textContent())!);
+  const orderCount = Number(await tiles.locator('.sa-tile', { hasText: 'Orders' }).locator('dd').textContent());
+  const download = page.waitForEvent('download');
+  await admin.app.getByRole('button', { name: 'Download CSV' }).click();
+  const [head, ...lines] = parseCsv(readFileSync((await (await download).path())!, 'utf8'));
+  const col = (name: string) => head!.indexOf(name);
+  const sum = (name: string) => lines.reduce((n, l) => n + pence(l[col(name)] ?? ''), 0);
+  expect(lines.length).toBeGreaterThan(9);
+  expect(new Set(lines.map((l) => l[col('Order')])).size).toBe(orderCount);
+  expect(sum('Amount') + sum('Postage')).toBe(sales);
+  expect(sum('Order total')).toBe(sales);
+  expect(lines.filter((l) => l[col('Status')] === 'refunded')).toHaveLength(0);
+  const ours = lines.filter((l) => l[col('Email')]!.includes(T.toLowerCase()));
+  expect(ours.reduce((n, l) => n + pence(l[col('Order total')] ?? ''), 0)).toBe(51_850);
 
   // 7. Everyone got a receipt; members see their order in My account ----------------------------------
   for (const b of [...buyers, ...racers].filter((_, i) => i < 8 || [r1, r2][i - 8]!.number)) {

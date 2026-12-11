@@ -156,9 +156,28 @@ describe('reports', () => {
   });
 
   it('downloads as CSV for the treasurer', () => {
-    const csv = report.csv(report.rows({ productId: 'p-gala' })).trim().split('\n');
-    expect(csv[0]).toBe('Order,Date,Status,Buyer,Email,Mobile,Product,Option,Qty,Amount,Ticket name,Dietary,Child,Age group');
-    expect(csv[2]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,"Bob, Jr",,,');
+    const csv = report.csv(report.rows()).trim().split('\n');
+    expect(csv[0]).toBe('Order,Date,Status,Buyer,Email,Mobile,Product,Option,Qty,Amount,Postage,Order total,Ticket name,Dietary,Child,Age group');
+    // Postage and the order total go on the order's first line only, so the columns add up.
+    expect(csv[1]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,0.00,90.00,Ann,Vegetarian,,');
+    expect(csv[2]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,,,"Bob, Jr",,,');
+    // With one product chosen, postage isn't that product's, so those columns stay blank.
+    expect(report.csv(report.rows({ productId: 'p-gala' })).split('\n')[1]).toContain(',45.00,,,Ann,');
+  });
+  it('the spreadsheet tallies: line amounts plus postage equal the order totals, refunds left out', () => {
+    const rows = report.rows({ includeRefunded: false });
+    const lines = rows.reduce((n, r) => n + r.amountPence, 0);
+    const postage = rows.reduce((n, r) => n + (r.postagePence ?? 0), 0);
+    expect(lines + postage).toBe(report.totals().salesPence);
+    expect(rows.reduce((n, r) => n + (r.orderTotalPence ?? 0), 0)).toBe(report.totals().salesPence);
+  });
+
+  it('removed products still report: filter by the name kept on each order', () => {
+    const removed: ShopOrder[] = [{ ...orders[2]!, items: [{ ...orders[2]!.items[0]!, productId: null }] }];
+    const r = new ShopReport(removed);
+    expect(r.productChoices([])).toEqual([{ value: 'name:Easter Camp', label: 'Easter Camp (removed)' }]);
+    expect(r.rows({ productId: 'name:Easter Camp' })).toHaveLength(1);
+    expect(r.totals({ productId: 'name:Easter Camp' })).toMatchObject({ orders: 1, salesPence: 2500 });
   });
 });
 

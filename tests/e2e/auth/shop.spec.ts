@@ -300,4 +300,88 @@ test.describe('club shop: admin', () => {
     await admin.app.getByLabel('Show').selectOption('50');
     await expect(admin.app.locator('.sa-who tbody tr')).toHaveCount(Math.min(50, Number((await admin.app.locator('.sa-pager__count').first().textContent())!.match(/of (\d+)/)![1])));
   });
+
+  test('orders with several items stay short: View items opens them all in a pop-up; Close or Escape shuts it', async ({ admin, account, shop, page, db, tag }) => {
+    const adminEmail = `items.admin.${tag}@example.com`;
+    await db.account(adminEmail, 'Admin2027', 'Items Admin', true);
+    await testProducts(db, tag);
+    await shop.open();
+    await shop.openProduct(`Test Gala ${tag}`);
+    await shop.add(null, 3);
+    await shop.open();
+    await shop.openProduct(`Test Jersey ${tag}`);
+    await shop.add('Medium', 1);
+    await shop.openBasket();
+    for (const [i, n] of ['Ann Items', 'Bob Items', 'Cat Items'].entries()) await shop.fillNth('Name on ticket', i, n);
+    await shop.fillNth('Dietary needs (optional)', 1, 'Gluten free');
+    await shop.checkout({ name: 'Ann Items', email: `items.buyer.${tag}@example.com` }, '4242 4242 4242 4242', true);
+    const number = (await shop.app.getByRole('heading', { name: /Thank you: order SP-\d+/ }).textContent())!.match(/SP-\d+/)![0];
+
+    await account.open();
+    await account.signInWithPassword(adminEmail, 'Admin2027');
+    await expect(account.app.getByRole('heading', { name: /^Hello/ })).toBeVisible();
+    await admin.open();
+    await admin.tab('Orders');
+    const row = admin.orderRow(number);
+    // One line and a button, not every ticket.
+    await expect(row).toContainText('+ 3 more');
+    await expect(row).not.toContainText('Bob Items');
+    const view = row.getByRole('button', { name: `View items in ${number} (4)` });
+
+    await view.click();
+    const dialog = page.getByRole('dialog', { name: `Items in ${number}` });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('tbody tr')).toHaveCount(4);
+    for (const t of ['Name: Ann Items', 'Name: Bob Items', 'Dietary: Gluten free', 'Name: Cat Items', `Test Jersey ${tag}`, 'Confirmed', 'Postage', '£172.70']) await expect(dialog).toContainText(t);
+    expect(await admin.accessibilityProblems()).toEqual([]);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(view).toBeFocused();
+
+    await view.press('Enter');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(view).toBeFocused();
+  });
+
+  test('a deleted product still reports: its sales, buyers and CSV lines stay', async ({ admin, account, shop, page, db, tag }) => {
+    const adminEmail = `gone.admin.${tag}@example.com`;
+    await db.account(adminEmail, 'Admin2027', 'Gone Admin', true);
+    await testProducts(db, tag);
+    await shop.open();
+    await shop.openProduct(`Test Camp ${tag}`);
+    await shop.add(null, 1);
+    await shop.openBasket();
+    await shop.fillNth("Child's name", 0, 'Róisín Gone');
+    await shop.app.getByLabel('Age group').first().selectOption('U10');
+    await shop.checkout({ name: 'Gone Parent', email: `gone.buyer.${tag}@example.com`, phone: '07700 900789' });
+    const number = (await shop.app.getByRole('heading', { name: /Thank you: order SP-\d+/ }).textContent())!.match(/SP-\d+/)![0];
+
+    await account.open();
+    await account.signInWithPassword(adminEmail, 'Admin2027');
+    await expect(account.app.getByRole('heading', { name: /^Hello/ })).toBeVisible();
+    await admin.open();
+    await admin.app.getByRole('button', { name: `Edit Test Camp ${tag}` }).click();
+    await admin.app.getByRole('button', { name: 'Delete product' }).click();
+    await expect(admin.app.getByRole('alert')).toContainText('untick On sale');
+    await admin.app.getByRole('button', { name: `Yes, delete Test Camp ${tag}` }).click();
+    await expect(admin.notice).toContainText(`Deleted: Test Camp ${tag}`);
+    await expect(admin.app.getByRole('button', { name: `Edit Test Camp ${tag}` })).toHaveCount(0);
+
+    await admin.tab('Orders');
+    await expect(admin.orderRow(number)).toContainText(`Test Camp ${tag}`);
+    await admin.tab('Reports');
+    await admin.app.getByLabel('Product or event').selectOption({ label: `Test Camp ${tag} (removed)` });
+    await expect(admin.app.locator('.sa-tiles')).toContainText('£25.00');
+    const who = admin.app.locator('.sa-who');
+    await expect(who).toContainText('Gone Parent');
+    await expect(who).toContainText('07700 900789');
+    await expect(who).toContainText('Róisín Gone (U10)');
+    const download = page.waitForEvent('download');
+    await admin.app.getByRole('button', { name: 'Download CSV' }).click();
+    const csv = readFileSync((await (await download).path())!, 'utf8');
+    expect(csv).toContain(`${number},`);
+    expect(csv).toContain(`Test Camp ${tag},Camp place,1,25.00`);
+  });
 });

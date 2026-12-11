@@ -37,6 +37,9 @@ export class ShopAdminApp {
   private draft: ProductDraft | null = null;
   private filter: ReportFilter = { includeRefunded: true };
   private confirmRefund: string | null = null;
+  private confirmDelete = false;
+  /** The order whose items are open in the pop-up. */
+  private viewItems: string | null = null;
   private categories: ShopCategory[] = [];
   /** Long lists a page at a time: 10, 20, 50 or 100. */
   private pages = { orders: { page: 1, per: 20 }, report: { page: 1, per: 20 } };
@@ -93,6 +96,20 @@ export class ShopAdminApp {
         this.say('');
         this.draft = null;
         this.confirmRefund = null;
+        this.viewItems = null;
+      }
+      if (a === 'view-items') this.viewItems = el.dataset.id!;
+      if (a === 'close-items') return this.closeItems();
+      if (a === 'delete-product') this.confirmDelete = true;
+      if (a === 'keep-product') this.confirmDelete = false;
+      if (a === 'confirm-delete') {
+        const name = this.draft!.name;
+        await this.shop.deleteProduct(this.draft!.id!);
+        this.draft = null;
+        this.confirmDelete = false;
+        // Orders keep the product name; the database clears the link, so reload them too.
+        [this.products, this.orders] = await Promise.all([this.shop.products(), this.shop.orders()]);
+        this.say(`Deleted: ${name}. Its past orders stay, and Reports still list it as "${name} (removed)".`);
       }
       if (a === 'new-product') this.draft = blankDraft();
       if (a === 'edit-product') {
@@ -100,6 +117,7 @@ export class ShopAdminApp {
         this.draft = structuredClone(p);
       }
       if (a === 'cancel-product') this.draft = null;
+      if (a === 'new-product' || a === 'edit-product' || a === 'cancel-product') this.confirmDelete = false;
       if (a === 'add-option') {
         this.readDraft();
         this.draft!.variants.push({ label: '', pricePence: null, stock: null, sort: this.draft!.variants.length });
@@ -262,7 +280,50 @@ export class ShopAdminApp {
     const tabs = TABS.map(([t, label]) => `<button type="button" role="tab" aria-selected="${t === this.tab}" data-action="tab" data-tab="${t}">${label}</button>`).join('');
     const msg = `${this.problem ? `<p class="sa-problem" role="alert">${esc(this.problem)}</p>` : ''}${this.notice ? `<p class="sa-notice" role="status">${esc(this.notice)}</p>` : ''}`;
     const panel = this.tab === 'products' ? this.productsTab() : this.tab === 'orders' ? this.ordersTab() : this.tab === 'reports' ? this.reportsTab() : this.adminsTab();
-    this.root.innerHTML = `<div class="sa-tabs" role="tablist" aria-label="Shop admin">${tabs}</div>${msg}<div role="tabpanel" class="sa-panel">${panel}</div>`;
+    const order = this.tab === 'orders' && this.viewItems ? this.orders.find((o) => o.id === this.viewItems) : undefined;
+    this.root.innerHTML = `<div class="sa-tabs" role="tablist" aria-label="Shop admin">${tabs}</div>${msg}<div role="tabpanel" class="sa-panel">${panel}</div>${order ? this.itemsDialog(order) : ''}`;
+    const dialog = this.root.querySelector<HTMLDialogElement>('dialog.sa-dialog');
+    if (dialog) {
+      // Escape closes it too; so does a click on the dimmed page behind.
+      dialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        this.closeItems();
+      });
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) this.closeItems();
+      });
+      dialog.showModal();
+    }
+  }
+
+  /** Closes the items pop-up and puts focus back on the button that opened it. */
+  private closeItems(): void {
+    const id = this.viewItems;
+    this.viewItems = null;
+    this.render();
+    this.root.querySelector<HTMLButtonElement>(`button[data-action="view-items"][data-id="${id}"]`)?.focus();
+  }
+
+  /** Every item in an order, with ticket names, dietary needs and children, in a pop-up. */
+  private itemsDialog(o: ShopOrder): string {
+    const n = orderNumber(o.number);
+    const rows = o.items
+      .map((i) => {
+        const details = [i.attendeeName && `Name: ${esc(i.attendeeName)}`, i.dietary && `Dietary: ${esc(i.dietary)}`, i.childName && `Child: ${esc(i.childName)} (${esc(i.childAgeGroup ?? '')})`].filter(Boolean).join('<br>');
+        const state = i.kind === 'ticket' ? (o.status === 'refunded' ? 'Cancelled' : 'Confirmed') : '';
+        return `<tr><th scope="row">${esc(i.productName)}</th><td>${esc(i.variantLabel)}</td><td class="num">${i.quantity}</td><td class="num">${gbp(i.unitPence * i.quantity)}</td><td>${details || '<span class="muted">–</span>'}</td><td>${state}</td></tr>`;
+      })
+      .join('');
+    const count = o.items.reduce((s, i) => s + i.quantity, 0);
+    return `<dialog class="sa-dialog" aria-labelledby="sa-dialog-title">
+      <div class="sa-dialog__head"><h2 id="sa-dialog-title">Items in ${n}</h2><button class="btn btn--ghost-dark sa-small" type="button" data-action="close-items">Close</button></div>
+      <p class="muted">${esc(o.fullName)} · ${esc(o.email)} · ${day(o.createdAt)} · ${count} item${count === 1 ? '' : 's'}</p>
+      <div class="sa-table-wrap" tabindex="0" role="region" aria-label="Items in ${n}, scrolls sideways"><table class="sa-table">
+        <thead><tr><th scope="col">Product</th><th scope="col">Option</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Amount</th><th scope="col">Ticket details</th><th scope="col">Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot>${o.postagePence ? `<tr><th scope="row" colspan="3">Postage</th><td class="num">${gbp(o.postagePence)}</td><td colspan="2"></td></tr>` : ''}<tr><th scope="row" colspan="3">Total</th><td class="num"><strong>${gbp(o.totalPence)}</strong></td><td colspan="2"></td></tr></tfoot>
+      </table></div>
+    </dialog>`;
   }
 
   private productsTab(): string {
@@ -336,7 +397,13 @@ export class ShopAdminApp {
         <p><button class="btn btn--ghost-dark" type="button" data-action="add-option">Add another option</button></p>
       </fieldset>
       ${check('active', 'On sale (shown in the shop)', d.active)}
-      <p class="sa-buttons"><button class="btn btn--yellow" type="submit">Save product</button><button class="btn btn--ghost-dark" type="button" data-action="cancel-product">Cancel</button></p>
+      <p class="sa-buttons"><button class="btn btn--yellow" type="submit">Save product</button><button class="btn btn--ghost-dark" type="button" data-action="cancel-product">Cancel</button>${d.id && !this.confirmDelete ? '<button class="btn btn--ghost-dark sa-push" type="button" data-action="delete-product">Delete product</button>' : ''}</p>
+      ${
+        d.id && this.confirmDelete
+          ? `<div class="sa-confirm" role="alert"><p><strong>Delete ${esc(d.name)} for good?</strong> It comes out of the shop and the admin list. Past orders, receipts and reports keep its name and price (Reports list it as "${esc(d.name)} (removed)"). To take it off sale for now, untick <em>On sale</em> and save instead.</p>
+            <p class="sa-buttons"><button class="btn btn--danger" type="button" data-action="confirm-delete">Yes, delete ${esc(d.name)}</button><button class="btn btn--ghost-dark" type="button" data-action="keep-product">Keep it</button></p></div>`
+          : ''
+      }
     </form>`;
   }
 
@@ -355,6 +422,11 @@ export class ShopAdminApp {
               `${i.kind === 'ticket' ? (o.status === 'refunded' ? '<span class="sa-tick sa-tick--off" aria-hidden="true">✗</span> ' : '<span class="sa-tick" aria-hidden="true">✓</span> ') : ''}${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}, ${esc(i.childAgeGroup ?? '')}` : ''}${i.kind === 'ticket' ? `<span class="visually-hidden"> (${o.status === 'refunded' ? 'cancelled' : 'confirmed'})</span>` : ''}`,
           )
           .join('<br>');
+        const lines = o.items.length;
+        const short =
+          lines <= 1
+            ? items
+            : `<span class="sa-items">${esc(o.items[0]!.productName)} (${esc(o.items[0]!.variantLabel)})</span> <span class="muted">+ ${lines - 1} more</span><br><button class="btn btn--ghost-dark sa-small" type="button" data-action="view-items" data-id="${o.id}" aria-haspopup="dialog">View items<span class="visually-hidden"> in ${n}</span> (${lines})</button>`;
         const actions =
           this.confirmRefund === o.id
             ? `<button class="btn btn--danger sa-small" type="button" data-action="confirm-refund" data-id="${o.id}">Yes, refund ${n}</button> <button class="btn btn--ghost-dark sa-small" type="button" data-action="keep">Keep</button>`
@@ -364,7 +436,7 @@ export class ShopAdminApp {
                  ${kit && o.status === 'packed' ? `<button class="btn btn--navy sa-small" type="button" data-action="status" data-status="fulfilled" data-id="${o.id}">Mark done<span class="visually-hidden"> ${n}</span></button>` : ''}
                  ${o.receiptSentAt ? `<button class="btn btn--ghost-dark sa-small" type="button" data-action="resend" data-id="${o.id}">Resend email<span class="visually-hidden"> ${n}</span></button>` : ''}
                  <button class="btn btn--ghost-dark sa-small" type="button" data-action="refund" data-id="${o.id}">Refund<span class="visually-hidden"> ${n}</span></button>`;
-        return `<tr data-status="${o.status}"${kit && o.status === 'paid' ? ' data-todo' : ''}><th scope="row">${n}</th><td>${day(o.createdAt)}</td><td>${esc(o.fullName)}<br><span class="muted">${esc(o.email)}${o.phone ? `<br>${esc(o.phone)}` : ''}</span></td><td>${items}</td><td>${kit ? (o.delivery === 'post' ? 'Post' : 'Collect') : 'Email'}</td><td class="num">${gbp(o.totalPence)}</td><td>${orderStatusText(o)}${sent}</td><td class="sa-actions">${actions}</td></tr>`;
+        return `<tr data-status="${o.status}"${kit && o.status === 'paid' ? ' data-todo' : ''}><th scope="row">${n}</th><td>${day(o.createdAt)}</td><td>${esc(o.fullName)}<br><span class="muted">${esc(o.email)}${o.phone ? `<br>${esc(o.phone)}` : ''}</span></td><td>${short}</td><td>${kit ? (o.delivery === 'post' ? 'Post' : 'Collect') : 'Email'}</td><td class="num">${gbp(o.totalPence)}</td><td>${orderStatusText(o)}${sent}</td><td class="sa-actions">${actions}</td></tr>`;
       })
       .join('');
     return `<p><strong>${todo}</strong> kit order${todo === 1 ? '' : 's'} to pack · ${this.orders.length} orders in all. Tickets and entries are confirmed by email when paid.</p>
@@ -394,7 +466,10 @@ export class ShopAdminApp {
     const rows = report.rows(f);
     const page = paginate(rows, this.pages.report.page, this.pages.report.per);
     this.pages.report.page = page.page;
-    const productOptions = this.products.map((p) => `<option value="${p.id}"${f.productId === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+    const productOptions = report
+      .productChoices(this.products)
+      .map((c) => `<option value="${esc(c.value)}"${f.productId === c.value ? ' selected' : ''}>${esc(c.label)}</option>`)
+      .join('');
     const tile = (label: string, value: string) => `<div class="sa-tile"><dt>${label}</dt><dd>${value}</dd></div>`;
     const max = Math.max(1, ...t.byMonth.map((m) => m.salesPence));
     return `<div class="sa-filters">
