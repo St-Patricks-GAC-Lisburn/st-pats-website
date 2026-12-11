@@ -6,6 +6,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  */
 export class LocalSupabase {
   private readonly db: SupabaseClient;
+  /** What this test made, removed again by cleanup(). */
+  private readonly made = { products: [] as string[], users: [] as string[], emails: [] as string[] };
 
   constructor() {
     const url = process.env.LOCAL_SUPABASE_URL;
@@ -19,6 +21,7 @@ export class LocalSupabase {
     const { data, error } = await this.db.auth.admin.createUser({ email, password, email_confirm: true });
     if (error) throw error;
     const id = data.user.id;
+    this.made.users.push(id);
     await this.db.from('profiles').update({ full_name: fullName, adult_confirmed_at: new Date().toISOString() }).eq('id', id);
     if (admin) {
       const r = await this.db.from('club_admins').insert({ user_id: id });
@@ -56,6 +59,7 @@ export class LocalSupabase {
       .select('id')
       .single<{ id: string }>();
     if (error) throw error;
+    this.made.products.push(data.id);
     const variants: Record<string, string> = {};
     for (const [i, o] of p.options.entries()) {
       const v = await this.db.from('shop_variants').insert({ product_id: data.id, label: o.label, stock: o.stock, sort: i }).select('id').single<{ id: string }>();
@@ -63,6 +67,41 @@ export class LocalSupabase {
       variants[o.label] = v.data.id;
     }
     return { id: data.id, variants };
+  }
+
+  /** Remembers a guest email used by the test, so its orders are removed at the end. */
+  guest(email: string): string {
+    this.made.emails.push(email.toLowerCase());
+    return email;
+  }
+
+  /** Removes the test's orders (for its products or emails), products and accounts. */
+  async cleanup(tag?: string): Promise<void> {
+    if (tag) {
+      // Products made through the admin screens and accounts made by signing up carry the tag.
+      const named = await this.db.from('shop_products').select('id').like('slug', `%${tag.toLowerCase()}%`);
+      this.made.products.push(...(named.data ?? []).map((p: { id: string }) => p.id));
+      const users = await this.db.auth.admin.listUsers({ perPage: 1000 });
+      this.made.users.push(...(users.data?.users ?? []).filter((u) => u.email?.includes(tag.toLowerCase())).map((u) => u.id));
+      const orders = await this.db.from('shop_orders').select('id').like('email', `%${tag.toLowerCase()}%`);
+      const ids = (orders.data ?? []).map((o: { id: string }) => o.id);
+      if (ids.length) await this.db.from('shop_orders').delete().in('id', ids);
+    }
+    if (this.made.products.length) {
+      const items = await this.db.from('shop_order_items').select('order_id').in('product_id', this.made.products);
+      const ids = [...new Set((items.data ?? []).map((i: { order_id: string }) => i.order_id))];
+      if (ids.length) await this.db.from('shop_orders').delete().in('id', ids);
+      await this.db.from('shop_products').delete().in('id', this.made.products);
+    }
+    if (this.made.emails.length) await this.db.from('shop_orders').delete().in('email', this.made.emails);
+    for (const id of this.made.users) await this.db.auth.admin.deleteUser(id).catch(() => undefined);
+  }
+
+  /** Deletes an account, as if from another device or by an admin. */
+  async deleteAccount(userId: string): Promise<void> {
+    const { error } = await this.db.auth.admin.deleteUser(userId);
+    if (error) throw error;
+    this.made.users = this.made.users.filter((u) => u !== userId);
   }
 
   async stock(variantId: string): Promise<number | null> {

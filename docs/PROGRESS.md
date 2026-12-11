@@ -20,6 +20,15 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
 
 ## Session 6: 2026-12-11
 
+### The club's own shop (branch `club-shop`, local only, not pushed)
+
+- Johny asked for the club's own shop on top of member login: products including event tickets (gala dinners, camps, Last Man Standing), admin screens for adding products with pictures and running reports (who bought what, name, email, phone), admins able to make other accounts admins. Decisions: anyone can buy (guest checkout), email required (receipt), mobile optional, guest orders join an account later by confirmed email, pretend payments first then Stripe test mode, ticket details (name per ticket, dietary, child's name and age group). Plan: [docs/plans/club-shop.md](plans/club-shop.md).
+- Database (test-first, 57 new pgTAP tests): `shop_products`, `shop_variants`, `shop_orders`, `shop_order_items`, `shop_receipts`, `place_order` (prices, stock, sales close and ticket details decided in the database; stock taken in the same step), receipts sent through pg_net (local mail viewer locally), admin actions (status, refund with stock back), admins by email (last admin can't be removed), Storage bucket `shop-images` (admins upload). Security point found while planning: guest orders join accounts by email only when the email is **confirmed**, and password sign-ups must confirm their email (on locally, the default on live Supabase).
+- Code and pages: `src/domain/shop`, `src/services/ShopReport.ts`, `src/providers/shop`, `src/lib/shop`; `/club-shop/` (products, product page, basket, checkout, receipt), `/club-shop/admin/` (Products with picture upload and options, Orders, Reports with filters and CSV, Admins), My account → My orders and tickets, header menu → Club shop and (admins) Shop admin. Built only when `PUBLIC_SUPABASE_URL` is set.
+- Tests: 11 unit, 16 shop browser tests (40 login and shop browser tests in all), each cleaning up its own data. All suites pass: 92 database, 140 unit, 40 auth browser, 239 browser.
+- `npm run shop:demo` fills the local shop (8 products with pictures, 24 accounts, 90 orders). Walked through in Johny's browser as walkthrough.aoife@example.com (now an admin): bought two Gala Dinner tickets, receipt in the mail viewer, order in My account, admin products list, reports (£5,669.60 from 86 orders; Gala Dinner who-bought list).
+- Mistakes and fixes: a local `supabase db reset` while fixing the shop migration wiped the local test accounts, including Aoife's (recreated with the same email, password and name); after that, a browser still signed in to the deleted account showed a nameless header button, so the site now checks the account still exists and signs out quietly (browser test added).
+
 ### Member login, first version (branch `member-login`, local only)
 
 - Johny chose Supabase (free plan) and created the project "St Patricks GAC website" under his own account for now (to move to the club's account later). Nothing is connected to it yet: everything was built and tested against a **local** Supabase in Docker.

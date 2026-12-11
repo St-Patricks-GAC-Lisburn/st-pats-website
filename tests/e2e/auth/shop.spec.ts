@@ -14,8 +14,12 @@ const test = base.extend<{ shop: ClubShopPage; admin: ShopAdminPage; account: Ac
   admin: async ({ page }, use) => use(new ShopAdminPage(page)),
   account: async ({ page }, use) => use(new AccountPage(page)),
   mailbox: async ({ request }, use) => use(new Mailbox(request)),
-  db: async ({}, use) => use(new LocalSupabase()),
   tag: async ({}, use, info) => use(`${info.project.name}-${Date.now()}-${info.retry}`),
+  db: async ({ tag }, use) => {
+    const db = new LocalSupabase();
+    await use(db);
+    await db.cleanup(tag);
+  },
 });
 
 async function testProducts(db: LocalSupabase, tag: string) {
@@ -91,6 +95,18 @@ test.describe('club shop: buying', () => {
     await expect(orders).toContainText(number);
     await expect(orders).toContainText(`Test Jersey ${tag}`);
   });
+});
+
+test('an account deleted elsewhere is signed out quietly (no nameless header)', async ({ account, db, page, tag }) => {
+  const email = `deleted.${tag}@example.com`;
+  const id = await db.account(email, 'Gone2027a', 'Soon Gone');
+  await account.open();
+  await account.signInWithPassword(email, 'Gone2027a');
+  await expect(account.headerMember).toBeVisible();
+  await db.deleteAccount(id);
+  await page.goto('/club-shop/');
+  await expect(account.headerSignIn).toBeVisible();
+  await expect(account.headerMember).toBeHidden();
 });
 
 test.describe('club shop: admin', () => {

@@ -119,6 +119,8 @@ Member login (docs/plans/member-login.md) needs a real login service, so it has 
 | `npm run test:db` | Database rules (pgTAP, `supabase/tests/database`): own profile only, can't become admin, delete removes only your own login |
 | `npm run test:e2e:auth` | Browser tests (`tests/e2e/auth`, config `playwright.auth.config.ts`): ask for a link, read it from the local mail viewer (`tests/e2e/api/Mailbox.ts`), sign in, details, change name, sign out, delete, a used link, accessibility, phone width |
 
+The **club shop** (docs/plans/club-shop.md) is tested the same way: `supabase/tests/database/club_shop.test.sql` and `shop_admins.test.sql` (prices and stock in the database, sold out, sales closed, ticket details, guest and member orders, who sees which orders, refunds, admins, pictures), `tests/unit/clubShop.test.ts` (basket, checkout checks, reports, CSV), and `tests/e2e/auth/shop.spec.ts` (buying as a guest, receipts, orders joining an account, the admin screens, accessibility). Shop tests make their own products and accounts through `tests/e2e/api/LocalSupabase.ts` (local service key, never used by the site) and remove them afterwards.
+
 Test addresses are `@example.com` with a unique `+tag` per test, so runs never clash and nothing is delivered. The unit tests (`tests/unit/memberLogin.test.ts`) use `FakeAuthProvider` and need nothing running.
 
 ## Lighthouse

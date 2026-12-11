@@ -60,9 +60,9 @@ export class SupabaseAuthProvider implements AuthProvider {
 
   async currentProfile(): Promise<MemberProfile | null> {
     this.throwIfLinkFailed();
-    const { data, error } = await this.client.auth.getSession();
+    const { error } = await this.client.auth.getSession();
     if (error) throw new AuthError(failureFrom(error), error.message);
-    const user = data.session?.user;
+    const user = await this.checkedUser();
     if (!user) return null;
     return this.profileFor(user.id, user.email ?? '');
   }
@@ -98,9 +98,23 @@ export class SupabaseAuthProvider implements AuthProvider {
 
   /** The signed-in member's profile for the header and footer, without finishing a sign-in link (the account page does that). */
   async signedInProfile(): Promise<MemberProfile | null> {
-    const { data } = await this.client.auth.getSession();
-    const user = data.session?.user;
+    const user = await this.checkedUser();
     return user ? this.profileFor(user.id, user.email ?? '') : null;
+  }
+
+  /**
+   * The signed-in login, checked with Supabase: if the account was deleted elsewhere (another
+   * device, an admin), this browser is quietly signed out instead of showing a nameless account.
+   */
+  private async checkedUser(): Promise<{ id: string; email?: string } | null> {
+    const { data } = await this.client.auth.getSession();
+    if (!data.session) return null;
+    const { data: checked, error } = await this.client.auth.getUser();
+    if (error || !checked.user) {
+      if (error && error.status !== 0 && !/fetch|network/i.test(error.message)) await this.client.auth.signOut({ scope: 'local' });
+      return null;
+    }
+    return checked.user;
   }
 
   /** A link that failed (expired or already used) comes back with the reason in the address. */

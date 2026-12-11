@@ -236,7 +236,9 @@ export class ShopAdminApp {
 
   private productsTab(): string {
     if (this.draft) return this.productForm(this.draft);
-    const rows = this.products
+    // On sale first, then hidden; A to Z within each.
+    const rows = [...this.products]
+      .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
       .map((p) => {
         const left = p.variants.map((v) => `${esc(v.label)}${v.stock !== null ? ` (${v.stock} left)` : ''}`).join(', ');
         return `<tr><th scope="row">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="sa-thumb">` : ''}${esc(p.name)}</th><td>${CATEGORY_LABEL[p.category]}</td><td class="num">${gbp(p.pricePence)}</td><td>${left}</td><td>${p.active ? 'On sale' : 'Hidden'}</td>

@@ -1,6 +1,6 @@
 # Plan: the club's own shop
 
-Status: **being built locally** (branch `club-shop`, from `member-login`, started 11 December 2026). Not on the live site. Replaces the GoDaddy shop only if the committee agrees (see ROADMAP, "Shop decision").
+Status: **working locally with pretend payments** (branch `club-shop`, from `member-login`, 11 December 2026). Next: Stripe test mode, then live email (Resend). Not on the live site. Replaces the GoDaddy shop only if the committee agrees (see ROADMAP, "Shop decision").
 
 ## Why
 
@@ -42,6 +42,12 @@ One shop on the club's own site for kit, **event tickets** (gala dinners, club c
 | Database (pgTAP) | Products visible only when on sale; only admins change products; `place_order`: prices from the database, stock and places, sold out, sales closed, ticket details required, guest and member orders, a receipt queued; members see their own orders (by id or email), not others'; admins see all; refunds put stock back |
 | Unit | Basket, checkout checks (email required, mobile optional, ticket details), reports and CSV, with a fake data provider |
 | Browser | Guest buys kit and a gala ticket, gets the receipt email; signs up later and sees the orders; admin adds an event, sees who bought, filters, downloads CSV, refunds; sold out and sales closed; accessibility and phone width |
+
+## Trying it locally
+
+1. Docker running, `npx supabase start`, `npm run supabase:env`, `npm run dev`.
+2. `npm run shop:demo` fills the local shop: 8 example products with pictures, 24 example member accounts (password `Demo2027`), an admin `shop.admin@example.com` (password `ShopAdmin2027`), and 90 orders over four months with a few refunds. All made up; `@example.com` addresses are never delivered.
+3. Shop: http://localhost:4322/club-shop/ · Admin: http://localhost:4322/club-shop/admin/ (or the header menu → Shop admin) · Receipts: the local mail viewer, http://127.0.0.1:56424. Pay with `4242 4242 4242 4242` (declined: `4000 0000 0000 0002`).
 
 ## Steps
 
