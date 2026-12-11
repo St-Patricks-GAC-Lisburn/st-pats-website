@@ -1,11 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { MemberProfile } from '../../domain/Member';
-import { AuthError, type AuthFailure, type AuthProvider } from './AuthProvider';
+import { AuthError, type AuthFailure, type AuthProvider, type ProfileChanges } from './AuthProvider';
 
 interface ProfileRow {
   id: string;
   full_name: string | null;
   adult_confirmed_at: string | null;
+  newsletter_opt_in: boolean;
 }
 
 function failureFrom(error: { status?: number; code?: string; message?: string } | null | undefined): AuthFailure {
@@ -46,13 +47,14 @@ export class SupabaseAuthProvider implements AuthProvider {
     return this.profileFor(user.id, user.email ?? '');
   }
 
-  async saveProfile(changes: { fullName?: string; adultConfirmed?: boolean }): Promise<MemberProfile> {
+  async saveProfile(changes: ProfileChanges): Promise<MemberProfile> {
     const { data } = await this.client.auth.getSession();
     const user = data.session?.user;
     if (!user) throw new AuthError('expired-link', 'Signed out');
     const update: Partial<ProfileRow> = {};
     if (changes.fullName !== undefined) update.full_name = changes.fullName;
     if (changes.adultConfirmed) update.adult_confirmed_at = new Date().toISOString();
+    if (changes.newsletter !== undefined) update.newsletter_opt_in = changes.newsletter;
     const { error } = await this.client.from('profiles').update(update).eq('id', user.id);
     if (error) throw new AuthError(failureFrom(error), error.message);
     return this.profileFor(user.id, user.email ?? '');
@@ -69,9 +71,16 @@ export class SupabaseAuthProvider implements AuthProvider {
   }
 
   private async profileFor(id: string, email: string): Promise<MemberProfile> {
-    const { data, error } = await this.client.from('profiles').select('id, full_name, adult_confirmed_at').eq('id', id).maybeSingle<ProfileRow>();
+    const { data, error } = await this.client.from('profiles').select('id, full_name, adult_confirmed_at, newsletter_opt_in').eq('id', id).maybeSingle<ProfileRow>();
     if (error) throw new AuthError(failureFrom(error), error.message);
-    return { id, email, fullName: data?.full_name ?? null, adultConfirmedAt: data?.adult_confirmed_at ?? null };
+    return { id, email, fullName: data?.full_name ?? null, adultConfirmedAt: data?.adult_confirmed_at ?? null, newsletter: data?.newsletter_opt_in ?? false };
+  }
+
+  /** The signed-in member's profile for the header and footer, without finishing a sign-in link (the account page does that). */
+  async signedInProfile(): Promise<MemberProfile | null> {
+    const { data } = await this.client.auth.getSession();
+    const user = data.session?.user;
+    return user ? this.profileFor(user.id, user.email ?? '') : null;
   }
 
   /** A link that failed (expired or already used) comes back with the reason in the address. */

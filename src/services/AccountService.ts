@@ -59,12 +59,12 @@ export class AccountService {
     }
   }
 
-  async saveDetails(fullName: string, isAdult: boolean): Promise<AccountState> {
+  async saveDetails(fullName: string, isAdult: boolean, newsletter = false): Promise<AccountState> {
     const profile = this.profile!;
     const problem = nameProblem(fullName) ?? (isAdult ? null : "Tick to confirm you're 18 or over.");
     if (problem) return { step: 'needs-details', profile, problem };
     try {
-      return this.stateFor(await this.auth.saveProfile({ fullName: fullName.trim(), adultConfirmed: true }));
+      return this.stateFor(await this.auth.saveProfile({ fullName: fullName.trim(), adultConfirmed: true, ...(newsletter ? { newsletter: true } : {}) }));
     } catch (err) {
       return { step: 'needs-details', profile, problem: problemText(err) };
     }
@@ -77,6 +77,20 @@ export class AccountService {
     try {
       this.profile = await this.auth.saveProfile({ fullName: fullName.trim() });
       return { step: 'signed-in', profile: this.profile, notice: 'Name saved.' };
+    } catch (err) {
+      return { step: 'signed-in', profile, problem: problemText(err) };
+    }
+  }
+
+  /** Turns the club newsletter on or off. Ticking it again changes nothing: one setting per account. */
+  async setNewsletter(on: boolean): Promise<AccountState> {
+    const profile = this.profile!;
+    if (profile.newsletter === on) {
+      return { step: 'signed-in', profile, notice: on ? "You're already subscribed." : "You're not subscribed." };
+    }
+    try {
+      this.profile = await this.auth.saveProfile({ newsletter: on });
+      return { step: 'signed-in', profile: this.profile, notice: on ? "You're subscribed to the club newsletter." : "You won't get the club newsletter any more." };
     } catch (err) {
       return { step: 'signed-in', profile, problem: problemText(err) };
     }

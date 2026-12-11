@@ -6,9 +6,9 @@ select plan(24);
 -- Two members and an admin, made the way Supabase makes a login.
 insert into auth.users (id, email, aud, role, raw_user_meta_data)
 values
-  ('11111111-1111-1111-1111-111111111111', 'member.one@example.com', 'authenticated', 'authenticated', '{}'),
-  ('22222222-2222-2222-2222-222222222222', 'member.two@example.com', 'authenticated', 'authenticated', '{}'),
-  ('44444444-4444-4444-4444-444444444444', 'admin.four@example.com', 'authenticated', 'authenticated', '{}');
+  ('11111111-1111-1111-1111-111111111111', 'pgtap.member.one@example.invalid', 'authenticated', 'authenticated', '{}'),
+  ('22222222-2222-2222-2222-222222222222', 'pgtap.member.two@example.invalid', 'authenticated', 'authenticated', '{}'),
+  ('44444444-4444-4444-4444-444444444444', 'pgtap.admin.four@example.invalid', 'authenticated', 'authenticated', '{}');
 insert into public.club_admins (user_id) values ('44444444-4444-4444-4444-444444444444');
 
 -- Structure

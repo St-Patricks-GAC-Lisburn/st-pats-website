@@ -1,6 +1,6 @@
 import type { AccountState } from '../../services/AccountService';
 import { AccountService } from '../../services/AccountService';
-import { SupabaseAuthProvider } from '../../providers/auth/SupabaseAuthProvider';
+import { announceMember, memberProvider, onMemberChange } from './memberSession';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -8,13 +8,11 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export class AccountApp {
   private readonly account: AccountService;
   private state: AccountState = { step: 'signed-out' };
+  /** A save in progress: outside updates (header, footer) wait until it finishes. */
+  private saving = false;
 
-  constructor(
-    private readonly root: HTMLElement,
-    url: string,
-    anonKey: string,
-  ) {
-    this.account = new AccountService(new SupabaseAuthProvider(url, anonKey), `${window.location.origin}/account/`);
+  constructor(private readonly root: HTMLElement) {
+    this.account = new AccountService(memberProvider()!, `${window.location.origin}/account/`);
   }
 
   async start(): Promise<void> {
@@ -25,6 +23,20 @@ export class AccountApp {
     this.root.addEventListener('click', (e) => {
       const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
       if (button) void this.click(button.dataset.action!);
+    });
+    this.root.addEventListener('change', (e) => {
+      const box = e.target as HTMLInputElement;
+      if (box.id === 'account-newsletter') void this.newsletter(box.checked);
+    });
+    // Signed out from the header menu: show the sign-in form here too.
+    onMemberChange((profile) => {
+      if (this.saving) return;
+      if (!profile && (this.state.step === 'signed-in' || this.state.step === 'needs-details')) {
+        this.show({ step: 'signed-out', notice: "You're signed out." }, false);
+      }
+      if (profile && this.state.step === 'signed-in' && profile.newsletter !== this.state.profile.newsletter) {
+        this.show({ step: 'signed-in', profile }, false);
+      }
     });
     this.show(await this.account.start());
     // Tidy a sign-in link's details out of the address bar.
@@ -38,7 +50,7 @@ export class AccountApp {
       case 'sign-in':
         return this.show(await this.account.requestLink(String(f.get('email') ?? '')));
       case 'details':
-        return this.show(await this.account.saveDetails(String(f.get('name') ?? ''), f.get('adult') === 'on'));
+        return this.show(await this.account.saveDetails(String(f.get('name') ?? ''), f.get('adult') === 'on', f.get('newsletter') === 'on'));
       case 'name':
         return this.show(await this.account.changeName(String(f.get('name') ?? '')));
       case 'delete':
@@ -51,15 +63,30 @@ export class AccountApp {
     if (action === 'different-email') this.show({ step: 'signed-out' });
   }
 
+  private async newsletter(on: boolean): Promise<void> {
+    const box = this.root.querySelector<HTMLInputElement>('#account-newsletter');
+    if (box) box.disabled = true;
+    this.saving = true;
+    const state = await this.account.setNewsletter(on);
+    this.saving = false;
+    this.show(state);
+    this.root.querySelector<HTMLInputElement>('#account-newsletter')?.focus();
+  }
+
   private busy(form: HTMLFormElement): void {
     form.querySelectorAll('button').forEach((b) => (b.disabled = true));
   }
 
-  private show(state: AccountState): void {
+  /** Draws a step; tells the header and footer who is signed in (unless they told us). */
+  private show(state: AccountState, announce = true): void {
+    const stepChanged = state.step !== this.state.step;
     this.state = state;
     this.root.innerHTML = this.html();
-    // Move focus to the new step's heading, so screen readers announce it.
-    this.root.querySelector<HTMLElement>('h2')?.focus();
+    // A new step: move focus to its heading, so screen readers announce it.
+    if (stepChanged) this.root.querySelector<HTMLElement>('h2')?.focus();
+    if (!announce) return;
+    if (state.step === 'signed-in' || state.step === 'needs-details') announceMember(state.profile);
+    if (state.step === 'signed-out' || state.step === 'deleted') announceMember(null);
   }
 
   private messages(): string {
@@ -98,6 +125,7 @@ export class AccountApp {
             <label for="account-name">Your name</label>
             <input id="account-name" name="name" autocomplete="name" maxlength="80" value="${esc(s.profile.fullName ?? '')}" required>
             <label class="account-check"><input type="checkbox" name="adult"> I'm 18 or over</label>
+            <label class="account-check"><input type="checkbox" name="newsletter"> Send me the club newsletter (optional)</label>
             <button class="btn btn--yellow" type="submit">Save and continue</button>
           </form>
         </section>`;
@@ -111,6 +139,11 @@ export class AccountApp {
             <input id="account-name" name="name" autocomplete="name" maxlength="80" value="${esc(s.profile.fullName ?? '')}">
             <button class="btn btn--navy" type="submit">Save name</button>
           </form>
+          <fieldset class="account-newsletter">
+            <legend>Club newsletter</legend>
+            <label class="account-check"><input id="account-newsletter" type="checkbox"${s.profile.newsletter ? ' checked' : ''}> Send me the club newsletter</label>
+            <p class="muted">Club news, fixtures and events by email. One setting per account, so you'll only ever get one copy. Every email has an unsubscribe link too.</p>
+          </fieldset>
           <p class="muted">Coming soon: your fundraiser entries (such as Last Man Standing) and your shop orders.</p>
           <p><button class="btn btn--ghost-dark" type="button" data-action="sign-out">Sign out</button></p>
           <details class="account-delete">

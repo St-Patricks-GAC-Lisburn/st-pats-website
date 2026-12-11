@@ -1,17 +1,19 @@
 import type { MemberProfile } from '../../domain/Member';
-import { AuthError, type AuthFailure, type AuthProvider } from './AuthProvider';
+import { AuthError, type AuthFailure, type AuthProvider, type ProfileChanges } from './AuthProvider';
 
 /** An in-memory login service for unit tests: records the links it "sends". */
 export class FakeAuthProvider implements AuthProvider {
   readonly linksSent: { email: string; redirectTo: string }[] = [];
   readonly accounts = new Map<string, MemberProfile>();
+  /** How many times a profile was saved. */
+  saves = 0;
   private signedIn: string | null = null;
   private nextFailure: AuthFailure | null = null;
 
   /** Test helper: as if the member had opened their sign-in link. */
-  signIn(email: string, details: Partial<Pick<MemberProfile, 'fullName' | 'adultConfirmedAt'>> = {}): void {
+  signIn(email: string, details: Partial<Pick<MemberProfile, 'fullName' | 'adultConfirmedAt' | 'newsletter'>> = {}): void {
     const existing = this.accounts.get(email);
-    this.accounts.set(email, { id: existing?.id ?? `user-${this.accounts.size + 1}`, email, fullName: null, adultConfirmedAt: null, ...existing, ...details });
+    this.accounts.set(email, { id: existing?.id ?? `user-${this.accounts.size + 1}`, email, fullName: null, adultConfirmedAt: null, newsletter: false, ...existing, ...details });
     this.signedIn = email;
   }
 
@@ -37,9 +39,11 @@ export class FakeAuthProvider implements AuthProvider {
     return this.signedIn ? { ...this.accounts.get(this.signedIn)! } : null;
   }
 
-  async saveProfile(changes: { fullName?: string; adultConfirmed?: boolean }): Promise<MemberProfile> {
+  async saveProfile(changes: ProfileChanges): Promise<MemberProfile> {
     this.check();
+    this.saves++;
     const p = this.accounts.get(this.signedIn!)!;
+    if (changes.newsletter !== undefined) p.newsletter = changes.newsletter;
     if (changes.fullName !== undefined) p.fullName = changes.fullName;
     if (changes.adultConfirmed) p.adultConfirmedAt = new Date().toISOString();
     return { ...p };

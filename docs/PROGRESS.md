@@ -29,6 +29,9 @@ Newest session first. Item numbers refer to section 4 of `docs/CLAUDE_CODE_BRIEF
   - Page `/account/` (only built when `PUBLIC_SUPABASE_URL` is set, so not on the live site): sign in by email link, check your email, first-time name and 18+, my account (change name, sign out), delete my account. 8 browser tests (4 at phone and desktop size) that read the real sign-in emails from the local mail viewer.
 - Local Supabase runs on ports 56420–56429: Johny's other local Supabase projects use the default ports, and Windows reserves 54346–55475.
 - Found while testing: Supabase allows one sign-in email per person per second locally (about a minute live); the page shows "Too many sign-in emails just now. Wait a minute and try again."
+- Johny tried it and asked for an account area at the top right and a newsletter choice in the account. Added, test-first: header account button (name, or initials on narrow screens) with My account and Sign out on every page; newsletter tick at first sign-in and in My account (one setting per account, so never twice; `newsletter_subscribers()` for admins); the footer newsletter box knows when you're signed in. 11 more database tests (35), 3 more unit tests (11), 4 more browser tests (12).
+- Walked through it in Johny's browser (Claude in Chrome): sign in by link, welcome with newsletter, header name and menu on another page, sign out from the header. Found and fixed: the header wrapped at 1366px once the account button was added (nav links now never wrap; initials only between 1080 and 1280px).
+- Test helper lesson: wait for "Check your email" before opening the link, and always read a new email (a link works once), or the tests flake.
 
 ## Session 5: 2026-12-09
 

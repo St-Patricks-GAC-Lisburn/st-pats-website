@@ -22,9 +22,16 @@ export class AccountPage extends BasePage {
     await this.app.getByRole('button', { name: 'Email me a sign-in link' }).click();
   }
 
-  async giveDetails(name: string, adult = true): Promise<void> {
+  /** Asks for a link and waits until the page says it's sent. */
+  async requestLinkAndWait(email: string): Promise<void> {
+    await this.requestLink(email);
+    await this.app.getByRole('heading', { name: 'Check your email' }).waitFor();
+  }
+
+  async giveDetails(name: string, adult = true, newsletter = false): Promise<void> {
     await this.app.getByLabel('Your name').fill(name);
     if (adult) await this.app.getByLabel("I'm 18 or over").check();
+    if (newsletter) await this.app.getByLabel(/Send me the club newsletter/).check();
     await this.app.getByRole('button', { name: 'Save and continue' }).click();
   }
 
@@ -46,5 +53,40 @@ export class AccountPage extends BasePage {
     await this.deleteSection.click();
     await this.app.getByLabel('I understand this deletes my account and details').check();
     await this.app.getByRole('button', { name: 'Delete my account permanently' }).click();
+  }
+
+  // Header (every page)
+
+  get siteHeader(): Locator {
+    return this.page.locator('.site-header');
+  }
+
+  /** Signed out: the header's Sign in link. */
+  get headerSignIn(): Locator {
+    return this.siteHeader.getByRole('link', { name: 'Sign in' });
+  }
+
+  /** Signed in: the header button with the member's name, which opens their menu. */
+  get headerMember(): Locator {
+    return this.siteHeader.locator('.member-nav__button');
+  }
+
+  async openMemberMenu(): Promise<void> {
+    await this.headerMember.click();
+  }
+
+  async signOutFromHeader(): Promise<void> {
+    await this.openMemberMenu();
+    await this.siteHeader.getByRole('button', { name: 'Sign out' }).click();
+  }
+
+  // Newsletter
+
+  get newsletterChoice(): Locator {
+    return this.app.getByLabel('Send me the club newsletter');
+  }
+
+  get footerNewsletter(): Locator {
+    return this.page.locator('.newsletter');
   }
 }

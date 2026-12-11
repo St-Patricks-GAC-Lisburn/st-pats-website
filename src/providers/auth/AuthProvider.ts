@@ -9,6 +9,12 @@ export class AuthError extends Error {
   }
 }
 
+export interface ProfileChanges {
+  fullName?: string;
+  adultConfirmed?: boolean;
+  newsletter?: boolean;
+}
+
 /**
  * The login service, as the account pages need it. Supabase in the browser
  * (SupabaseAuthProvider); a fake in unit tests (FakeAuthProvider).
@@ -18,7 +24,7 @@ export interface AuthProvider {
   sendSignInLink(email: string, redirectTo: string): Promise<void>;
   /** The signed-in member's profile, finishing a sign-in from a link if there is one; null when signed out. */
   currentProfile(): Promise<MemberProfile | null>;
-  saveProfile(changes: { fullName?: string; adultConfirmed?: boolean }): Promise<MemberProfile>;
+  saveProfile(changes: ProfileChanges): Promise<MemberProfile>;
   signOut(): Promise<void>;
   /** Removes the login and everything stored about the member. */
   deleteAccount(): Promise<void>;

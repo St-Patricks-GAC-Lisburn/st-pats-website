@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailProblem, nameProblem, needsDetails, normaliseEmail } from '../../src/domain/Member';
+import { emailProblem, greetingFor, nameProblem, needsDetails, normaliseEmail } from '../../src/domain/Member';
 import { AccountService } from '../../src/services/AccountService';
 import { FakeAuthProvider } from '../../src/providers/auth/FakeAuthProvider';
 
@@ -21,9 +21,9 @@ describe('member checks', () => {
   });
 
   it('a new member must give a name and confirm they are 18 or over', () => {
-    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: null, adultConfirmedAt: null })).toBe(true);
-    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: 'A', adultConfirmedAt: null })).toBe(true);
-    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: 'A', adultConfirmedAt: '2026-12-11T10:00:00Z' })).toBe(false);
+    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: null, adultConfirmedAt: null, newsletter: false })).toBe(true);
+    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: 'A', adultConfirmedAt: null, newsletter: false })).toBe(true);
+    expect(needsDetails({ id: 'a', email: 'a@example.com', fullName: 'A', adultConfirmedAt: '2026-12-11T10:00:00Z', newsletter: false })).toBe(false);
   });
 });
 
@@ -86,5 +86,34 @@ describe('the account flow', () => {
     });
     auth.failNextWith('expired-link');
     expect(await account.start()).toEqual({ step: 'signed-out', problem: 'That sign-in link has expired or was already used. Ask for a new one.' });
+  });
+});
+
+describe('newsletter choice', () => {
+  it('is off for a new member; can be ticked at first sign-in', async () => {
+    const auth = new FakeAuthProvider();
+    auth.signIn('member.one@example.com');
+    const account = new AccountService(auth, redirect);
+    expect(await account.start()).toMatchObject({ step: 'needs-details', profile: { newsletter: false } });
+    expect(await account.saveDetails('Member One', true, true)).toMatchObject({ step: 'signed-in', profile: { newsletter: true } });
+  });
+
+  it('turns on and off in My account, and never twice', async () => {
+    const auth = new FakeAuthProvider();
+    auth.signIn('member.two@example.com', { fullName: 'Member Two', adultConfirmedAt: '2026-12-11T10:00:00Z' });
+    const account = new AccountService(auth, redirect);
+    await account.start();
+    expect(await account.setNewsletter(true)).toMatchObject({ profile: { newsletter: true }, notice: "You're subscribed to the club newsletter." });
+    expect(await account.setNewsletter(true)).toMatchObject({ profile: { newsletter: true }, notice: "You're already subscribed." });
+    expect(auth.saves).toBe(1);
+    expect(await account.setNewsletter(false)).toMatchObject({ profile: { newsletter: false }, notice: "You won't get the club newsletter any more." });
+  });
+});
+
+describe('the header', () => {
+  it('shows the first name, or initials on a phone', () => {
+    expect(greetingFor({ fullName: 'Aoife Ní Mhurchú' })).toEqual({ firstName: 'Aoife', initials: 'AM' });
+    expect(greetingFor({ fullName: 'Seán' })).toEqual({ firstName: 'Seán', initials: 'S' });
+    expect(greetingFor({ fullName: null })).toEqual({ firstName: 'Your account', initials: '' });
   });
 });

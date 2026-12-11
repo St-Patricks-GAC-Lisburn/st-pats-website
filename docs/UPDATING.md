@@ -279,6 +279,23 @@ The club's emails to members go out through **GoDaddy Email Marketing**, part of
 
 `src/pages/privacy.astro` explains what each form collects and where it goes. If you add a form, change a form's fields, start using a new service (for example a new mailing tool or shop) or change how long details are kept, update this page and its "Last updated" date in the same change. Every form should show the "How we use your details: Privacy" line.
 
+## Member accounts (once member login is switched on)
+
+Website accounts are in Supabase (docs/plans/member-login.md), separate from Foireann.
+
+- **Newsletter sign-ups from accounts:** Supabase dashboard → **SQL Editor**, run:
+
+  ```sql
+  select u.email, p.full_name, p.newsletter_changed_at as subscribed
+  from public.profiles p join auth.users u on u.id = p.id
+  where p.newsletter_opt_in
+  order by p.newsletter_changed_at;
+  ```
+
+  then **Download CSV** and upload it to GoDaddy Email Marketing as for the footer form (above). GoDaddy keeps one contact per email address, so someone who signed up both ways appears once. An account holder who unticks the box should also be unsubscribed in GoDaddy (Customers → find them → Unsubscribe).
+- **Make someone a club admin:** Table Editor → `club_admins` → Insert row → their `user_id` (from Authentication → Users).
+- **Delete an account on request:** members can do it themselves (My account → Delete my account), or Authentication → Users → the user → Delete.
+
 ## Form emails (contact, volunteer, family membership)
 
 Messages sent through the website's forms are stored in Netlify (**Forms** in the project dashboard) and emailed to whoever is set up under **Forms → Submission notifications**. To change who gets them (for example when a new PRO or registrar takes over), edit or add a notification there. An address outside the Netlify team must click a confirmation link before it receives anything.

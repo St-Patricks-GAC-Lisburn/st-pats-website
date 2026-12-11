@@ -32,7 +32,51 @@
     <p class="privacy-note">How we use your details: <a href="/privacy/">Privacy</a>.</p>
     <button class="btn btn--yellow" type="submit">Sign up</button>
   </form>
+  <!-- Signed-in members: the choice is on their account, so they can't be on the list twice. -->
+  <div class="newsletter__member" hidden aria-live="polite">
+    <p class="newsletter__member-on" hidden>You're getting the club newsletter at <strong></strong>. <a href="/account/">Change this in your account</a>.</p>
+    <div class="newsletter__member-off" hidden>
+      <p>You're signed in as <strong></strong>.</p>
+      <button class="btn btn--yellow" type="button">Send me the club newsletter</button>
+    </div>
+  </div>
 </section>
+
+<script>
+  import type { MemberProfile } from '../domain/Member';
+  import { announceMember, loadMember, memberProvider, onMemberChange } from '../lib/account/memberSession';
+
+  const box = document.querySelector<HTMLElement>('.newsletter');
+  if (box && memberProvider()) {
+    const form = box.querySelector<HTMLElement>('.newsletter__form')!;
+    const member = box.querySelector<HTMLElement>('.newsletter__member')!;
+    const on = member.querySelector<HTMLElement>('.newsletter__member-on')!;
+    const off = member.querySelector<HTMLElement>('.newsletter__member-off')!;
+    const button = off.querySelector<HTMLButtonElement>('button')!;
+
+    const show = (profile: MemberProfile | null) => {
+      form.hidden = Boolean(profile);
+      member.hidden = !profile;
+      if (!profile) return;
+      on.hidden = !profile.newsletter;
+      off.hidden = profile.newsletter;
+      on.querySelector('strong')!.textContent = profile.email;
+      off.querySelector('strong')!.textContent = profile.email;
+    };
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        announceMember(await memberProvider()!.saveProfile({ newsletter: true }));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    onMemberChange(show);
+    void loadMember().then(show);
+  }
+</script>
 
 <style>
   .newsletter {
@@ -105,6 +149,27 @@
 
   .newsletter button {
     justify-self: start;
+  }
+
+  .newsletter__member {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .newsletter__member p {
+    margin: 0;
+    color: rgb(255 255 255 / 0.9);
+    overflow-wrap: anywhere;
+  }
+
+  .newsletter__member a {
+    color: var(--yellow);
+  }
+
+  .newsletter__member-off {
+    display: grid;
+    gap: 0.75rem;
   }
 
   @media (min-width: 640px) {

@@ -10,6 +10,8 @@ export interface MemberProfile {
   fullName: string | null;
   /** When they confirmed they're 18 or over; null until then. */
   adultConfirmedAt: string | null;
+  /** Wants the club newsletter (one setting per account, so never on the list twice). */
+  newsletter: boolean;
 }
 
 export const NAME_MAX = 80;
@@ -30,6 +32,14 @@ export function nameProblem(name: string): string | null {
   if (!n) return 'Enter your name.';
   if (n.length > NAME_MAX) return `Keep your name to ${NAME_MAX} characters or fewer.`;
   return null;
+}
+
+/** What the header shows: the first name (initials on a phone). */
+export function greetingFor(profile: Pick<MemberProfile, 'fullName'>): { firstName: string; initials: string } {
+  const parts = (profile.fullName ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return { firstName: 'Your account', initials: '' };
+  const initials = (parts.length > 1 ? parts[0]![0]! + parts[parts.length - 1]![0]! : parts[0]![0]!).toUpperCase();
+  return { firstName: parts[0]!, initials };
 }
 
 /** A member who hasn't yet given their name and confirmed they're 18 or over. */

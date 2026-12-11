@@ -12,6 +12,9 @@ A website account for club members and supporters, separate from Foireann (Foire
 - **First sign-in:** give your name and confirm you're 18 or over (parents hold accounts for children; no under-18 accounts).
 - **My account:** see your name and email, change your name, sign out.
 - **Delete my account:** removes the account and its details (UK GDPR right to erasure).
+- **Club newsletter:** a tick box at first sign-in (optional) and in My account. One setting per account, so a member is never on the list twice.
+- **Top right of every page:** "Sign in" when signed out; signed in, the member's first name (initials on narrow screens) with a menu: My account, Sign out.
+- **Footer newsletter box:** signed in and subscribed, it says so (with a link to change it); signed in and not subscribed, one button: "Send me the club newsletter"; signed out, the usual form.
 - **Later sections** (not in this version): "My fundraisers" (Last Man Standing entries), "My orders".
 
 Not in this version: Google or Facebook sign-in, passwords, admin screens (club admins are set in the database by hand for now).
@@ -36,6 +39,7 @@ Not in this version: Google or Facebook sign-in, passwords, admin screens (club 
 ### Data
 
 - `profiles`: one row per member: `id` (the login's id), `full_name`, `adult_confirmed_at`, `created_at`, `updated_at`. Created automatically when someone first signs in.
+- `profiles.newsletter_opt_in` and `newsletter_changed_at` (set by the database). `newsletter_subscribers()`: the list (email, name, when), for club admins only.
 - `club_admins`: the ids of club admins. Only readable by admins; never writable from the website.
 - Rules: a member can read and update only their own profile, and can't change `id` or timestamps; nobody can read anyone else's; nobody can make themselves an admin.
 

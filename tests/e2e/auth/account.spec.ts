@@ -22,13 +22,13 @@ test.describe('member login', () => {
     await account.open();
     await expect(account.app.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
-    await account.requestLink(email);
+    await account.requestLinkAndWait(email);
     await expect(account.app.getByRole('heading', { name: 'Check your email' })).toBeVisible();
     await expect(account.app).toContainText(email);
 
     const mail = await mailbox.latestTo(email);
     expect(mail.subject).toMatch(/sign.?in|magic link|confirm/i);
-    await page.goto(await mailbox.signInLink(email));
+    await page.goto(mailbox.linkIn(mail));
 
     await expect(account.app.getByRole('heading', { name: 'Welcome to St Pats' })).toBeVisible();
     await account.giveDetails('Member One', false);
@@ -51,7 +51,7 @@ test.describe('member login', () => {
   test('a returning member goes straight to their account; then deletes it', async ({ account, mailbox, page }, info) => {
     const email = address('member.two', info);
     await account.open();
-    await account.requestLink(email);
+    await account.requestLinkAndWait(email);
     await page.goto(await mailbox.signInLink(email));
     await account.giveDetails('Member Two');
     await account.signOut();
@@ -59,7 +59,7 @@ test.describe('member login', () => {
     await mailbox.deleteTo(email);
     // One sign-in email per person per second locally (about a minute on the live site).
     await page.waitForTimeout(1_100);
-    await account.requestLink(email);
+    await account.requestLinkAndWait(email);
     await page.goto(await mailbox.signInLink(email));
     await expect(account.app.getByRole('heading', { name: 'Hello, Member Two' })).toBeVisible();
 
@@ -70,7 +70,7 @@ test.describe('member login', () => {
     // One sign-in email per person per second locally (about a minute on the live site).
     await page.waitForTimeout(1_100);
     await account.open();
-    await account.requestLink(email);
+    await account.requestLinkAndWait(email);
     await page.goto(await mailbox.signInLink(email));
     await expect(account.app.getByRole('heading', { name: 'Welcome to St Pats' })).toBeVisible();
   });
@@ -81,7 +81,7 @@ test.describe('member login', () => {
     await account.requestLink('parent.three');
     await expect(account.problem).toHaveText('Enter a valid email address, like name@example.com.');
 
-    await account.requestLink(email);
+    await account.requestLinkAndWait(email);
     const link = await mailbox.signInLink(email);
     await page.goto(link);
     await expect(account.app.getByRole('heading', { name: 'Welcome to St Pats' })).toBeVisible();
@@ -99,7 +99,7 @@ test.describe('member login', () => {
     const email = address('member.four', info);
     await account.open();
     expect(await account.accessibilityProblems()).toEqual([]);
-    await account.requestLink(email);
+    await account.requestLinkAndWait(email);
     await expect(account.app.getByRole('heading', { name: 'Check your email' })).toBeVisible();
     expect(await account.accessibilityProblems()).toEqual([]);
     await page.goto(await mailbox.signInLink(email));
@@ -110,5 +110,63 @@ test.describe('member login', () => {
     await account.deleteSection.click();
     expect(await account.sidewaysScroll()).toBe(0);
     expect(await account.accessibilityProblems()).toEqual([]);
+  });
+});
+
+test.describe('member login: header and newsletter', () => {
+  test('the header shows who is signed in, on every page, with My account and Sign out', async ({ account, mailbox, page }, info) => {
+    const email = address('aoife.header', info);
+    await account.open();
+    await expect(account.headerSignIn).toBeVisible();
+    await expect(account.headerMember).toBeHidden();
+
+    await account.requestLinkAndWait(email);
+    await page.goto(await mailbox.signInLink(email));
+    await account.giveDetails('Aoife Ní Mhurchú');
+    await expect(account.headerMember).toBeVisible();
+    await expect(account.headerMember).toHaveAccessibleName('Your account: Aoife Ní Mhurchú');
+    await expect(account.headerSignIn).toBeHidden();
+
+    // Another page: still signed in.
+    await page.goto('/news/');
+    await expect(account.headerMember).toBeVisible();
+    await account.openMemberMenu();
+    await account.siteHeader.getByRole('link', { name: 'My account' }).click();
+    await expect(page).toHaveURL(/\/account\/$/);
+    await expect(account.app.getByRole('heading', { name: 'Hello, Aoife Ní Mhurchú' })).toBeVisible();
+
+    // Sign out from the header, on the account page: both change.
+    await account.signOutFromHeader();
+    await expect(account.headerSignIn).toBeVisible();
+    await expect(account.app.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    // ...and on another page.
+    await page.goto('/club/');
+    await expect(account.headerSignIn).toBeVisible();
+  });
+
+  test('the newsletter: tick at first sign-in, change in My account, never twice; the footer knows', async ({ account, mailbox, page }, info) => {
+    const email = address('news.reader', info);
+    await account.open();
+    // Signed out: the usual footer form.
+    await expect(account.footerNewsletter.getByLabel('Email')).toBeVisible();
+
+    await account.requestLinkAndWait(email);
+    await page.goto(await mailbox.signInLink(email));
+    await account.giveDetails('News Reader', true, true);
+    await expect(account.newsletterChoice).toBeChecked();
+    await expect(account.footerNewsletter).toContainText("You're getting the club newsletter");
+    await expect(account.footerNewsletter.getByLabel('Email')).toBeHidden();
+
+    await account.newsletterChoice.uncheck();
+    await expect(account.notice).toHaveText("You won't get the club newsletter any more.");
+    await page.reload();
+    await expect(account.newsletterChoice).not.toBeChecked();
+
+    // Signed in but not subscribed: one click in the footer, on any page.
+    await page.goto('/club/');
+    await account.footerNewsletter.getByRole('button', { name: 'Send me the club newsletter' }).click();
+    await expect(account.footerNewsletter).toContainText("You're getting the club newsletter");
+    await account.open();
+    await expect(account.newsletterChoice).toBeChecked();
   });
 });

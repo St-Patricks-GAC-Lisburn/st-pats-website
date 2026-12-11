@@ -1,5 +1,6 @@
 ---
 import { clubInfo } from '../lib/services';
+import MemberNav from './MemberNav.astro';
 
 const links = [
   { href: '/teams', label: 'Teams' },
@@ -22,6 +23,8 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
         <span class="brand__sub">Naomh Pádraig GAC, Lisburn</span>
       </span>
     </a>
+
+    <MemberNav />
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="menu-toggle__bars" aria-hidden="true"></span>
@@ -195,6 +198,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
     .site-nav {
       display: block;
+      margin-left: auto;
       position: static;
       padding: 0;
       background: none;
@@ -208,6 +212,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     }
 
     .site-nav a:not(.btn) {
+      white-space: nowrap;
       padding: 0.4rem 0;
       border: 0;
       border-bottom: 3px solid transparent;
@@ -228,6 +233,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     }
 
     .site-nav__cta .btn {
+      white-space: nowrap;
       width: auto;
       min-height: 42px;
       font-size: 1.1rem;

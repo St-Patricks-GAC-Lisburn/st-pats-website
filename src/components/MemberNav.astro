@@ -1,0 +1,192 @@
+---
+/**
+ * Top-right account area (docs/plans/member-login.md): "Sign in" when signed out; the member's
+ * name (initials on a phone) with My account and Sign out when signed in. Only on the page when
+ * member login is switched on (PUBLIC_SUPABASE_URL).
+ */
+const url = import.meta.env.PUBLIC_SUPABASE_URL;
+const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+---
+{url && (
+  <div class="member-nav" data-member-url={url} data-member-key={key}>
+    <a class="member-nav__signin" href="/account/" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      <span>Sign in</span>
+    </a>
+    <div class="member-nav__signed-in" hidden>
+      <button class="member-nav__button" type="button" aria-expanded="false" aria-controls="member-menu">
+        <span class="member-nav__initials" aria-hidden="true"></span>
+        <span class="visually-hidden">Your account: </span><span class="member-nav__name"></span><span class="member-nav__rest visually-hidden"></span>
+      </button>
+      <ul id="member-menu" class="member-nav__menu" hidden>
+        <li><a href="/account/">My account</a></li>
+        <li><button type="button" data-member-signout>Sign out</button></li>
+      </ul>
+    </div>
+  </div>
+)}
+
+<script>
+  import { greetingFor, type MemberProfile } from '../domain/Member';
+  import { announceMember, loadMember, memberProvider, onMemberChange } from '../lib/account/memberSession';
+
+  const root = document.querySelector<HTMLElement>('.member-nav');
+  if (root && memberProvider()) {
+    const signIn = root.querySelector<HTMLElement>('.member-nav__signin')!;
+    const signedIn = root.querySelector<HTMLElement>('.member-nav__signed-in')!;
+    const button = root.querySelector<HTMLButtonElement>('.member-nav__button')!;
+    const menu = root.querySelector<HTMLElement>('.member-nav__menu')!;
+
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    };
+
+    const show = (profile: MemberProfile | null) => {
+      signIn.hidden = Boolean(profile);
+      signedIn.hidden = !profile;
+      setOpen(false);
+      if (!profile) return;
+      const { firstName, initials } = greetingFor(profile);
+      root.querySelector('.member-nav__name')!.textContent = firstName;
+      // The rest of the name is for screen readers: the button reads 'Your account: Aoife Ní Mhurchú'.
+      const full = (profile.fullName ?? '').trim();
+      root.querySelector('.member-nav__rest')!.textContent = full.startsWith(firstName) ? full.slice(firstName.length) : '';
+      root.querySelector('.member-nav__initials')!.textContent = initials || '•';
+    };
+
+    button.addEventListener('click', () => setOpen(Boolean(menu.hidden)));
+    document.addEventListener('click', (e) => {
+      if (!root.contains(e.target as Node)) setOpen(false);
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    root.querySelector('[data-member-signout]')!.addEventListener('click', async () => {
+      await memberProvider()!.signOut();
+      announceMember(null);
+    });
+
+    onMemberChange(show);
+    void loadMember().then(show);
+  }
+</script>
+
+<style>
+  .member-nav {
+    position: relative;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .member-nav__signin,
+  .member-nav__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 0.8rem;
+    border: 1.5px solid rgb(255 255 255 / 0.4);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--white);
+    font: 600 0.95rem var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .member-nav__signin:hover,
+  .member-nav__button:hover {
+    border-color: var(--yellow);
+    color: var(--white);
+  }
+
+  .member-nav__initials {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .member-nav__button {
+    padding-left: 0.3rem;
+  }
+
+  /* On a phone the first name is only for screen readers; the initials show. */
+  .member-nav__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .member-nav__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 60;
+    min-width: 12rem;
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    background: var(--white);
+    border-radius: var(--radius-s);
+    box-shadow: 0 10px 30px rgb(4 38 59 / 0.25);
+  }
+
+  .member-nav__menu a,
+  .member-nav__menu button {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6rem 0.8rem;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--navy);
+    font: 600 1rem var(--font-body);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .member-nav__menu a:hover,
+  .member-nav__menu button:hover {
+    background: var(--mist);
+  }
+
+  /* Name beside the initials on tablets, and on wide screens where the full menu fits. */
+  @media (min-width: 760px) and (max-width: 1079px), (min-width: 1280px) {
+    .member-nav__name {
+      position: static;
+      width: auto;
+      height: auto;
+      clip: auto;
+      max-width: 10rem;
+      text-overflow: ellipsis;
+    }
+
+    .member-nav__button {
+      padding-right: 0.9rem;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .member-nav {
+      margin-left: 0.6rem;
+      order: 3;
+    }
+  }
+</style>

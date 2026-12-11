@@ -10,13 +10,11 @@ export function getStaticPaths() {
   return import.meta.env.PUBLIC_SUPABASE_URL ? [{ params: { view: undefined } }] : [];
 }
 
-const url = import.meta.env.PUBLIC_SUPABASE_URL;
-const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 ---
 <BaseLayout title="Your account" description="Sign in to your St Pats Lisburn GAC account." showSponsors={false}>
   <PageHead title="Your account" intro="For club members and supporters: fundraisers and more. Separate from your Foireann membership." />
   <div class="wrap account">
-    <div id="account-app" data-url={url} data-key={anonKey}>
+    <div id="account-app">
       <p>Loading your account…</p>
     </div>
     <p class="muted account-privacy">How we use your details: <a href="/privacy/">Privacy</a>.</p>
@@ -26,8 +24,7 @@ const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 <script>
   import { AccountApp } from '../../lib/account/AccountApp';
 
-  const root = document.getElementById('account-app')!;
-  void new AccountApp(root, root.dataset.url!, root.dataset.key!).start();
+  void new AccountApp(document.getElementById('account-app')!).start();
 </script>
 
 <style is:global>
@@ -116,6 +113,20 @@ const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
   .account-details dd {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .account-newsletter {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .account-newsletter legend {
+    font-weight: 700;
+    padding: 0 0.3rem;
   }
 
   .account-delete {
