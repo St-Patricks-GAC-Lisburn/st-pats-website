@@ -157,8 +157,13 @@ for (const [i, id] of made.entries()) {
 const admin = createClient(env.API_URL, env.ANON_KEY, opts);
 check(await admin.auth.signInWithPassword({ email: 'shop.admin@example.com', password: 'ShopAdmin2027' }), 'admin sign in');
 for (const { id } of sorted.filter((_, i) => i % 17 === 5)) await admin.rpc('admin_refund_order', { order_id: id });
+// And a few part refunds: the first unit of orders with more than one thing in them.
+for (const { id } of sorted.filter((_, i) => i % 13 === 7)) {
+  const items = check(await service.from('shop_order_items').select('id, quantity').eq('order_id', id).order('line_no'), 'items');
+  if (items.reduce((n, i) => n + i.quantity, 0) > 1) await admin.rpc('admin_refund_items', { order_id: id, lines: [{ item_id: items[0].id, quantity: 1 }] });
+}
 
 await service.from('shop_settings').update({ receipt_provider: settings.receipt_provider }).eq('id', true);
-const total = check(await service.from('shop_orders').select('total_pence,status'), 'orders');
-const sales = total.filter((o) => o.status !== 'refunded').reduce((n, o) => n + o.total_pence, 0);
+const total = check(await service.from('shop_orders').select('total_pence,refunded_pence'), 'orders');
+const sales = total.reduce((n, o) => n + o.total_pence - o.refunded_pence, 0);
 console.log(`Orders: ${made.length} new (${total.length} in the shop), sales £${(sales / 100).toFixed(2)}`);

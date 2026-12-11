@@ -2,7 +2,7 @@ import type { AccountState } from '../../services/AccountService';
 import { AccountService } from '../../services/AccountService';
 import { announceMember, memberProvider, onMemberChange } from './memberSession';
 import { SupabaseShopProvider } from '../../providers/shop/SupabaseShopProvider';
-import { gbp, orderNumber, STATUS_LABEL, type ShopOrder } from '../../domain/shop/ClubShop';
+import { gbp, orderNumber, orderStatusText, refundedUnits, type ShopOrder } from '../../domain/shop/ClubShop';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -147,8 +147,8 @@ export class AccountApp {
           ? '<p class="muted">No orders yet. Anything you buy in the club shop with this email shows here, including tickets.</p>'
           : `<ul class="account-order-list">${this.orders
               .map(
-                (o) => `<li><strong>${orderNumber(o.number)}</strong> · ${new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · ${gbp(o.totalPence)} · ${STATUS_LABEL[o.status]}
-                  <ul>${o.items.map((i) => `<li>${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}` : ''}</li>`).join('')}</ul></li>`,
+                (o) => `<li><strong>${orderNumber(o.number)}</strong> · ${new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · ${gbp(o.totalPence)} · ${orderStatusText(o)}
+                  <ul>${o.items.map((i) => `<li>${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}` : ''}${refundedUnits(o, i) === i.quantity ? ' <em>(refunded)</em>' : refundedUnits(o, i) ? ` <em>(${refundedUnits(o, i)} refunded)</em>` : ''}</li>`).join('')}</ul></li>`,
               )
               .join('')}</ul>`;
     return `<section class="account-orders" aria-labelledby="account-orders-title"><h3 id="account-orders-title">My orders and tickets</h3>${list}</section>`;

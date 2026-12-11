@@ -1,4 +1,4 @@
-import { gbp, KIND_LABEL, needsPacking, orderNumber, orderStatusText, paginate, type ProductKind, type ShopCategory, type ShopOrder, type ShopProduct } from '../../domain/shop/ClubShop';
+import { canRefundPart, gbp, KIND_LABEL, needsPacking, orderNumber, orderStatusText, paginate, refundedPenceOf, refundedUnits, refundQuote, type ProductKind, type ShopCategory, type ShopOrder, type ShopProduct } from '../../domain/shop/ClubShop';
 import { slugify } from '../../domain/Product';
 import { ShopError, SupabaseShopProvider, type AdminEntry, type ProductDraft } from '../../providers/shop/SupabaseShopProvider';
 import { ShopReport, type ReportFilter } from '../../services/ShopReport';
@@ -28,6 +28,11 @@ function blankDraft(): ProductDraft {
 }
 
 /** Shop admin screens for club admins (docs/plans/club-shop.md). The database rules enforce it too. */
+/** A line as words, as the refund emails name it: "Gala Dinner (Adult) – Ann". */
+function lineLabel(i: ShopOrder['items'][number]): string {
+  return `${i.productName} (${i.variantLabel})${i.attendeeName ? ` – ${i.attendeeName}` : ''}${i.childName ? ` – ${i.childName}` : ''}`;
+}
+
 export class ShopAdminApp {
   private readonly shop: SupabaseShopProvider;
   private tab: Tab = 'products';
@@ -36,7 +41,8 @@ export class ShopAdminApp {
   private admins: AdminEntry[] = [];
   private draft: ProductDraft | null = null;
   private filter: ReportFilter = { includeRefunded: true };
-  private confirmRefund: string | null = null;
+  /** The refund pop-up: the order, what is ticked, and whether we are at the "Yes, refund" step. */
+  private refunding: { orderId: string; choice: Record<string, number>; confirm: 'part' | 'all' | null; problem: string } | null = null;
   private confirmDelete = false;
   /** The order whose items are open in the pop-up. */
   private viewItems: string | null = null;
@@ -95,11 +101,11 @@ export class ShopAdminApp {
         this.tab = el.dataset.tab as Tab;
         this.say('');
         this.draft = null;
-        this.confirmRefund = null;
+        this.refunding = null;
         this.viewItems = null;
       }
       if (a === 'view-items') this.viewItems = el.dataset.id!;
-      if (a === 'close-items') return this.closeItems();
+      if (a === 'close-items' || a === 'refund-cancel') return this.closeDialog();
       if (a === 'delete-product') this.confirmDelete = true;
       if (a === 'keep-product') this.confirmDelete = false;
       if (a === 'confirm-delete') {
@@ -137,14 +143,38 @@ export class ShopAdminApp {
         this.say('Order updated.');
         this.orders = await this.shop.orders();
       }
-      if (a === 'refund') this.confirmRefund = el.dataset.id!;
-      if (a === 'keep') this.confirmRefund = null;
-      if (a === 'confirm-refund') {
+      if (a === 'refund') {
         const order = this.orders.find((o) => o.id === el.dataset.id)!;
-        await this.shop.refund(order.id);
-        this.confirmRefund = null;
-        this.say(`${orderNumber(order.number)} refunded; stock and places are back. (With Stripe, the money goes back to the card too.)`);
+        // One thing bought: straight to "Yes, refund". More than one: choose what to refund first.
+        this.refunding = { orderId: order.id, choice: {}, confirm: canRefundPart(order) ? null : 'all', problem: '' };
+      }
+      if (a === 'refund-part' && this.refunding) {
+        const order = this.orders.find((o) => o.id === this.refunding!.orderId)!;
+        if (refundQuote(order, this.refunding.choice).totalPence > 0) Object.assign(this.refunding, { confirm: 'part', problem: '' });
+        else this.refunding.problem = 'Tick what to refund first (or choose Refund whole order).';
+      }
+      if (a === 'refund-all' && this.refunding) Object.assign(this.refunding, { confirm: 'all', problem: '' });
+      if (a === 'refund-back' && this.refunding) this.refunding.confirm = null;
+      if (a === 'confirm-refund' && this.refunding) {
+        const r = this.refunding;
+        const order = this.orders.find((o) => o.id === r.orderId)!;
+        const quote = refundQuote(order, r.confirm === 'all' ? 'all' : r.choice);
+        if (r.confirm === 'all') await this.shop.refund(order.id);
+        else
+          await this.shop.refundItems(
+            order.id,
+            Object.entries(r.choice)
+              .filter(([, q]) => q > 0)
+              .map(([itemId, quantity]) => ({ itemId, quantity })),
+          );
+        this.refunding = null;
+        this.say(
+          `${orderNumber(order.number)}: ${gbp(quote.totalPence)} refunded${quote.fullyRefunded ? ' (the whole order)' : ''}. Stock and places are back, and ${order.fullName} has been emailed. (Pretend payments for now: with Stripe the money goes back to the card.)`,
+        );
         [this.orders, this.products] = await Promise.all([this.shop.orders(), this.shop.products()]);
+        this.render();
+        this.root.querySelector<HTMLElement>('.sa-notice')?.focus();
+        return;
       }
       if (a === 'remove-admin') {
         await this.shop.removeAdmin(el.dataset.id!);
@@ -168,7 +198,11 @@ export class ShopAdminApp {
         this.say('Category removed. Its products are still in the shop, under their other categories.');
       }
     } catch (err) {
-      this.say('', err instanceof ShopError ? err.message : 'Something went wrong.');
+      const message = err instanceof ShopError ? err.message : 'Something went wrong.';
+      if (this.refunding && (a.startsWith('refund') || a === 'confirm-refund')) {
+        if (this.refunding) Object.assign(this.refunding, { problem: message, confirm: null });
+        else this.say('', message);
+      } else this.say('', message);
     }
     this.render();
   }
@@ -211,6 +245,18 @@ export class ShopAdminApp {
         this.say('', err instanceof ShopError ? err.message : 'The picture could not be uploaded.');
       }
       this.render();
+    }
+    if (el.dataset.refundItem && this.refunding) {
+      const max = Number(el.dataset.max);
+      const n = el.type === 'checkbox' ? (el.checked ? 1 : 0) : Math.max(0, Math.min(max, Math.round(Number(el.value) || 0)));
+      this.refunding.choice[el.dataset.refundItem] = n;
+      const order = this.orders.find((o) => o.id === this.refunding!.orderId)!;
+      const quote = refundQuote(order, this.refunding.choice);
+      const out = this.root.querySelector('[data-refund-quote]');
+      if (out) out.textContent = quote.totalPence ? `Refund selected: ${gbp(quote.totalPence)}${quote.postagePence ? ` (including ${gbp(quote.postagePence)} postage, as nothing would be left)` : ''}` : 'Nothing ticked yet.';
+      const button = this.root.querySelector<HTMLButtonElement>('[data-action="refund-part"]');
+      if (button) button.textContent = `Refund selected (${gbp(quote.totalPence)})`;
+      return;
     }
     if (el.dataset.perPage) {
       const list = this.pages[el.dataset.perPage as 'orders' | 'report'];
@@ -289,27 +335,87 @@ export class ShopAdminApp {
     const msg = `${this.problem ? `<p class="sa-problem" role="alert">${esc(this.problem)}</p>` : ''}${this.notice ? `<p class="sa-notice" role="status">${esc(this.notice)}</p>` : ''}`;
     const panel = this.tab === 'products' ? this.productsTab() : this.tab === 'orders' ? this.ordersTab() : this.tab === 'reports' ? this.reportsTab() : this.adminsTab();
     const order = this.tab === 'orders' && this.viewItems ? this.orders.find((o) => o.id === this.viewItems) : undefined;
-    this.root.innerHTML = `<div class="sa-tabs" role="tablist" aria-label="Shop admin">${tabs}</div>${msg}<div role="tabpanel" class="sa-panel">${panel}</div>${order ? this.itemsDialog(order) : ''}`;
+    const refunding = this.tab === 'orders' && this.refunding ? this.orders.find((o) => o.id === this.refunding!.orderId) : undefined;
+    const dialogHtml = refunding ? this.refundDialog(refunding) : order ? this.itemsDialog(order) : '';
+    this.root.innerHTML = `<div class="sa-tabs" role="tablist" aria-label="Shop admin">${tabs}</div>${msg}<div role="tabpanel" class="sa-panel">${panel}</div>${dialogHtml}`;
     const dialog = this.root.querySelector<HTMLDialogElement>('dialog.sa-dialog');
     if (dialog) {
       // Escape closes it too; so does a click on the dimmed page behind.
       dialog.addEventListener('cancel', (e) => {
         e.preventDefault();
-        this.closeItems();
+        this.closeDialog();
       });
       dialog.addEventListener('click', (e) => {
-        if (e.target === dialog) this.closeItems();
+        if (e.target === dialog) this.closeDialog();
       });
       dialog.showModal();
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     }
   }
 
-  /** Closes the items pop-up and puts focus back on the button that opened it. */
-  private closeItems(): void {
-    const id = this.viewItems;
+  /** Closes the pop-up (items or refund) and puts focus back on the button that opened it. */
+  private closeDialog(): void {
+    const [action, id] = this.refunding ? ['refund', this.refunding.orderId] : ['view-items', this.viewItems];
     this.viewItems = null;
+    this.refunding = null;
     this.render();
-    this.root.querySelector<HTMLButtonElement>(`button[data-action="view-items"][data-id="${id}"]`)?.focus();
+    this.root.querySelector<HTMLButtonElement>(`button[data-action="${action}"][data-id="${id}"]`)?.focus();
+  }
+
+  /**
+   * Refund: choose single tickets or some of a kit line (when more than one was bought), or the
+   * whole order; then "Yes, refund". The database works out and checks the amount.
+   */
+  private refundDialog(o: ShopOrder): string {
+    const r = this.refunding!;
+    const n = orderNumber(o.number);
+    const all = refundQuote(o, 'all');
+    const part = refundQuote(o, r.choice);
+    const head = `<div class="sa-dialog__head"><h2 id="sa-dialog-title">Refund ${n}</h2><button class="btn btn--ghost-dark sa-small" type="button" data-action="refund-cancel">Close</button></div>
+      <p class="muted">${esc(o.fullName)} · ${esc(o.email)} · paid ${gbp(o.totalPence)}${refundedPenceOf(o) ? ` · refunded so far ${gbp(refundedPenceOf(o))}` : ''}</p>
+      ${r.problem ? `<p class="sa-problem" role="alert">${esc(r.problem)}</p>` : ''}`;
+    const pretend = '<p class="muted">Pretend payments for now: no real money moves until Stripe is connected.</p>';
+    if (r.confirm) {
+      const quote = r.confirm === 'all' ? all : part;
+      const what = o.items
+        .map((i) => {
+          const left = i.quantity - refundedUnits(o, i);
+          const q = r.confirm === 'all' ? left : Math.min(left, r.choice[i.id ?? ''] ?? 0);
+          return q > 0 ? `<li>${esc(lineLabel(i))}${i.quantity > 1 ? ` × ${q}` : ''}: ${gbp(i.unitPence * q)}</li>` : '';
+        })
+        .join('');
+      const tickets = o.items.some((i) => i.kind === 'ticket');
+      return `<dialog class="sa-dialog" aria-labelledby="sa-dialog-title" data-dialog="refund">${head}
+        <p><strong>Refund ${gbp(quote.totalPence)} to ${esc(o.fullName)}'s card?</strong></p>
+        <ul class="sa-refund-list">${what}${quote.postagePence ? `<li>Postage: ${gbp(quote.postagePence)}</li>` : ''}</ul>
+        <p>Stock and places go back${tickets ? ', refunded tickets and entries are cancelled' : ''}, and ${esc(o.fullName)} gets a refund email.${quote.fullyRefunded ? ' Nothing will be left on this order.' : ''}</p>
+        ${pretend}
+        <p class="sa-buttons"><button class="btn btn--danger" type="button" data-action="confirm-refund" data-autofocus>${quote.fullyRefunded && r.confirm === 'all' ? `Yes, refund ${n} in full (${gbp(quote.totalPence)})` : `Yes, refund ${gbp(quote.totalPence)}`}</button>
+          ${canRefundPart(o) ? '<button class="btn btn--ghost-dark" type="button" data-action="refund-back">Back</button>' : '<button class="btn btn--ghost-dark" type="button" data-action="refund-cancel">Keep the order</button>'}</p>
+      </dialog>`;
+    }
+    const lines = o.items
+      .map((i) => {
+        const left = i.quantity - refundedUnits(o, i);
+        const id = `sa-rf-${i.id}`;
+        const price = i.quantity > 1 ? `${gbp(i.unitPence)} each` : gbp(i.unitPence);
+        if (!left) return `<li class="muted">${esc(lineLabel(i))}${i.quantity > 1 ? ` × ${i.quantity}` : ''}: refunded</li>`;
+        const done = i.quantity - left;
+        if (left === 1)
+          return `<li><label class="sa-check" for="${id}"><input type="checkbox" id="${id}" data-refund-item="${i.id}" data-max="1"${r.choice[i.id ?? ''] ? ' checked' : ''}> ${esc(lineLabel(i))} · ${price}${done ? ` <span class="muted">(${done} refunded already)</span>` : ''}</label></li>`;
+        return `<li><label for="${id}">${esc(lineLabel(i))} · ${price} (${left} left)</label>
+          <select id="${id}" data-refund-item="${i.id}" data-max="${left}">${Array.from({ length: left + 1 }, (_, k) => `<option value="${k}"${(r.choice[i.id ?? ''] ?? 0) === k ? ' selected' : ''}>${k === 0 ? 'None' : k}</option>`).join('')}</select></li>`;
+      })
+      .join('');
+    return `<dialog class="sa-dialog" aria-labelledby="sa-dialog-title" data-dialog="refund">${head}
+      <fieldset class="sa-group"><legend>Choose what to refund</legend><ul class="sa-refund-list">${lines}</ul></fieldset>
+      <p data-refund-quote aria-live="polite">${part.totalPence ? `Refund selected: ${gbp(part.totalPence)}` : 'Nothing ticked yet.'}</p>
+      <p class="muted">Postage (${gbp(o.postagePence)}) is refunded only when nothing is left on the order.</p>
+      ${pretend}
+      <p class="sa-buttons"><button class="btn btn--yellow" type="button" data-action="refund-part">Refund selected (${gbp(part.totalPence)})</button>
+        <button class="btn btn--danger" type="button" data-action="refund-all">Refund whole order (${gbp(all.totalPence)})</button>
+        <button class="btn btn--ghost-dark" type="button" data-action="refund-cancel">Cancel</button></p>
+    </dialog>`;
   }
 
   /** Every item in an order, with ticket names, dietary needs and children, in a pop-up. */
@@ -318,7 +424,9 @@ export class ShopAdminApp {
     const rows = o.items
       .map((i) => {
         const details = [i.attendeeName && `Name: ${esc(i.attendeeName)}`, i.dietary && `Dietary: ${esc(i.dietary)}`, i.childName && `Child: ${esc(i.childName)} (${esc(i.childAgeGroup ?? '')})`].filter(Boolean).join('<br>');
-        const state = i.kind === 'ticket' ? (o.status === 'refunded' ? 'Cancelled' : 'Confirmed') : '';
+        const done = refundedUnits(o, i);
+        const state =
+          done === i.quantity ? (i.kind === 'ticket' ? 'Cancelled (refunded)' : 'Refunded') : done ? `${done} of ${i.quantity} refunded` : i.kind === 'ticket' ? 'Confirmed' : '';
         return `<tr><th scope="row">${esc(i.productName)}</th><td>${esc(i.variantLabel)}</td><td class="num">${i.quantity}</td><td class="num">${gbp(i.unitPence * i.quantity)}</td><td>${details || '<span class="muted">–</span>'}</td><td>${state}</td></tr>`;
       })
       .join('');
@@ -329,7 +437,7 @@ export class ShopAdminApp {
       <div class="sa-table-wrap" tabindex="0" role="region" aria-label="Items in ${n}, scrolls sideways"><table class="sa-table">
         <thead><tr><th scope="col">Product</th><th scope="col">Option</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Amount</th><th scope="col">Ticket details</th><th scope="col">Status</th></tr></thead>
         <tbody>${rows}</tbody>
-        <tfoot>${o.postagePence ? `<tr><th scope="row" colspan="3">Postage</th><td class="num">${gbp(o.postagePence)}</td><td colspan="2"></td></tr>` : ''}<tr><th scope="row" colspan="3">Total</th><td class="num"><strong>${gbp(o.totalPence)}</strong></td><td colspan="2"></td></tr></tfoot>
+        <tfoot>${o.postagePence ? `<tr><th scope="row" colspan="3">Postage</th><td class="num">${gbp(o.postagePence)}</td><td colspan="2"></td></tr>` : ''}<tr><th scope="row" colspan="3">Total</th><td class="num"><strong>${gbp(o.totalPence)}</strong></td><td colspan="2"></td></tr>${refundedPenceOf(o) ? `<tr><th scope="row" colspan="3">Refunded</th><td class="num">${gbp(refundedPenceOf(o))}</td><td colspan="2"></td></tr>` : ""}</tfoot>
       </table></div>
     </dialog>`;
   }
@@ -427,7 +535,7 @@ export class ShopAdminApp {
         const items = o.items
           .map(
             (i) =>
-              `${i.kind === 'ticket' ? (o.status === 'refunded' ? '<span class="sa-tick sa-tick--off" aria-hidden="true">✗</span> ' : '<span class="sa-tick" aria-hidden="true">✓</span> ') : ''}${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}, ${esc(i.childAgeGroup ?? '')}` : ''}${i.kind === 'ticket' ? `<span class="visually-hidden"> (${o.status === 'refunded' ? 'cancelled' : 'confirmed'})</span>` : ''}`,
+              `${i.kind === 'ticket' ? (refundedUnits(o, i) === i.quantity ? '<span class="sa-tick sa-tick--off" aria-hidden="true">✗</span> ' : '<span class="sa-tick" aria-hidden="true">✓</span> ') : ''}${esc(i.productName)} (${esc(i.variantLabel)})${i.quantity > 1 ? ` × ${i.quantity}` : ''}${i.attendeeName ? ` – ${esc(i.attendeeName)}` : ''}${i.childName ? ` – ${esc(i.childName)}, ${esc(i.childAgeGroup ?? '')}` : ''}${i.kind === 'ticket' ? `<span class="visually-hidden"> (${refundedUnits(o, i) === i.quantity ? 'cancelled' : 'confirmed'})</span>` : i.kind === 'item' && refundedUnits(o, i) ? ` <span class="muted">(${refundedUnits(o, i)} refunded)</span>` : ''}`,
           )
           .join('<br>');
         const lines = o.items.length;
@@ -436,14 +544,12 @@ export class ShopAdminApp {
             ? items
             : `<span class="sa-items">${esc(o.items[0]!.productName)} (${esc(o.items[0]!.variantLabel)})</span> <span class="muted">+ ${lines - 1} more</span><br><button class="btn btn--ghost-dark sa-small" type="button" data-action="view-items" data-id="${o.id}" aria-haspopup="dialog">View items<span class="visually-hidden"> in ${n}</span> (${lines})</button>`;
         const actions =
-          this.confirmRefund === o.id
-            ? `<button class="btn btn--danger sa-small" type="button" data-action="confirm-refund" data-id="${o.id}">Yes, refund ${n}</button> <button class="btn btn--ghost-dark sa-small" type="button" data-action="keep">Keep</button>`
-            : o.status === 'refunded'
+          o.status === 'refunded'
               ? ''
               : `${kit && o.status === 'paid' ? `<button class="btn btn--navy sa-small" type="button" data-action="status" data-status="packed" data-id="${o.id}">Mark packed<span class="visually-hidden"> ${n}</span></button>` : ''}
                  ${kit && o.status === 'packed' ? `<button class="btn btn--navy sa-small" type="button" data-action="status" data-status="fulfilled" data-id="${o.id}">Mark done<span class="visually-hidden"> ${n}</span></button>` : ''}
                  ${o.receiptSentAt ? `<button class="btn btn--ghost-dark sa-small" type="button" data-action="resend" data-id="${o.id}">Resend email<span class="visually-hidden"> ${n}</span></button>` : ''}
-                 <button class="btn btn--ghost-dark sa-small" type="button" data-action="refund" data-id="${o.id}">Refund<span class="visually-hidden"> ${n}</span></button>`;
+                 <button class="btn btn--ghost-dark sa-small" type="button" data-action="refund" data-id="${o.id}" aria-haspopup="dialog">Refund<span class="visually-hidden"> ${n}</span></button>`;
         return `<tr data-status="${o.status}"${kit && o.status === 'paid' ? ' data-todo' : ''}><th scope="row">${n}</th><td>${day(o.createdAt)}</td><td>${esc(o.fullName)}<br><span class="muted">${esc(o.email)}${o.phone ? `<br>${esc(o.phone)}` : ''}</span></td><td>${short}</td><td>${kit ? (o.delivery === 'post' ? 'Post' : 'Collect') : 'Email'}</td><td class="num">${gbp(o.totalPence)}</td><td>${orderStatusText(o)}${sent}</td><td class="sa-actions">${actions}</td></tr>`;
       })
       .join('');
@@ -484,9 +590,9 @@ export class ShopAdminApp {
         <label for="sa-f-product">Product or event</label><select id="sa-f-product" data-filter="productId"><option value="">All products</option>${productOptions}</select>
         <label for="sa-f-from">From</label><input id="sa-f-from" type="date" data-filter="from" value="${f.from ?? ''}">
         <label for="sa-f-to">To</label><input id="sa-f-to" type="date" data-filter="to" value="${f.to ?? ''}">
-        <label class="sa-check"><input type="checkbox" data-filter="includeRefunded"${f.includeRefunded !== false ? ' checked' : ''}> Include refunded orders in the list</label>
+        <label class="sa-check"><input type="checkbox" data-filter="includeRefunded"${f.includeRefunded !== false ? ' checked' : ''}> Include refunds in the list</label>
       </div>
-      <dl class="sa-tiles">${tile('Sales', gbp(t.salesPence))}${tile('Orders', String(t.orders))}${tile('Refunded', gbp(t.refundedPence))}${tile('Lines below', String(rows.length))}</dl>
+      <dl class="sa-tiles">${tile('Sales (kept)', gbp(t.salesPence))}${tile('Orders', String(t.orders))}${tile('Refunded', gbp(t.refundedPence))}${tile('Lines below', String(rows.length))}</dl>
       <h3>By product</h3>
       <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th scope="col">Product</th><th scope="col" class="num">Sold</th><th scope="col" class="num">Sales</th></tr></thead>
         <tbody>${t.byProduct.map((p) => `<tr><th scope="row">${esc(p.product)}</th><td class="num">${p.quantity}</td><td class="num">${gbp(p.salesPence)}</td></tr>`).join('') || '<tr><td colspan="3">No sales.</td></tr>'}</tbody></table></div>

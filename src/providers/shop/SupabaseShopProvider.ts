@@ -126,7 +126,11 @@ export class SupabaseShopProvider {
 
   /** Orders the signed-in person may see: their own (members) or all (admins). */
   async orders(): Promise<ShopOrder[]> {
-    const { data, error } = await this.db.from('shop_orders').select('*, shop_order_items(*), shop_receipts(created_at)').order('created_at', { ascending: false });
+    const { data, error } = await this.db
+      .from('shop_orders')
+      .select('*, shop_order_items(*), shop_receipts(created_at, kind)')
+      .order('created_at', { ascending: false })
+      .order('line_no', { referencedTable: 'shop_order_items' });
     if (error) fail(error);
     return (data as Record<string, unknown>[]).map((o) => ({
       id: o.id as string,
@@ -138,10 +142,18 @@ export class SupabaseShopProvider {
       delivery: o.delivery as Delivery,
       postagePence: o.postage_pence as number,
       totalPence: o.total_pence as number,
+      refundedPence: (o.refunded_pence as number | undefined) ?? 0,
       status: o.status as OrderStatus,
       createdAt: o.created_at as string,
-      receiptSentAt: ((o.shop_receipts as { created_at: string }[] | null) ?? []).map((r) => r.created_at).sort().at(-1) ?? null,
+      // The confirmation email (not refund emails): when it last went out.
+      receiptSentAt:
+        ((o.shop_receipts as { created_at: string; kind?: string }[] | null) ?? [])
+          .filter((r) => (r.kind ?? 'receipt') === 'receipt')
+          .map((r) => r.created_at)
+          .sort()
+          .at(-1) ?? null,
       items: ((o.shop_order_items as Record<string, unknown>[]) ?? []).map((i) => ({
+        id: i.id as string,
         productId: (i.product_id as string | null) ?? null,
         productName: i.product_name as string,
         variantLabel: i.variant_label as string,
@@ -152,6 +164,7 @@ export class SupabaseShopProvider {
         dietary: (i.dietary as string | null) ?? null,
         childName: (i.child_name as string | null) ?? null,
         childAgeGroup: (i.child_age_group as string | null) ?? null,
+        refundedQuantity: (i.refunded_quantity as number | undefined) ?? 0,
       })),
     }));
   }
@@ -222,6 +235,15 @@ export class SupabaseShopProvider {
     if (error) fail(error);
   }
 
+  /** Refunds some units of some lines; the database works out the amount (postage once nothing is left). */
+  async refundItems(orderId: string, lines: { itemId: string; quantity: number }[]): Promise<{ amountPence: number; fullyRefunded: boolean }> {
+    const { data, error } = await this.db.rpc('admin_refund_items', { order_id: orderId, lines: lines.map((l) => ({ item_id: l.itemId, quantity: l.quantity })) });
+    if (error) fail(error);
+    const r = data as { amount_pence: number; fully_refunded: boolean };
+    return { amountPence: r.amount_pence, fullyRefunded: r.fully_refunded };
+  }
+
+  /** Refunds whatever is left on the order, and the postage. */
   async refund(orderId: string): Promise<void> {
     const { error } = await this.db.rpc('admin_refund_order', { order_id: orderId });
     if (error) fail(error);

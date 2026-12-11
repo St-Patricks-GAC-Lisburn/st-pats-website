@@ -35,6 +35,19 @@ One shop on the club's own site for kit, **event tickets** (gala dinners, club c
 | Payment | Building: Stripe test card numbers checked in `place_order`. Stripe step: a Netlify Function creates the Stripe payment and the order is only marked paid when Stripe confirms it (webhook). |
 | Receipts | Sent from the database when an order is paid (pg_net): locally to the local mail viewer, live through Resend from a club address. |
 | Website | Static Astro pages; browser code talks to Supabase with the public key, as member login does. Built only when `PUBLIC_SUPABASE_URL` is set. |
+| Emails | Every email (receipt, refund) is sent with two copies: the formatted one (shown by mail apps) and a plain-text one (for watches, basic mail apps, people who turn formatting off; spam filters prefer both). The formatted copy is the main one. |
+
+### Refunds (Johny, 11 December 2026)
+
+- **Whole order or part.** An admin can refund the whole order, or, when more than one was bought, single tickets or entries, or some of a kit line (e.g. 1 of 2 jerseys).
+- **Amounts are worked out in the database** (`admin_refund_items`, `admin_refund_order`): each refunded unit at the price paid. Postage is refunded only when nothing is left in the order (the last refund, or Refund whole order). Never more than was paid; a unit can't be refunded twice.
+- **What changes:** stock and places go back (if the option still exists); a refunded ticket or entry is cancelled; when nothing is left the order is **Refunded**, otherwise it keeps its status and shows "part refunded £X". Every refund is recorded (`shop_refunds`: amount, what, who, when), ready for Stripe.
+- **Email:** the buyer gets a refund email: what was refunded, the amount, the card it goes back to (5–10 working days), whether anything is still confirmed, and the club's address.
+- **With Stripe (later):** the same button asks Stripe to refund that amount to the card; only when Stripe confirms is the refund recorded. Stripe keeps its fee on the original payment.
+- **Reports:** Sales are what the club kept (paid less refunds); Refunded is money sent back (postage included when refunded). Who-bought rows show refunded units as their own "Refunded" rows, which "Include refunds" shows or hides. CSV: Amount and Postage per row, and on each order's first row Order total (paid) and Refunded, so Amount + Postage of kept rows = Order total − Refunded = Sales.
+- **Resend:** allowed while anything is left (the receipt then shows what was refunded); refused once the whole order is refunded.
+- **In the admin screen:** Orders → **Refund**. One thing bought: straight to "Yes, refund SP-… in full". More than one: tick tickets or entries, or choose how many of a kit line, see the amount, then **Refund selected** or **Refund whole order**, then "Yes, refund £…". Back, Cancel, Close and Escape change nothing. If another admin refunded it first, the pop-up says so and nothing is refunded twice.
+- **Tests:** `supabase/tests/database/shop_refunds.test.sql` (53: who can refund, bad requests, one ticket, part of a kit line, the rest with postage, never twice, a deleted option, emails and their plain-text copies), `tests/unit/clubShop.test.ts` (refund amounts, status, reports and CSV with part refunds), `tests/e2e/auth/refunds.spec.ts` (the pop-up at phone and desktop size, emails with both copies, stock, reports, two admins at once, a stale screen, Resend, My account).
 
 ## Testing (test first)
 

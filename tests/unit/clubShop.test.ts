@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Basket, checkoutProblems, needsPacking, orderStatusText, paginate, priceOf, salesClosed, soldOut, type ShopOrder, type ShopProduct } from '../../src/domain/shop/ClubShop';
+import { Basket, canRefundPart, checkoutProblems, refundQuote, unitsLeft, needsPacking, orderStatusText, paginate, priceOf, salesClosed, soldOut, type ShopOrder, type ShopProduct } from '../../src/domain/shop/ClubShop';
 import { ShopReport } from '../../src/services/ShopReport';
 
 const jersey: ShopProduct = {
@@ -157,12 +157,12 @@ describe('reports', () => {
 
   it('downloads as CSV for the treasurer', () => {
     const csv = report.csv(report.rows()).trim().split('\n');
-    expect(csv[0]).toBe('Order,Date,Status,Buyer,Email,Mobile,Product,Option,Qty,Amount,Postage,Order total,Ticket name,Dietary,Child,Age group');
-    // Postage and the order total go on the order's first line only, so the columns add up.
-    expect(csv[1]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,0.00,90.00,Ann,Vegetarian,,');
-    expect(csv[2]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,,,"Bob, Jr",,,');
+    expect(csv[0]).toBe('Order,Date,Status,Buyer,Email,Mobile,Product,Option,Qty,Amount,Postage,Order total,Refunded,Ticket name,Dietary,Child,Age group');
+    // Postage, the order total and refunds go on the order's first line only, so the columns add up.
+    expect(csv[1]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,0.00,90.00,0.00,Ann,Vegetarian,,');
+    expect(csv[2]).toBe('SP-1001,2027-01-10,paid,Ann Buyer,ann@example.com,07700 900123,Gala Dinner,Adult ticket,1,45.00,,,,"Bob, Jr",,,');
     // With one product chosen, postage isn't that product's, so those columns stay blank.
-    expect(report.csv(report.rows({ productId: 'p-gala' })).split('\n')[1]).toContain(',45.00,,,Ann,');
+    expect(report.csv(report.rows({ productId: 'p-gala' })).split('\n')[1]).toContain(',45.00,,,,Ann,');
   });
   it('the spreadsheet tallies: line amounts plus postage equal the order totals, refunds left out', () => {
     const rows = report.rows({ includeRefunded: false });
@@ -233,5 +233,102 @@ describe('basket safety (shop audit)', () => {
     c.add(camp, 'v-camp', 1);
     expect(c.tidy([], catalogue)).toEqual(['Easter Camp (Camp place)']);
     expect(new Basket().tidy([])).toEqual([]);
+  });
+});
+
+describe('part refunds (docs/plans/club-shop.md "Refunds")', () => {
+  const item = (over: Partial<ShopOrder['items'][number]>): ShopOrder['items'][number] => ({
+    id: 'i', productId: 'p-gala', productName: 'Gala Dinner', variantLabel: 'Adult', kind: 'ticket', unitPence: 4500, quantity: 1,
+    attendeeName: null, dietary: null, childName: null, childAgeGroup: null, refundedQuantity: 0, ...over,
+  });
+  // 3 gala tickets + 2 jerseys, posted: 13 500 + 6000 + 350 = 19 850.
+  const order: ShopOrder = {
+    id: 'o', number: 1304, email: 'a@example.com', fullName: 'Ann', phone: null, delivery: 'post', postagePence: 350, totalPence: 19850,
+    status: 'paid', createdAt: '2027-01-10T10:00:00Z', refundedPence: 0,
+    items: [
+      item({ id: 'ann', attendeeName: 'Ann' }),
+      item({ id: 'bob', attendeeName: 'Bob' }),
+      item({ id: 'cat', attendeeName: 'Cat' }),
+      item({ id: 'kit', productId: 'p-jersey', productName: 'Club Jersey', variantLabel: 'Medium', kind: 'item', unitPence: 3000, quantity: 2 }),
+    ],
+  };
+
+  it('units left, and whether part refunds are offered (more than one bought)', () => {
+    expect(unitsLeft(order)).toBe(5);
+    expect(canRefundPart(order)).toBe(true);
+    expect(canRefundPart({ ...order, items: [item({ id: 'x' })] })).toBe(false);
+    expect(canRefundPart({ ...order, items: [item({ id: 'x', kind: 'item', quantity: 2 })] })).toBe(true);
+  });
+
+  it('quotes a refund the way the database works it out: postage only when nothing is left', () => {
+    expect(refundQuote(order, { bob: 1 })).toEqual({ itemsPence: 4500, postagePence: 0, totalPence: 4500, fullyRefunded: false });
+    expect(refundQuote(order, { kit: 1 })).toEqual({ itemsPence: 3000, postagePence: 0, totalPence: 3000, fullyRefunded: false });
+    expect(refundQuote(order, { ann: 1, bob: 1, cat: 1, kit: 2 })).toEqual({ itemsPence: 19500, postagePence: 350, totalPence: 19850, fullyRefunded: true });
+    expect(refundQuote(order, 'all')).toEqual({ itemsPence: 19500, postagePence: 350, totalPence: 19850, fullyRefunded: true });
+    expect(refundQuote(order, {})).toEqual({ itemsPence: 0, postagePence: 0, totalPence: 0, fullyRefunded: false });
+  });
+
+  it('never quotes more than is left, nor units already refunded', () => {
+    const part = { ...order, refundedPence: 7500, items: order.items.map((i) => (i.id === 'bob' ? { ...i, refundedQuantity: 1 } : i.id === 'kit' ? { ...i, refundedQuantity: 1 } : i)) };
+    expect(unitsLeft(part)).toBe(3);
+    expect(refundQuote(part, { bob: 1, kit: 5 })).toEqual({ itemsPence: 3000, postagePence: 0, totalPence: 3000, fullyRefunded: false });
+    expect(refundQuote(part, 'all')).toEqual({ itemsPence: 12000, postagePence: 350, totalPence: 12350, fullyRefunded: true });
+    expect(refundQuote(part, { kit: -1, ann: 0.5 })).toEqual({ itemsPence: 0, postagePence: 0, totalPence: 0, fullyRefunded: false });
+  });
+
+  it('status says part refunded, with the amount', () => {
+    expect(orderStatusText({ ...order, refundedPence: 4500 })).toBe('Paid: to do · part refunded £45.00');
+    const tickets = { ...order, items: order.items.slice(0, 3), refundedPence: 4500 };
+    expect(orderStatusText(tickets)).toBe('Confirmed · part refunded £45.00');
+    expect(orderStatusText({ ...tickets, status: 'refunded' })).toBe('Refunded – entry cancelled');
+  });
+
+  describe('reports with part refunds', () => {
+    // Bob's ticket and one jersey refunded (£75); the rest kept (£123.50 incl. postage).
+    const part: ShopOrder = { ...order, refundedPence: 7500, items: order.items.map((i) => (i.id === 'bob' || i.id === 'kit' ? { ...i, refundedQuantity: 1 } : i)) };
+    const other: ShopOrder = { ...order, id: 'o2', number: 1305, delivery: 'collect', postagePence: 0, totalPence: 4500, refundedPence: 0, createdAt: '2027-02-01T10:00:00Z', items: [item({ id: 'eve', attendeeName: 'Eve' })] };
+    const gone: ShopOrder = { ...other, id: 'o3', number: 1306, status: 'refunded', refundedPence: 4500, items: [item({ id: 'fay', attendeeName: 'Fay', refundedQuantity: 1 })] };
+    const r = new ShopReport([part, other, gone]);
+
+    it('Sales are what was kept; Refunded is what went back', () => {
+      expect(r.totals()).toMatchObject({ orders: 2, salesPence: 12350 + 4500, refundedPence: 7500 + 4500 });
+      expect(r.totals().byProduct).toEqual([
+        { product: 'Gala Dinner', quantity: 3, salesPence: 13500 },
+        { product: 'Club Jersey', quantity: 1, salesPence: 3000 },
+      ]);
+      expect(r.totals().byMonth).toEqual([
+        { month: '2027-01', orders: 1, salesPence: 12350 },
+        { month: '2027-02', orders: 1, salesPence: 4500 },
+      ]);
+    });
+
+    it('with a product chosen, only its kept and refunded units count', () => {
+      expect(r.totals({ productId: 'p-jersey' })).toMatchObject({ orders: 1, salesPence: 3000, refundedPence: 3000 });
+      expect(r.totals({ productId: 'p-gala' })).toMatchObject({ orders: 2, salesPence: 13500, refundedPence: 9000 });
+    });
+
+    it('refunded units are their own rows, shown or hidden with "Include refunds"', () => {
+      const all = r.rows();
+      expect(all.filter((x) => x.order === 'SP-1304').map((x) => [x.attendee || x.product, x.quantity, x.status])).toEqual([
+        ['Ann', 1, 'paid'], ['Bob', 1, 'refunded'], ['Cat', 1, 'paid'], ['Club Jersey', 1, 'paid'], ['Club Jersey', 1, 'refunded'],
+      ]);
+      const kept = r.rows({ includeRefunded: false });
+      expect(kept.every((x) => x.status !== 'refunded')).toBe(true);
+      expect(kept.map((x) => x.order)).toEqual(['SP-1304', 'SP-1304', 'SP-1304', 'SP-1305']);
+    });
+
+    it('the CSV tallies in both views: kept Amount + Postage = Order total − Refunded = Sales', () => {
+      for (const includeRefunded of [true, false]) {
+        const rows = r.rows({ includeRefunded });
+        const sum = (f: (x: (typeof rows)[number]) => number | null) => rows.reduce((n, x) => n + (f(x) ?? 0), 0);
+        const kept = rows.filter((x) => x.status !== 'refunded');
+        expect(kept.reduce((n, x) => n + x.amountPence + (x.postagePence ?? 0), 0)).toBe(r.totals().salesPence);
+        if (includeRefunded) expect(sum((x) => x.orderTotalPence) - sum((x) => x.refundedPence)).toBe(r.totals().salesPence);
+      }
+      const csv = r.csv(r.rows()).trim().split('\n');
+      expect(csv[0]).toBe('Order,Date,Status,Buyer,Email,Mobile,Product,Option,Qty,Amount,Postage,Order total,Refunded,Ticket name,Dietary,Child,Age group');
+      expect(csv[1]).toBe('SP-1304,2027-01-10,paid,Ann,a@example.com,,Gala Dinner,Adult,1,45.00,3.50,198.50,75.00,Ann,,,');
+      expect(csv[2]).toBe('SP-1304,2027-01-10,refunded,Ann,a@example.com,,Gala Dinner,Adult,1,45.00,,,,Bob,,,');
+    });
   });
 });

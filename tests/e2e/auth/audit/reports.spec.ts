@@ -22,7 +22,7 @@ const service = () => createClient(process.env.LOCAL_SUPABASE_URL!, process.env.
 const pence = (s: string) => (s.trim() ? Math.round(Number(s.replace(/[£,]/g, '')) * 100) : 0);
 
 function parseCsv(text: string): string[][] {
-  text = text.replace(/^﻿/, ''); // the BOM Excel needs
+  text = text.replace(/^\uFEFF/, ''); // the BOM Excel needs
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -128,13 +128,13 @@ test('reports and CSV agree with an independently computed dataset', async ({ pa
   await expect(count).toHaveText('Showing 21–28 of 28');
   await expect(who).toHaveCount(8);
   await expect(next).toBeDisabled();
-  await app.getByLabel('Include refunded orders in the list').uncheck();
+  await app.getByLabel('Include refunds in the list').uncheck();
   await expect(count).toHaveText('Showing 1–10 of 27');
   for (const [per, rows] of [['20', 20], ['50', 27], ['100', 27]] as const) {
     await app.getByLabel('Show').selectOption(per);
     await expect(who).toHaveCount(rows);
   }
-  await app.getByLabel('Include refunded orders in the list').check();
+  await app.getByLabel('Include refunds in the list').check();
 
   // CSV for Gala: every line, not just the page; escaping; file name.
   await app.getByLabel('Show').selectOption('10');
@@ -143,7 +143,7 @@ test('reports and CSV agree with an independently computed dataset', async ({ pa
   const file = await dl;
   expect(file.suggestedFilename()).toBe('st-pats-shop-report.csv');
   const [head, ...lines] = parseCsv(readFileSync((await file.path())!, 'utf8'));
-  expect(head).toEqual(['Order', 'Date', 'Status', 'Buyer', 'Email', 'Mobile', 'Product', 'Option', 'Qty', 'Amount', 'Postage', 'Order total', 'Ticket name', 'Dietary', 'Child', 'Age group']);
+  expect(head).toEqual(['Order', 'Date', 'Status', 'Buyer', 'Email', 'Mobile', 'Product', 'Option', 'Qty', 'Amount', 'Postage', 'Order total', 'Refunded', 'Ticket name', 'Dietary', 'Child', 'Age group']);
   expect(lines).toHaveLength(28);
   const col = (n: string) => head!.indexOf(n);
   expect(lines.reduce((t, l) => t + pence(l[col('Amount')]!), 0)).toBe(126_000);
@@ -183,7 +183,7 @@ test('reports and CSV agree with an independently computed dataset', async ({ pa
 
   // Whole shop, refunds out: CSV from the same page load tallies with the tiles.
   await product.selectOption({ label: 'All products' });
-  await app.getByLabel('Include refunded orders in the list').uncheck();
+  await app.getByLabel('Include refunds in the list').uncheck();
   const sales = pence((await tile(app, 'Sales').textContent())!);
   const orders = Number(await tile(app, 'Orders').textContent());
   const dl2 = page.waitForEvent('download');
@@ -192,7 +192,7 @@ test('reports and CSV agree with an independently computed dataset', async ({ pa
   const c2 = (n: string) => h2!.indexOf(n);
   const sum = (n: string) => all.reduce((t, l) => t + pence(l[c2(n)]!), 0);
   expect(sum('Amount') + sum('Postage')).toBe(sales);
-  expect(sum('Order total')).toBe(sales);
+  expect(sum('Order total') - sum('Refunded')).toBe(sales); // part refunds: paid less refunded
   expect(new Set(all.map((l) => l[c2('Order')])).size).toBe(orders);
 
   // Orders tab: the refunded order with postage; the pop-up's lines + postage = its total.

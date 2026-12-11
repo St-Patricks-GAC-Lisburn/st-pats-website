@@ -71,6 +71,8 @@ export interface Buyer {
 }
 
 export interface ShopOrderItem {
+  /** The line's id (needed to refund it). */
+  id?: string;
   productId: string | null;
   productName: string;
   variantLabel: string;
@@ -81,6 +83,8 @@ export interface ShopOrderItem {
   dietary: string | null;
   childName: string | null;
   childAgeGroup: string | null;
+  /** Units refunded so far (0 when none). */
+  refundedQuantity?: number;
 }
 
 export interface ShopOrder {
@@ -94,6 +98,8 @@ export interface ShopOrder {
   delivery: Delivery;
   postagePence: number;
   totalPence: number;
+  /** Money refunded so far (all of it once the order is Refunded). */
+  refundedPence?: number;
   status: OrderStatus;
   createdAt: string;
   items: ShopOrderItem[];
@@ -122,9 +128,54 @@ export function needsPacking(order: Pick<ShopOrder, 'items'> & Partial<Pick<Shop
   return order.items.some((i) => i.kind === 'item');
 }
 
-export function orderStatusText(order: Pick<ShopOrder, 'items' | 'status'>): string {
-  if (needsPacking(order)) return STATUS_LABEL[order.status];
-  return order.status === 'refunded' ? 'Refunded – entry cancelled' : 'Confirmed';
+export function orderStatusText(order: Pick<ShopOrder, 'items' | 'status'> & Partial<Pick<ShopOrder, 'refundedPence'>>): string {
+  const base = needsPacking(order) ? STATUS_LABEL[order.status] : order.status === 'refunded' ? 'Refunded – entry cancelled' : 'Confirmed';
+  return order.status !== 'refunded' && order.refundedPence ? `${base} · part refunded ${gbp(order.refundedPence)}` : base;
+}
+
+// Refunds (docs/plans/club-shop.md "Refunds"). The database works out and checks every refund;
+// these give the admin screens the same answer before anything is sent.
+
+/** Units of a line refunded so far (all of them once the order is Refunded). */
+export function refundedUnits(order: Pick<ShopOrder, 'status'>, item: ShopOrderItem): number {
+  return order.status === 'refunded' ? item.quantity : Math.min(item.quantity, item.refundedQuantity ?? 0);
+}
+
+/** Money refunded on an order so far. */
+export function refundedPenceOf(order: Pick<ShopOrder, 'status' | 'totalPence'> & Partial<Pick<ShopOrder, 'refundedPence'>>): number {
+  return order.status === 'refunded' ? order.totalPence : (order.refundedPence ?? 0);
+}
+
+/** Units not yet refunded, across the order. */
+export function unitsLeft(order: Pick<ShopOrder, 'status' | 'items'>): number {
+  return order.items.reduce((n, i) => n + i.quantity - refundedUnits(order, i), 0);
+}
+
+/** Part refunds are offered when more than one ticket, entry or item was bought. */
+export function canRefundPart(order: Pick<ShopOrder, 'status' | 'items'>): boolean {
+  return unitsLeft(order) > 1;
+}
+
+/**
+ * What a refund comes to: each chosen unit at the price paid (capped at what is left), and the
+ * postage only when nothing would be left. `'all'` is Refund whole order.
+ */
+export function refundQuote(
+  order: Pick<ShopOrder, 'status' | 'items' | 'postagePence'>,
+  choice: Record<string, number> | 'all',
+): { itemsPence: number; postagePence: number; totalPence: number; fullyRefunded: boolean } {
+  let itemsPence = 0;
+  let units = 0;
+  for (const i of order.items) {
+    const left = i.quantity - refundedUnits(order, i);
+    const asked = choice === 'all' ? left : Number(choice[i.id ?? ''] ?? 0);
+    const n = Number.isInteger(asked) && asked > 0 ? Math.min(asked, left) : 0;
+    itemsPence += n * i.unitPence;
+    units += n;
+  }
+  const fullyRefunded = units > 0 && units === unitsLeft(order);
+  const postagePence = fullyRefunded ? order.postagePence : 0;
+  return { itemsPence, postagePence, totalPence: itemsPence + postagePence, fullyRefunded };
 }
 
 /** One page of a long list (admins choose 10, 20, 50 or 100 a page). */

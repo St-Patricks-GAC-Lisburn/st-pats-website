@@ -5,7 +5,7 @@ import { ShopReport } from '../../src/services/ShopReport';
 /** Audit of ShopReport (reports, figures, CSV) with a large generated dataset and edge cases. */
 
 function parseCsv(text: string): string[][] {
-  text = text.replace(/^﻿/, ''); // the BOM Excel needs
+  text = text.replace(/^\uFEFF/, ''); // the BOM Excel needs
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -161,7 +161,7 @@ describe('audit: edge cases', () => {
   // Was a bug (fixed): no UTF-8 byte order mark, so Excel on Windows opens "Ó Néill" as "Ã“ NÃ©ill" (fadas are common in club names).
   it('CSV starts with a UTF-8 BOM so Excel shows fadas correctly', () => {
     const r = new ShopReport([order(1, { fullName: 'Seán Ó Néill' })]);
-    expect(r.csv(r.rows()).startsWith('﻿')).toBe(true);
+    expect(r.csv(r.rows()).startsWith('\uFEFF')).toBe(true);
   });
 
   // Was a bug (fixed): spreadsheet formula injection. A buyer can type a name like =HYPERLINK(...) at checkout; it lands raw in the CSV and Excel runs it.

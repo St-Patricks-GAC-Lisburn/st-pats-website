@@ -26,7 +26,7 @@ const pence = (s: string) => (s.trim() ? Math.round(Number(s.replace(/[£,]/g, '
 
 /** A small CSV reader: quoted fields may hold commas and doubled quotes. */
 function parseCsv(text: string): string[][] {
-  text = text.replace(/^﻿/, ''); // the BOM Excel needs
+  text = text.replace(/^\uFEFF/, ''); // the BOM Excel needs
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -206,7 +206,7 @@ test('an admin adds products in the admin screens; ten people buy at once; the l
   // 6b. The spreadsheet for the whole shop (every order in the local database, not just this test's)
   // adds up to the Sales and Orders tiles: line amounts plus postage, and the order totals.
   await admin.app.getByLabel('Product or event').selectOption({ label: 'All products' });
-  await admin.app.getByLabel('Include refunded orders in the list').uncheck();
+  await admin.app.getByLabel('Include refunds in the list').uncheck();
   const sales = pence((await tiles.locator('.sa-tile', { hasText: 'Sales' }).locator('dd').textContent())!);
   const orderCount = Number(await tiles.locator('.sa-tile', { hasText: 'Orders' }).locator('dd').textContent());
   const download = page.waitForEvent('download');
@@ -217,7 +217,7 @@ test('an admin adds products in the admin screens; ten people buy at once; the l
   expect(lines.length).toBeGreaterThan(9);
   expect(new Set(lines.map((l) => l[col('Order')])).size).toBe(orderCount);
   expect(sum('Amount') + sum('Postage')).toBe(sales);
-  expect(sum('Order total')).toBe(sales);
+  expect(sum('Order total') - sum('Refunded')).toBe(sales); // part refunds: paid less refunded
   expect(lines.filter((l) => l[col('Status')] === 'refunded')).toHaveLength(0);
   const ours = lines.filter((l) => l[col('Email')]!.includes(T.toLowerCase()));
   expect(ours.reduce((n, l) => n + pence(l[col('Order total')] ?? ''), 0)).toBe(51_850);

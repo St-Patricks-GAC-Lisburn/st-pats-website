@@ -23,6 +23,7 @@ process.env.MAILPIT_URL = sb.MAILPIT_URL;
 // Test-only: tests/e2e/api/LocalSupabase.ts sets up admins and products in the LOCAL database.
 process.env.LOCAL_SUPABASE_URL = sb.API_URL;
 process.env.LOCAL_SUPABASE_SERVICE_KEY = sb.SERVICE_ROLE_KEY;
+process.env.LOCAL_SUPABASE_ANON_KEY = sb.ANON_KEY; // the public key, as the site uses
 
 export default defineConfig({
   testDir: 'tests/e2e/auth',

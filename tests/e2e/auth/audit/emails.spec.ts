@@ -272,12 +272,13 @@ test.describe('audit: resend and refund', () => {
     await waitForCount(request, email, 1, 0);
     const admin = await signedIn(`radmin.${tag}@example.com`, 'Admin2027');
     expect((await admin.rpc('admin_refund_order', { order_id: o.id })).error).toBeNull();
-    const afterRefund = await waitForCount(request, email, 1, 3000);
-    // Finding (question for the club): a refund sends the buyer no email.
-    expect(afterRefund).toHaveLength(1);
+    // A refund now emails the buyer (Johny, 11 Dec 2026): the receipt and then the refund email.
+    const afterRefund = await waitForCount(request, email, 2, 1000);
+    expect(afterRefund.map((m) => m.subject)).toEqual([`Refund for your St Pats order SP-${o.number}`, `Your St Pats order SP-${o.number}`]);
+    expect(afterRefund[0]!.html).toContain('£25.00');
     // Was a finding (fixed): the RPC allowed it and sent "Total paid"; now it's refused, as on the admin screen.
     expect((await admin.rpc('admin_resend_receipt', { order_id: o.id })).error?.message).toBe('That order was refunded, so there is no receipt to resend.');
-    expect(await waitForCount(request, email, 1, 2000)).toHaveLength(1);
+    expect(await waitForCount(request, email, 2, 2000)).toHaveLength(2);
   });
 
   test('admin Orders shows "Email sent" and Resend updates the list', async ({ page, db, mailbox, tag }) => {

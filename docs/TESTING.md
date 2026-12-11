@@ -121,6 +121,8 @@ Member login (docs/plans/member-login.md) needs a real login service, so it has 
 
 The **club shop** (docs/plans/club-shop.md) is tested the same way: `supabase/tests/database/club_shop.test.sql` and `shop_admins.test.sql` (prices and stock in the database, sold out, sales closed, ticket details, guest and member orders, who sees which orders, refunds, admins, pictures), `tests/unit/clubShop.test.ts` (basket, checkout checks, reports, CSV), and `tests/e2e/auth/shop.spec.ts` (buying as a guest, receipts, orders joining an account, the admin screens, accessibility). Shop tests make their own products and accounts through `tests/e2e/api/LocalSupabase.ts` (local service key, never used by the site) and remove them afterwards.
 
+**Refunds** (whole order or part) and the two copies of every email: `supabase/tests/database/shop_refunds.test.sql`, `tests/unit/clubShop.test.ts` ("part refunds") and `tests/e2e/auth/refunds.spec.ts` (reads both copies and the raw message from the local mail viewer).
+
 The **shop audit** tests (`tests/e2e/auth/audit/`: products and admin, checkout and money, emails, reports and CSV; `tests/unit/audit-reports.test.ts`: 600 generated orders; `supabase/tests/database/shop_receipt_fixes.test.sql`) came from a four-part audit in December 2026. They run with the other shop tests (`npm run test:e2e:auth`). To run several Playwright runs at once, build once, start `npx astro preview --port 4400` and use a config without `webServer`, each run with its own `--output` folder.
 
 Test addresses are `@example.com` with a unique `+tag` per test, so runs never clash and nothing is delivered. The unit tests (`tests/unit/memberLogin.test.ts`) use `FakeAuthProvider` and need nothing running.
